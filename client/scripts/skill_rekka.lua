@@ -16,7 +16,7 @@ local studio = require("coop/forge/studio/studio")
 local hooks = require("coop/core/hook_registry")
 
 -- Read from here so that F9 reads it again too.
-local landing_jump = packages.script_loader(package_files.client_root("sergiodev/bossstrat"))("landing_jump")
+local landing_jump = packages.script_loader(package_files.client_root("sergiodev/bossstrat"))("skill_landing_jump")
 
 local M = {}
 

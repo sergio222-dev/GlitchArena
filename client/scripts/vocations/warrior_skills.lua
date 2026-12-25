@@ -14,7 +14,7 @@ local rekka
 -- Reads skill_rekka.lua again, and with it skill_landing_jump.lua; with an error in one, those before stay.
 -- This file itself is read again only when the game starts: what changes goes in those.
 local function read_rekka()
-    local ok, new, reason = pcall(packages.script_loader(package_files.client_root(PACKAGE)), "rekka")
+    local ok, new, reason = pcall(packages.script_loader(package_files.client_root(PACKAGE)), "skill_rekka")
     if ok and new then
         rekka = new
     end
@@ -25,7 +25,7 @@ end
 -- is what F9 does in a mode. In the Forge Studio F9 calls read_rekka, whatever the vocation.
 function M.on_start()
     read_rekka()
-    packages.script_loader(package_files.client_root(PACKAGE))("studio_reload").with_scripts(read_rekka)
+    packages.script_loader(package_files.client_root(PACKAGE))("dev_studio_reload").with_scripts(read_rekka)
 end
 
 function M.on_tick(api, dt)
