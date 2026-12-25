@@ -1,0 +1,1288 @@
+{
+    "base": "ch260001_00",
+    "effect_files": {
+        "__map": [
+            [
+                8000,
+                "VFX/Effects/Character/ch57/13_ch57_000_00_Ref.pfb"
+            ],
+            [
+                8001,
+                "VFX/Effects/Character/ch21/13_ch21_004_00_Ref.pfb"
+            ]
+        ]
+    },
+    "look": {
+        "colors": {
+            "ch60_000_body1_mat": [
+                8.78,
+                5.38214,
+                3.44176,
+                1.0
+            ],
+            "ch60_000_body2_mat": [
+                8.290000000000001,
+                4.9657100000000005,
+                3.2579700000000007,
+                1.0
+            ],
+            "ch60_000_eye_mat": [
+                1.19,
+                1.19,
+                1.19,
+                1.0
+            ],
+            "ch60_000_hair_mat": [
+                4.51,
+                1.45222,
+                3.39152,
+                1.0
+            ],
+            "vfx_mat": [
+                1.0,
+                1.0,
+                1.0,
+                1.0
+            ]
+        },
+        "effects": {
+            "VFX/Effects/Character/ch60/000/13_ch60_000_EST_Status_200_00.efx": {
+                "colors": {
+                    "BackFaceLightRatio": [
+                        1.0,
+                        1.0,
+                        1.0,
+                        1.0
+                    ],
+                    "BackFaceLightRatioSD": [
+                        1.0,
+                        1.0,
+                        1.0,
+                        1.0
+                    ],
+                    "LightShadowRatio": [
+                        1.0,
+                        1.0,
+                        1.0,
+                        1.0
+                    ]
+                },
+                "tint": [
+                    1.0,
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "VFX/Effects/Character/ch60/000/13_ch60_000_EST_Status_200_02.efx": {
+                "colors": {
+                    "BackFaceLightRatio": [
+                        1.0,
+                        0.193,
+                        0.169,
+                        1.0
+                    ],
+                    "BackFaceLightRatioSD": [
+                        1.0,
+                        0.209,
+                        0.20700000000000002,
+                        1.0
+                    ],
+                    "LightShadowRatio": [
+                        1.0,
+                        0.165,
+                        0.24,
+                        1.0
+                    ]
+                },
+                "tint": [
+                    1.0,
+                    0.318,
+                    0.089,
+                    1.0
+                ]
+            }
+        },
+        "joints": {
+            "Head_0": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "Jaw_0": [
+                1.0,
+                1.0,
+                1.0
+            ]
+        },
+        "pieces": {
+            "Firebird Ensign": {
+                "joint": "Chest_MidScale",
+                "material": "Character/wp/wp01/107/wp01_107.mdf2",
+                "mesh": "Character/wp/wp01/100/wp01_100.mesh",
+                "offset": [
+                    0.30500000000000005,
+                    0.58,
+                    0.025
+                ],
+                "rotation": [
+                    -92.0,
+                    23.0,
+                    33.0
+                ],
+                "scale": 4.09
+            }
+        }
+    },
+    "moves": {
+        "pack_howl": {
+            "nodes": [
+                {
+                    "air": "jump",
+                    "clip": [
+                        0,
+                        50,
+                        2200,
+                        0.0,
+                        12.0
+                    ],
+                    "effects": [
+                        {
+                            "duration": 1.0,
+                            "file": 8000,
+                            "follow": false,
+                            "frame": 0,
+                            "ids": [
+                                2,
+                                1,
+                                2
+                            ],
+                            "joint": "Chest_Scale",
+                            "size": 1.0
+                        },
+                        {
+                            "duration": 1.0,
+                            "file": 8000,
+                            "frame": 20.0,
+                            "ids": [
+                                2,
+                                1,
+                                2
+                            ],
+                            "joint": "Chest_Scale",
+                            "size": 1.0
+                        },
+                        {
+                            "duration": 12.74,
+                            "frame": 20.0,
+                            "ids": [
+                                11,
+                                5,
+                                5
+                            ],
+                            "source": "player",
+                            "target": "owner"
+                        },
+                        {
+                            "duration": 10.62,
+                            "file": 8000,
+                            "frame": 60.0,
+                            "ids": [
+                                2,
+                                1,
+                                2
+                            ],
+                            "joint": "Chest_Scale",
+                            "repeat_every": 1.5,
+                            "size": 0.7,
+                            "speed": 0.7
+                        },
+                        {
+                            "color": [
+                                1.0,
+                                0.05,
+                                0.05,
+                                1.0
+                            ],
+                            "duration": 12.74,
+                            "extern_color": [
+                                1.0,
+                                0.05,
+                                0.05,
+                                1.0
+                            ],
+                            "follow": false,
+                            "frame": 20.0,
+                            "grow": [
+                                {
+                                    "at": 9.91,
+                                    "feel": "smooth",
+                                    "size": 8
+                                },
+                                {
+                                    "at": 12.03,
+                                    "feel": "smooth",
+                                    "size": 3
+                                }
+                            ],
+                            "ids": [
+                                6,
+                                10,
+                                54
+                            ],
+                            "offset": {
+                                "y": 6
+                            },
+                            "source": "player",
+                            "target": "owner"
+                        },
+                        {
+                            "color": [
+                                1.0,
+                                0.05,
+                                0.05,
+                                1.0
+                            ],
+                            "duration": 0.8,
+                            "extern_color": [
+                                1.0,
+                                0.05,
+                                0.05,
+                                1.0
+                            ],
+                            "follow": false,
+                            "frame": 432.0,
+                            "grow": [
+                                {
+                                    "at": 0.4,
+                                    "feel": "smooth",
+                                    "size": 50
+                                }
+                            ],
+                            "ids": [
+                                6,
+                                10,
+                                54
+                            ],
+                            "offset": {
+                                "y": 6
+                            },
+                            "size": 3,
+                            "source": "player",
+                            "target": "owner"
+                        }
+                    ],
+                    "ends_at": 448.0,
+                    "shells": [
+                        {
+                            "cosmetic": true,
+                            "frame": 432.0,
+                            "id": 2,
+                            "path": "AppSystem/ch/ch254/UserData/ch254_MeteorFallSpellShellParamData.user",
+                            "size": 2.5
+                        },
+                        {
+                            "colors": {
+                                "color": [
+                                    1.0,
+                                    0.05,
+                                    0.05,
+                                    1.0
+                                ]
+                            },
+                            "cosmetic": true,
+                            "frame": 432.0,
+                            "id": 2,
+                            "path": "AppSystem/ch/ch228/002/60/UserData/ch228002_60ShellParamData.user",
+                            "size": 3
+                        },
+                        {
+                            "colors": {
+                                "color": [
+                                    1.0,
+                                    0.05,
+                                    0.05,
+                                    1.0
+                                ]
+                            },
+                            "cosmetic": true,
+                            "count": 8,
+                            "frame": 432.0,
+                            "id": 2,
+                            "path": "AppSystem/ch/ch228/002/60/UserData/ch228002_60ShellParamData.user",
+                            "pattern": "ring",
+                            "radius": 8,
+                            "size": 2
+                        }
+                    ],
+                    "sounds": [
+                        {
+                            "frame": 432.0,
+                            "id": 4098914298
+                        }
+                    ],
+                    "speed": 0.618,
+                    "summons": [
+                        {
+                            "frame": 0,
+                            "name": "howl_signal"
+                        },
+                        {
+                            "frame": 432.0,
+                            "name": "howl_impact"
+                        }
+                    ],
+                    "super_armor": true
+                }
+            ]
+        },
+        "rage_howl": {
+            "nodes": [
+                {
+                    "air": "jump",
+                    "clip": [
+                        0,
+                        50,
+                        2200,
+                        0.0,
+                        12.0
+                    ],
+                    "effects": [
+                        {
+                            "duration": 1.0,
+                            "file": 8000,
+                            "follow": false,
+                            "frame": 0,
+                            "ids": [
+                                2,
+                                1,
+                                2
+                            ],
+                            "joint": "Chest_Scale",
+                            "size": 1.0
+                        },
+                        {
+                            "duration": 1.0,
+                            "file": 8000,
+                            "frame": 20.0,
+                            "ids": [
+                                2,
+                                1,
+                                2
+                            ],
+                            "joint": "Chest_Scale",
+                            "size": 1.0
+                        },
+                        {
+                            "duration": 12.74,
+                            "frame": 20.0,
+                            "ids": [
+                                11,
+                                5,
+                                5
+                            ],
+                            "source": "player",
+                            "target": "owner"
+                        },
+                        {
+                            "duration": 10.62,
+                            "file": 8000,
+                            "frame": 60.0,
+                            "ids": [
+                                2,
+                                1,
+                                2
+                            ],
+                            "joint": "Chest_Scale",
+                            "repeat_every": 1.5,
+                            "size": 0.7,
+                            "speed": 0.7
+                        },
+                        {
+                            "color": [
+                                1.0,
+                                0.05,
+                                0.05,
+                                1.0
+                            ],
+                            "duration": 12.74,
+                            "extern_color": [
+                                1.0,
+                                0.05,
+                                0.05,
+                                1.0
+                            ],
+                            "follow": false,
+                            "frame": 20.0,
+                            "grow": [
+                                {
+                                    "at": 9.91,
+                                    "feel": "smooth",
+                                    "size": 8
+                                },
+                                {
+                                    "at": 12.03,
+                                    "feel": "smooth",
+                                    "size": 3
+                                }
+                            ],
+                            "ids": [
+                                6,
+                                10,
+                                54
+                            ],
+                            "offset": {
+                                "y": 6
+                            },
+                            "source": "player",
+                            "target": "owner"
+                        },
+                        {
+                            "color": [
+                                1.0,
+                                0.05,
+                                0.05,
+                                1.0
+                            ],
+                            "duration": 0.8,
+                            "extern_color": [
+                                1.0,
+                                0.05,
+                                0.05,
+                                1.0
+                            ],
+                            "follow": false,
+                            "frame": 432.0,
+                            "grow": [
+                                {
+                                    "at": 0.4,
+                                    "feel": "smooth",
+                                    "size": 50
+                                }
+                            ],
+                            "ids": [
+                                6,
+                                10,
+                                54
+                            ],
+                            "offset": {
+                                "y": 6
+                            },
+                            "size": 3,
+                            "source": "player",
+                            "target": "owner"
+                        }
+                    ],
+                    "ends_at": 448.0,
+                    "shells": [
+                        {
+                            "cosmetic": true,
+                            "frame": 432.0,
+                            "id": 2,
+                            "path": "AppSystem/ch/ch254/UserData/ch254_MeteorFallSpellShellParamData.user",
+                            "size": 2.5
+                        },
+                        {
+                            "colors": {
+                                "color": [
+                                    1.0,
+                                    0.05,
+                                    0.05,
+                                    1.0
+                                ]
+                            },
+                            "cosmetic": true,
+                            "frame": 432.0,
+                            "id": 2,
+                            "path": "AppSystem/ch/ch228/002/60/UserData/ch228002_60ShellParamData.user",
+                            "size": 3
+                        },
+                        {
+                            "colors": {
+                                "color": [
+                                    1.0,
+                                    0.05,
+                                    0.05,
+                                    1.0
+                                ]
+                            },
+                            "cosmetic": true,
+                            "count": 8,
+                            "frame": 432.0,
+                            "id": 2,
+                            "path": "AppSystem/ch/ch228/002/60/UserData/ch228002_60ShellParamData.user",
+                            "pattern": "ring",
+                            "radius": 8,
+                            "size": 2
+                        }
+                    ],
+                    "sounds": [
+                        {
+                            "frame": 432.0,
+                            "id": 4098914298
+                        }
+                    ],
+                    "speed": 0.618,
+                    "summons": [
+                        {
+                            "frame": 0,
+                            "name": "rage_signal"
+                        },
+                        {
+                            "frame": 432.0,
+                            "name": "howl_impact"
+                        }
+                    ],
+                    "super_armor": true
+                }
+            ]
+        },
+        "stampede": {
+            "nodes": [
+                {
+                    "air": "fly",
+                    "clip": [
+                        0,
+                        0,
+                        422,
+                        0.0,
+                        12.0
+                    ],
+                    "effects": [
+                        {
+                            "duration": 1.0,
+                            "file": 8000,
+                            "follow": false,
+                            "frame": 40.0,
+                            "ids": [
+                                2,
+                                1,
+                                2
+                            ],
+                            "joint": "Chest_Scale",
+                            "size": 1.0
+                        }
+                    ],
+                    "ends_at": 76.0,
+                    "move": [
+                        {
+                            "distance": 35,
+                            "feel": "build",
+                            "from": 40.0,
+                            "to": 75.0,
+                            "toward": "up"
+                        }
+                    ],
+                    "off": [
+                        {
+                            "from": 0,
+                            "to": 76.0,
+                            "travel": true
+                        }
+                    ],
+                    "summons": [
+                        {
+                            "frame": 0,
+                            "name": "stampede_signal"
+                        }
+                    ],
+                    "super_armor": true,
+                    "taken": {
+                        "damage": 0,
+                        "reaction": 0
+                    }
+                },
+                {
+                    "air": "fly",
+                    "clip": [
+                        0,
+                        0,
+                        416,
+                        0.0,
+                        12.0
+                    ],
+                    "ends_at": 822.0,
+                    "move": [
+                        {
+                            "distance": 35,
+                            "feel": "build",
+                            "from": 797.0,
+                            "to": 821.0,
+                            "toward": "down"
+                        }
+                    ],
+                    "off": [
+                        {
+                            "from": 0,
+                            "to": 822.0,
+                            "travel": true
+                        }
+                    ],
+                    "super_armor": true,
+                    "taken": {
+                        "damage": 0,
+                        "reaction": 0
+                    }
+                },
+                {
+                    "air": "jump",
+                    "clip": [
+                        0,
+                        50,
+                        403,
+                        0.0,
+                        6.0
+                    ],
+                    "effects": [
+                        {
+                            "duration": 1.0,
+                            "file": 8000,
+                            "follow": false,
+                            "frame": 0,
+                            "ids": [
+                                2,
+                                1,
+                                2
+                            ],
+                            "joint": "Chest_Scale",
+                            "size": 1.0
+                        }
+                    ],
+                    "ends_at": 165.0,
+                    "shells": [
+                        {
+                            "cosmetic": true,
+                            "frame": 1.0,
+                            "id": 2,
+                            "path": "AppSystem/ch/ch254/UserData/ch254_MeteorFallSpellShellParamData.user",
+                            "size": 2.5
+                        },
+                        {
+                            "colors": {
+                                "color": [
+                                    1.0,
+                                    0.05,
+                                    0.05,
+                                    1.0
+                                ]
+                            },
+                            "cosmetic": true,
+                            "frame": 1.0,
+                            "id": 2,
+                            "path": "AppSystem/ch/ch228/002/60/UserData/ch228002_60ShellParamData.user",
+                            "size": 3
+                        }
+                    ],
+                    "summons": [
+                        {
+                            "frame": 0,
+                            "name": "boss_back"
+                        }
+                    ],
+                    "super_armor": true
+                }
+            ]
+        },
+        "breath": {
+            "nodes": [
+                {
+                    "clip": [
+                        0,
+                        50,
+                        2200,
+                        392.0,
+                        12.0
+                    ],
+                    "ends_at": 58.0,
+                    "super_armor": true,
+                    "off": [
+                        {
+                            "from": 0,
+                            "to": 58.0,
+                            "travel": true
+                        }
+                    ],
+                    "summons": [
+                        {
+                            "name": "breath",
+                            "frame": 38.0
+                        }
+                    ],
+                    "shells": [
+                        {
+                            "path": "AppSystem/ch/ch228/002/60/UserData/ch228002_60ShellParamData.user",
+                            "id": 2,
+                            "cosmetic": true,
+                            "frame": 38.0,
+                            "size": 0.8,
+                            "offset": {
+                                "front": 3,
+                                "right": 0,
+                                "up": 0
+                            },
+                            "colors": {
+                                "color": [
+                                    1.0,
+                                    0.25,
+                                    0.02,
+                                    1.0
+                                ]
+                            }
+                        },
+                        {
+                            "path": "AppSystem/ch/ch228/002/60/UserData/ch228002_60ShellParamData.user",
+                            "id": 2,
+                            "cosmetic": true,
+                            "frame": 42.0,
+                            "size": 1.1,
+                            "offset": {
+                                "front": 6,
+                                "right": -1.5,
+                                "up": 0
+                            },
+                            "colors": {
+                                "color": [
+                                    1.0,
+                                    0.25,
+                                    0.02,
+                                    1.0
+                                ]
+                            }
+                        },
+                        {
+                            "path": "AppSystem/ch/ch228/002/60/UserData/ch228002_60ShellParamData.user",
+                            "id": 2,
+                            "cosmetic": true,
+                            "frame": 42.0,
+                            "size": 1.1,
+                            "offset": {
+                                "front": 6,
+                                "right": 1.5,
+                                "up": 0
+                            },
+                            "colors": {
+                                "color": [
+                                    1.0,
+                                    0.25,
+                                    0.02,
+                                    1.0
+                                ]
+                            }
+                        }
+                    ]
+                }
+            ]
+        },
+        "heat": {
+            "nodes": [
+                {
+                    "clip": [
+                        0,
+                        0,
+                        4610,
+                        0.0,
+                        12.0
+                    ],
+                    "ends_at": 105.0,
+                    "super_armor": true,
+                    "off": [
+                        {
+                            "from": 0,
+                            "to": 105.0,
+                            "travel": true
+                        }
+                    ],
+                    "summons": [
+                        {
+                            "name": "heat_lock",
+                            "frame": 5.0
+                        }
+                    ]
+                },
+                {
+                    "clip": [
+                        0,
+                        0,
+                        4611,
+                        0.0,
+                        12.0
+                    ],
+                    "ends_at": 60.0,
+                    "super_armor": true,
+                    "off": [
+                        {
+                            "from": 0,
+                            "to": 60.0,
+                            "travel": true
+                        }
+                    ]
+                },
+                {
+                    "clip": [
+                        0,
+                        0,
+                        4612,
+                        0.0,
+                        12.0
+                    ],
+                    "ends_at": 90.0,
+                    "super_armor": true,
+                    "off": [
+                        {
+                            "from": 0,
+                            "to": 90.0,
+                            "travel": true
+                        }
+                    ],
+                    "summons": [
+                        {
+                            "name": "heat_fire",
+                            "frame": 1.0
+                        }
+                    ]
+                }
+            ]
+        },
+        "spit": {
+            "nodes": [
+                {
+                    "clip": [
+                        0,
+                        50,
+                        20,
+                        0.0,
+                        12.0
+                    ],
+                    "ends_at": 220.0,
+                    "super_armor": true,
+                    "off": [
+                        {
+                            "from": 0,
+                            "to": 220.0,
+                            "travel": true
+                        }
+                    ],
+                    "summons": [
+                        {
+                            "name": "spit_lock",
+                            "frame": 40.0
+                        },
+                        {
+                            "name": "spit_fire",
+                            "frame": 130.0
+                        }
+                    ],
+                    "shells": [
+                        {
+                            "path": "AppSystem/ch/ch228/002/60/UserData/ch228002_60ShellParamData.user",
+                            "id": 2,
+                            "cosmetic": true,
+                            "frame": 100.0,
+                            "size": 0.6,
+                            "offset": {
+                                "front": 3,
+                                "right": 0,
+                                "up": 0
+                            },
+                            "colors": {
+                                "color": [
+                                    1.0,
+                                    0.25,
+                                    0.02,
+                                    1.0
+                                ]
+                            }
+                        }
+                    ]
+                }
+            ]
+        },
+        "crimson": {
+            "nodes": [
+                {
+                    "clip": [
+                        0,
+                        50,
+                        1000,
+                        0.0,
+                        12.0
+                    ],
+                    "ends_at": 135.0,
+                    "super_armor": true,
+                    "off": [
+                        {
+                            "from": 0,
+                            "to": 135.0,
+                            "travel": true
+                        }
+                    ],
+                    "summons": [
+                        {
+                            "name": "crimson_lock",
+                            "frame": 15.0
+                        }
+                    ]
+                },
+                {
+                    "clip": [
+                        0,
+                        50,
+                        1001,
+                        0.0,
+                        12.0
+                    ],
+                    "ends_at": 60.0,
+                    "super_armor": true,
+                    "off": [
+                        {
+                            "from": 0,
+                            "to": 60.0,
+                            "travel": true
+                        }
+                    ]
+                },
+                {
+                    "clip": [
+                        0,
+                        50,
+                        1002,
+                        0.0,
+                        12.0
+                    ],
+                    "ends_at": 200.0,
+                    "super_armor": true,
+                    "off": [
+                        {
+                            "from": 0,
+                            "to": 200.0,
+                            "travel": true
+                        }
+                    ],
+                    "summons": [
+                        {
+                            "name": "crimson_fire",
+                            "frame": 1.0
+                        }
+                    ]
+                }
+            ]
+        },
+        "hunt": {
+            "nodes": [
+                {
+                    "clip": [
+                        0,
+                        0,
+                        300,
+                        0.0,
+                        12.0
+                    ],
+                    "ends_at": 33.0,
+                    "super_armor": true,
+                    "off": [
+                        {
+                            "from": 0,
+                            "to": 33.0,
+                            "travel": true
+                        }
+                    ],
+                    "triggers": [
+                        {
+                            "from": 32.0,
+                            "go_to": 1,
+                            "blend": 2.0
+                        }
+                    ]
+                }
+            ]
+        },
+        "hunt_leap": {
+            "nodes": [
+                {
+                    "clip": [
+                        0,
+                        50,
+                        400,
+                        115.0,
+                        12.0
+                    ],
+                    "ends_at": 52.0,
+                    "super_armor": true,
+                    "off": [
+                        {
+                            "from": 0,
+                            "to": 52.0,
+                            "travel": true
+                        }
+                    ]
+                },
+                {
+                    "clip": [
+                        0,
+                        50,
+                        401,
+                        0.0,
+                        6.0
+                    ],
+                    "ends_at": 35.0,
+                    "super_armor": true,
+                    "off": [
+                        {
+                            "from": 0,
+                            "to": 35.0,
+                            "travel": true
+                        }
+                    ],
+                    "air": "jump",
+                    "move": [
+                        {
+                            "toward": "forward",
+                            "distance": 9,
+                            "from": 0,
+                            "to": 35.0
+                        },
+                        {
+                            "toward": "up",
+                            "distance": 2.5,
+                            "from": 0,
+                            "to": 17.0,
+                            "feel": "smooth"
+                        },
+                        {
+                            "toward": "down",
+                            "distance": 2.5,
+                            "from": 17.0,
+                            "to": 35.0,
+                            "feel": "smooth"
+                        }
+                    ],
+                    "attacks": [
+                        {
+                            "parts": [
+                                "joint:Chest_Scale"
+                            ],
+                            "thickness": 2.5,
+                            "from": 8,
+                            "to": 35.0,
+                            "damage": 1.5,
+                            "stagger": 3.0,
+                            "reaction": "Blown_L"
+                        }
+                    ]
+                },
+                {
+                    "clip": [
+                        0,
+                        50,
+                        403,
+                        0.0,
+                        6.0
+                    ],
+                    "ends_at": 150.0,
+                    "super_armor": true,
+                    "off": [
+                        {
+                            "from": 0,
+                            "to": 150.0,
+                            "travel": true
+                        }
+                    ],
+                    "shells": [
+                        {
+                            "path": "AppSystem/ch/ch228/002/60/UserData/ch228002_60ShellParamData.user",
+                            "id": 2,
+                            "cosmetic": true,
+                            "frame": 1.0,
+                            "size": 1.5,
+                            "offset": {
+                                "front": 2,
+                                "right": 0,
+                                "up": 0
+                            },
+                            "colors": {
+                                "color": [
+                                    1.0,
+                                    0.25,
+                                    0.02,
+                                    1.0
+                                ]
+                            }
+                        }
+                    ]
+                }
+            ]
+        },
+        "scene_walk": {
+            "nodes": [
+                {
+                    "clip": [
+                        0,
+                        0,
+                        100,
+                        0.0,
+                        12.0
+                    ],
+                    "ends_at": 100000.0,
+                    "super_armor": true,
+                    "off": [
+                        {
+                            "from": 0,
+                            "to": 100000.0,
+                            "travel": true
+                        }
+                    ],
+                    "taken": {
+                        "damage": 0,
+                        "reaction": 0
+                    },
+                    "speed": 0.6
+                }
+            ]
+        },
+        "scene_stand": {
+            "nodes": [
+                {
+                    "clip": [
+                        0,
+                        0,
+                        0,
+                        0.0,
+                        12.0
+                    ],
+                    "ends_at": 100000.0,
+                    "super_armor": true,
+                    "off": [
+                        {
+                            "from": 0,
+                            "to": 100000.0,
+                            "travel": true
+                        }
+                    ],
+                    "taken": {
+                        "damage": 0,
+                        "reaction": 0
+                    }
+                }
+            ]
+        }
+    },
+    "name": "Alpha Wolf",
+    "sound_files": [
+        "Sound/Resource/EM/ch257000/Containers/ch257000_ContainerListData.user",
+        "Sound/Resource/EM/ch257000/Containers/ch257000_dia_ContainerListData.user",
+        "Sound/Resource/EM/ch257000/Containers/ch257000_fx_ContainerListData.user",
+        "Sound/Resource/EM/ch257000/Containers/ch257000_se_ContainerListData.user",
+        "Sound/Resource/EM/ch257000/Containers/ch257000_vo_ContainerListData.user",
+        "Sound/Resource/EM/ch229000/Containers/ch229000_ContainerListData.user",
+        "Sound/Resource/EM/ch229000/Containers/ch229000_fx_ContainerListData.user",
+        "Sound/Resource/EM/ch229000/Containers/ch229000_se_ContainerListData.user",
+        "Sound/Resource/EM/ch229000/Containers/SHL_ch229000_fx_ContainerListData.user",
+        "Sound/Resource/EM/ch229000/Containers/ch229000_vo_ContainerListData.user",
+        "Sound/Resource/EM/ch229000/Containers/ch229000_wp_ContainerListData.user"
+    ],
+    "states": [
+        {
+            "effects": [
+                {
+                    "color": [
+                        0.358,
+                        0.0,
+                        0.0,
+                        1.0
+                    ],
+                    "extern_color": [
+                        0.358,
+                        0.0,
+                        0.0,
+                        1.0
+                    ],
+                    "file": 8001,
+                    "ids": [
+                        2,
+                        211,
+                        1
+                    ]
+                }
+            ],
+            "when": {
+                "hp": [
+                    0.01,
+                    25
+                ]
+            }
+        }
+    ],
+    "stats": {
+        "attack": 300,
+        "body_parts": {
+            "1": {
+                "hp": 1200
+            },
+            "2": {
+                "hp": 1800
+            },
+            "3": {
+                "hp": 1800
+            },
+            "4": {
+                "hp": 1800
+            },
+            "5": {
+                "hp": 1800
+            }
+        },
+        "hp": 6000,
+        "hp_bars": 3
+    },
+    "summons": {
+        "boss_back": {
+            "at": "owner",
+            "enemy": "pack_wolf"
+        },
+        "howl_impact": {
+            "at": "owner",
+            "enemy": "pack_wolf"
+        },
+        "howl_signal": {
+            "at": "owner",
+            "enemy": "pack_wolf"
+        },
+        "rage_signal": {
+            "at": "owner",
+            "enemy": "pack_wolf"
+        },
+        "stampede_signal": {
+            "at": "owner",
+            "enemy": "pack_wolf"
+        },
+        "breath": {
+            "at": "owner",
+            "enemy": "pack_wolf"
+        },
+        "heat_lock": {
+            "at": "owner",
+            "enemy": "pack_wolf"
+        },
+        "heat_fire": {
+            "at": "owner",
+            "enemy": "pack_wolf"
+        },
+        "spit_lock": {
+            "at": "owner",
+            "enemy": "pack_wolf"
+        },
+        "spit_fire": {
+            "at": "owner",
+            "enemy": "pack_wolf"
+        },
+        "crimson_lock": {
+            "at": "owner",
+            "enemy": "pack_wolf"
+        },
+        "crimson_fire": {
+            "at": "owner",
+            "enemy": "pack_wolf"
+        }
+    },
+    "version": 2
+}

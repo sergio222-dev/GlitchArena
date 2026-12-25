@@ -1,0 +1,7 @@
+{
+    "extends": 5,
+    "skills": [
+        { "id": "hs1", "levels": [ { "cost": 0, "rank": 0 } ] },
+        { "id": "ws1", "levels": [ { "cost": 0, "rank": 0 } ] }
+    ]
+}

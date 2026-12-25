@@ -1,0 +1,195 @@
+-- The Alpha Wolf's numbers, so they are easy to tune.
+
+return {
+    ENEMY = "alpha_wolf",   -- enemies/alpha_wolf.json: its HP there is for one player
+    NAME = "Alpha Wolf",
+    STEP = 1,           -- its level is five times this, and it gives the gear set of this step
+    TOUGHNESS = 1,   -- times the HP of its step (settings.BOSS_HP); the HP in its enemy file does not count
+    PHASES = { 0.75, 0.5, 0.25 },   -- for F6 (skip.lua)
+
+    -- The scene before the fight (scripts/intro.lua). It walks in from `distance` metres away
+    -- to the middle, at `speed` metres per second, while the lines with `walk` last; walk and
+    -- stand are its moves.
+    -- text: the lines of the subtitle by language; English for any other.
+    -- shot: where the camera stands: `angle` degrees around it from its front, `distance` metres from its
+    -- head and `height` over it, getting `closer` by so many metres. Under 4 m it is not
+    -- allowed: the game makes the wolf see-through.
+    INTRO = {
+        enemy = "alpha_wolf", walk = "scene_walk", stand = "scene_stand", distance = 24, speed = 2,
+        lines = {
+            { walk = true, seconds = 3.5, shot = { angle = 20, distance = 15, height = -1 },
+                text = { es = { "Deténganse." }, en = { "Halt." } } },
+            { walk = true, seconds = 3.5, shot = { angle = -75, distance = 8, height = -0.5 },
+                text = { es = { "Los he observado." }, en = { "I have watched you." } } },
+            { walk = true, seconds = 6.5, shot = { angle = 25, distance = 17, height = 1 },
+                text = { es = { "No hay corrupción en ustedes... y sin embargo, vienen a buscarlo." },
+                    en = { "There is no corruption in you... and yet, you come seeking it." } } },
+            { seconds = 5, shot = { angle = 10, distance = 6.5, height = 0, closer = 1.5 },
+                text = { es = { "¿Saben lo que hay del otro lado de esa puerta?" },
+                    en = { "Do you know what lies beyond that door?" } } },
+            { seconds = 3.5, shot = { angle = -50, distance = 5, height = -0.6 },
+                text = { es = { "No. Claro que no." }, en = { "No. Of course not." } } },
+            { seconds = 4, shot = { angle = 0, distance = 5, height = 0.2, closer = 0.8 },
+                text = { es = { "Ese fue el precio: olvidar." }, en = { "That was the price: to forget." } } },
+            { seconds = 4.5, shot = { angle = 65, distance = 6, height = 0.3 },
+                text = { es = { "Me hicieron para cuidar de los suyos." },
+                    en = { "I was made to watch over your kind." } } },
+            { seconds = 4.5, shot = { angle = -25, distance = 5, height = -0.4 },
+                text = { es = { "No me pidan que los ayude a hacerse daño." },
+                    en = { "Do not ask me to help you harm yourselves." } } },
+            { seconds = 3, shot = { angle = 40, distance = 9, height = -1 },
+                text = { es = { "Den la vuelta." }, en = { "Turn back." } } },
+            { seconds = 4.5, shot = { angle = 0, distance = 6.5, height = 0, closer = 2 },
+                text = { es = { "Todavía puedo dejarlos ir." }, en = { "I can still let you go." } } },
+        },
+    },
+
+    -- What it says once the fight is on (scripts/speech.lua), each line once and in order: `phases` by its
+    -- share of HP, then `defeated` or `wins`. wait: seconds of silence before a line.
+    SPEECH = {
+        phases = {
+            { hp = 1, lines = {
+            { seconds = 4, text = {
+                es = "Entonces han sido engañados.",
+                en = "Then you have been deceived." } },
+            { seconds = 5.5, text = {
+                es = "Los contendré... aunque me odien por ello.",
+                en = "I will hold you here... even if you hate me for it." } },
+            { wait = 20, seconds = 5, text = {
+                es = "Ninguna amenaza cruzará mientras yo arda.",
+                en = "No threat shall cross while I still burn." } },
+            { wait = 20, seconds = 5.5, text = {
+                es = "Conozco ese golpe. He visto miles como él.",
+                en = "I know that blow. I have seen thousands like it." } },
+            { wait = 20, seconds = 5, text = {
+                es = "No quiero destruirlos. Solo apartarlos.",
+                en = "I do not want to destroy you. Only to turn you away." } },
+            { wait = 20, seconds = 5, text = {
+                es = "¿Quién les dijo que la magia era el peligro?",
+                en = "Who told you that magic was the danger?" } },
+            { wait = 20, seconds = 5, text = {
+                es = "Los suyos lo entregaron todo por abrirla.",
+                en = "Your people gave everything to open it." } },
+            } },
+            { hp = 0.5, lines = {
+            { wait = 2, seconds = 6.5, text = {
+                es = "Estoy... viejo. Hay partes de mí que ya no responden.",
+                en = "I am... old. There are parts of me that no longer answer." } },
+            } },
+            { hp = 0.25, lines = {
+            { wait = 2, seconds = 7.5, text = {
+                es = "Pero recuerdo la última orden. Protegerlos. Incluso de ustedes mismos.",
+                en = "But I remember the last order. Protect you. Even from yourselves." } },
+            } },
+        },
+        defeated = {
+            { wait = 1, seconds = 6.5, text = {
+                es = "He fallado... No. Ustedes no lo entienden, y no es su culpa.",
+                en = "I have failed... No. You do not understand, and it is not your fault." } },
+            { seconds = 6.5, text = {
+                es = "Escuchen. Si la puerta se cierra y algo vuelve a despertar... no corran hacia su luz.",
+                en = "Listen. If the door closes and something wakes again... do not run toward its light." } },
+            { seconds = 4, text = {
+                es = "No respondan cuando los llame.",
+                en = "Do not answer when it calls you." } },
+            { seconds = 4, text = {
+                es = "Yo ya no estaré para vigilar.",
+                en = "I will no longer be here to keep watch." } },
+            { seconds = 5, text = {
+                es = "Perdónenme... no pude mantenerlos a salvo.",
+                en = "Forgive me... I could not keep you safe." } },
+        },
+        wins = {
+            { seconds = 7.5, text = {
+                es = "Descansen. La amenaza ha sido contenida... Lamento que la amenaza fueran ustedes.",
+                en = "Rest. The threat has been contained... I am sorry that the threat was you." } },
+        },
+    },
+
+    -- Between its plain attacks, which the game chooses, it uses the powers of the phase it
+    -- is in, in this order, over and over. A phase begins below `hp`, a share of its HP, with
+    -- the move `opening`. With `monoliths` the MONOLITHS come after it. With `fury`,
+    -- every `rounds` rotations what it does hurts `more` of its damage more.
+    STAGES = {
+        { hp = 1, rotation = { "breath", "heat", "breath", "spit" } },
+        { hp = 0.75, opening = "pack_howl",
+            rotation = { "breath", "heat", "breath", "hunt", "breath", "spit", "crimson" } },
+        { hp = 0.5, opening = "stampede", monoliths = true,
+            rotation = { "breath", "heat", "breath", "hunt", "breath", "spit", "crimson" } },
+        { hp = 0.25, opening = "rage_howl", fury = { rounds = 2, more = 0.05 },
+            rotation = { "breath", "heat", "breath", "hunt", "breath", "spit", "crimson" } },
+    },
+    POWER_EVERY = { 9, 12 },    -- seconds between the end of a power and the next one
+    FAR = { spit = true, hunt = true },     -- these go for the farthest player, the rest for its target
+    TURN_SPEED = 180,           -- degrees per second it turns to its target with
+    AIM_SECONDS = { breath = 0.4, spit = 0.6, crimson = 0.25 },     -- how long it keeps turning
+    WARNING_SECONDS = 6,        -- a warning goes by itself when its power was cut short
+
+    -- In the powers `share` is the part of a player's full HP one takes, and `alone` what
+    -- multiplies it with a single player.
+
+    -- A small cone in front of it, at once. Each one that hits slows the player: `first` of
+    -- their speed, twice as much with each more, up to `most`. Another starts the seconds again.
+    BREATH = {
+        share = 0.02, length = 9, half_angle = 35,
+        slow = { first = 0.02, most = 0.64, seconds = 180 },
+    },
+
+    -- Around it: nothing up to `near` metres, then more and more up to `full`, where it
+    -- takes everything. It ends at `radius`.
+    HEAT = { share = 1, near = 5, full = 11, radius = 16 },
+
+    -- It lands where the farthest player stood, and its fire stays.
+    SPIT = {
+        share = 0.15, alone = 0.6,
+        fire = { radius = 4, seconds = 240, every = 0.5, share = 0.03 },
+    },
+
+    -- It runs at the farthest player for `seconds` at most, and leaps from `leap_from`
+    -- metres; `leap_aim` seconds into the leap it stops turning. What the leap takes is in its move.
+    HUNT = {
+        speed = 14, turn = 200, seconds = 6, leap_from = 9, leap_aim = 0.5, fire_every = 4,
+        fire = { radius = 2.5, seconds = 20, every = 0.5, share = 0.03 },
+    },
+
+    -- A cone over the whole arena, 3 seconds after it shows: the frames are in its move.
+    CRIMSON = { share = 0.8, alone = 0.75, half_angle = 35, step = 6 },
+
+    -- `dogs` walk around each one, `circle` metres away, at `speed` metres per second. After `seconds` everyone is healed
+    -- and, `heal_seconds` later, the explosion takes `damage` times what is left of the monoliths' HP.
+    MONOLITHS = {
+        ENEMY = "monolith", DOG = "monolith_dog",
+        ANGLES = { 0, 180 }, distance = 22, dogs = 3, circle = 2.8,
+        seconds = 60, wake = 12, heal_seconds = 1.5, damage = 1, color = 0xFFC040FF,
+    },
+
+    -- The howls, by the signal their move in enemies/alpha_wolf.json sends.
+    --   stones  how many rise, spread evenly around HOWL_SPOT
+    --   seconds the countdown: change it together with the "speed" of the move
+    --   damage  share of a player's full HP that the howl takes without cover
+    --   wolves  pack wolves that join when it ends, per player
+    HOWLS = {
+        howl_signal = { stones = 4, seconds = 13, damage = 0.6, wolves = 0 },     -- below 75% HP
+        rage_signal = { stones = 2, seconds = 13, damage = 0.9, wolves = 0 },     -- below 25% HP
+    },
+    PACK_WOLF = "pack_wolf",
+    STONE_DISTANCE = 34,    -- metres from HOWL_SPOT; one stands nearer where there is a gap or a wall
+
+    -- The stampede at 50% HP: the boss leaps out of sight and copies of it charge
+    -- across the arena, one at a time. When each one charges, how far and how hard
+    -- it hits are in enemies/charge_wolf.json (moves charge_1 to charge_7); how long
+    -- the boss stays away is in the stampede move of enemies/alpha_wolf.json.
+    STAMPEDE_SIGNAL = "stampede_signal",
+    CHARGE_WOLF = "charge_wolf",
+    CHARGE_START = "charge_start",
+    CHARGE_DONE = "charge_done",
+    BOSS_BACK = "boss_back",
+    -- where the copies wait, in degrees around HOWL_SPOT, in the order they charge.
+    -- They stand evenly all around. There has to be an odd number of them: then each
+    -- one looks, through the middle, at the gap between the two in front of it.
+    CHARGE_ANGLES = { 290, 84.3, 238.6, 32.9, 187.1, 341.4, 135.7 },
+    CHARGE_DISTANCE = 36,   -- metres from HOWL_SPOT, half of a charge; nearer where a wall is in the way
+    LEAP_SECONDS = 1.3,     -- before the copies appear
+    CHARGE_WAIT = 3,        -- the countdown on screen
+    STAMPEDE_SECONDS = 14.7,  -- about how long it lasts, until the boss is back
+}

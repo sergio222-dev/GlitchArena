@@ -1,0 +1,18 @@
+{
+    "base": 1207,
+    "name": "Stoneheart Greatsword",
+    "stats": {
+        "strike_power": 0,
+        "stamina": 0,
+        "poison": 0,
+        "sleep": 0,
+        "silence": 0,
+        "petrify": 0,
+        "drench": 0,
+        "tar": 0,
+        "physical": 108,
+        "magic": 0,
+        "stagger": 110,
+        "knockdown": 110
+    }
+}

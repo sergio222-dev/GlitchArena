@@ -1,0 +1,27 @@
+{
+  "id": "sergiodev/bossstrat",
+  "version": "0.1.0",
+  "name": {
+    "en": "bossStrat"
+  },
+  "description": {
+    "en": "Step into the circle and take down the alpha wolf."
+  },
+  "authors": [
+    "sergiodev"
+  ],
+  "credits": [],
+  "licenses": [],
+  "mode": {
+    "max_players": 8,
+    "placement": {
+      "spawn": { "x": 675.9, "y": 74.5, "z": 2031.5 },
+      "restore": false
+    },
+    "world": {
+      "start_hour": 20,
+      "day_minutes": 0,
+      "start_weather": "Cloudy"
+    }
+  }
+}

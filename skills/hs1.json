@@ -1,0 +1,146 @@
+{
+    "banks": {
+        "__map": [
+            [
+                8000,
+                "Animation/ch/ch00/motlist/ch00_007_comNM.motlist"
+            ],
+            [
+                8001,
+                "Animation/ch/ch00/motlist/ch00_000_com_Contents0014.motlist"
+            ],
+            [
+                8002,
+                "Animation/ch/ch00/motlist/ch00_000_liv_split_Contents0014.motlist"
+            ],
+            [
+                8003,
+                "Animation/ch/ch00/motlist/ch00_000_pin_Contents0014.motlist"
+            ],
+            [
+                8004,
+                "Animation/ch/ch00/motlist/ch00_000_rol_upper.motlist"
+            ],
+            [
+                8005,
+                "Animation/ch/ch00/motlist/ch00_005_atk.motlist"
+            ]
+        ]
+    },
+    "icon": 50,
+    "job": 5,
+    "levels": [
+        {
+            "move": {
+                "nodes": [
+                    {
+                        "clip": [
+                            0,
+                            8005,
+                            310,
+                            0.0,
+                            12.0
+                        ],
+                        "ends_at": 300.0,
+                        "stamina": [
+                            {
+                                "amount": 100,
+                                "frame": 102.0
+                            }
+                        ],
+                        "weapons": "drawn"
+                    },
+                    {
+                        "air": "jump",
+                        "clip": [
+                            0,
+                            8005,
+                            1103,
+                            0.0,
+                            10.0
+                        ],
+                        "ends_at": 100.0,
+                        "weapons": "drawn"
+                    },
+                    {
+                        "air": "jump",
+                        "clip": [
+                            0,
+                            8005,
+                            1104,
+                            0.0,
+                            6.0
+                        ],
+                        "ends_at": 200.0,
+                        "weapons": "drawn"
+                    }
+                ]
+            },
+            "name": "Hard Slash",
+            "description": "A heavy slash. Pressing the activation button again as it ends follows it with more slashes."
+        },
+        {
+            "move": {
+                "nodes": [
+                    {
+                        "clip": [
+                            0,
+                            8005,
+                            310,
+                            0.0,
+                            12.0
+                        ],
+                        "effects": [
+                            {
+                                "frame": 96.5,
+                                "ids": [
+                                    4,
+                                    3,
+                                    55
+                                ],
+                                "offset": {
+                                    "y": 1.35
+                                },
+                                "target": "player_weapon"
+                            }
+                        ],
+                        "ends_at": 300.0,
+                        "stamina": [
+                            {
+                                "amount": 100,
+                                "frame": 102.0
+                            }
+                        ],
+                        "weapons": "drawn"
+                    },
+                    {
+                        "air": "jump",
+                        "clip": [
+                            0,
+                            8005,
+                            1103,
+                            0.0,
+                            10.0
+                        ],
+                        "ends_at": 100.0,
+                        "weapons": "drawn"
+                    },
+                    {
+                        "air": "jump",
+                        "clip": [
+                            0,
+                            8005,
+                            1104,
+                            0.0,
+                            6.0
+                        ],
+                        "ends_at": 200.0,
+                        "weapons": "drawn"
+                    }
+                ]
+            },
+            "name": "Hard Slash +",
+            "description": "A heavy slash. Pressing the activation button again as it ends follows it with more slashes."
+        }
+    ]
+}

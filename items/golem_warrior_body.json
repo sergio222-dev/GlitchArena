@@ -1,0 +1,29 @@
+{
+    "base": 5028,
+    "name": "Stoneheart Garb",
+    "stats": {
+        "slash_defence": 0,
+        "strike_defence": 0,
+        "fire_defence": 0,
+        "ice_defence": 0,
+        "thunder_defence": 0,
+        "light_defence": 0,
+        "dark_defence": 0,
+        "fire_resist": 0,
+        "ice_resist": 0,
+        "thunder_resist": 0,
+        "poison_resist": 0,
+        "sleep_resist": 0,
+        "silence_resist": 0,
+        "petrify_resist": 0,
+        "drench_resist": 0,
+        "tar_resist": 0,
+        "faint_resist": 0,
+        "frostbite_resist": 0,
+        "defence": 79,
+        "magic_defence": 28
+    },
+    "vocations": [
+        "warrior"
+    ]
+}

@@ -1,0 +1,18 @@
+{
+    "base": 1605,
+    "name": "Wolfhide Archistaff",
+    "stats": {
+        "strike_power": 0,
+        "stamina": 0,
+        "poison": 0,
+        "sleep": 0,
+        "silence": 0,
+        "petrify": 0,
+        "drench": 0,
+        "tar": 0,
+        "physical": 20,
+        "magic": 73,
+        "stagger": 110,
+        "knockdown": 110
+    }
+}

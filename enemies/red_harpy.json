@@ -1,0 +1,142 @@
+{
+    "version": 2,
+    "base": "ch222000_00",
+    "name": "Red Harpy",
+    "look": {
+        "scale": 1.3
+    },
+    "grabbed": false,
+    "effect_files": {
+        "__map": [
+            [
+                8000,
+                "VFX/Effects/Character/ch57/13_ch57_000_00_Ref.pfb"
+            ],
+            [
+                8001,
+                "VFX/Effects/Character/ch21/13_ch21_004_00_Ref.pfb"
+            ]
+        ]
+    },
+    "stats": {
+        "hp": 1500,
+        "attack": 200,
+        "magic_attack": 200
+    },
+    "vanilla": {
+        "off": [
+            "HoverCatchAttack",
+            "Ch222FlyAttackSongL",
+            "Ch222FlyAttackSongR"
+        ]
+    },
+    "states": [
+        {
+            "when": {
+                "hp": [
+                    0.01,
+                    100
+                ]
+            },
+            "effects": [
+                {
+                    "file": 8001,
+                    "ids": [
+                        2,
+                        211,
+                        1
+                    ],
+                    "color": [
+                        1.0,
+                        0.03,
+                        0.03,
+                        1.0
+                    ],
+                    "extern_color": [
+                        1.0,
+                        0.03,
+                        0.03,
+                        1.0
+                    ]
+                }
+            ]
+        }
+    ],
+    "summons": {
+        "talon": {
+            "enemy": "pack_wolf",
+            "at": "owner"
+        }
+    },
+    "moves": {
+        "chase": {
+            "nodes": [
+                {
+                    "clip": [
+                        0,
+                        0,
+                        5140,
+                        0.0,
+                        10.0
+                    ],
+                    "ends_at": 47.0,
+                    "air": "fly",
+                    "off": [
+                        {
+                            "from": 0,
+                            "to": 47.0,
+                            "travel": true
+                        }
+                    ]
+                },
+                {
+                    "clip": [
+                        0,
+                        0,
+                        5140,
+                        0.0,
+                        2.0
+                    ],
+                    "ends_at": 47.0,
+                    "air": "fly",
+                    "off": [
+                        {
+                            "from": 0,
+                            "to": 47.0,
+                            "travel": true
+                        }
+                    ]
+                }
+            ]
+        },
+        "claw": {
+            "nodes": [
+                {
+                    "clip": [
+                        0,
+                        50,
+                        500,
+                        0.0,
+                        12.0
+                    ],
+                    "ends_at": 128.0,
+                    "speed": 1.1,
+                    "air": "fly",
+                    "off": [
+                        {
+                            "from": 0,
+                            "to": 128.0,
+                            "travel": true
+                        }
+                    ],
+                    "summons": [
+                        {
+                            "name": "talon",
+                            "frame": 50.0
+                        }
+                    ]
+                }
+            ]
+        }
+    }
+}

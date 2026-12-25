@@ -1,0 +1,143 @@
+-- The chest a beaten boss leaves: each player opens it for the pieces of the boss's gear
+-- set and the potions that the fight's rank gives, for the class they play, and, the first time, a prize to choose
+-- (skills.lua). It stays until everyone has. Runs on the host only.
+
+local settings = require("settings")
+local common = require("common")
+local classes = require("classes")
+local gear = require("gear")
+local potions = require("potions")
+local rank = require("rank")
+local skills = require("skills")
+
+local M = {}
+
+local CHEST = "chest"   -- the id of its circle and window, and the tag of the object
+
+local set               -- the gear set inside, or nil without a chest
+local boss_step         -- the STEP of the boss that left it
+local waiting = {}      -- the players who haven't opened it, by player id
+local near = {}         -- the players who have its window, by player id
+
+local function remove(api)
+    set, waiting, near = nil, {}, {}
+    api.markers.hide(CHEST)
+    api.ui.hide("all", CHEST)
+    common.despawn_all(api.gimmicks, CHEST)
+end
+
+-- Gives a player their part of the set, the potions and the right to choose a prize. Returns
+-- how many potions they got and whether there is a prize, or nil when they can't have it yet.
+local function give(api, pid)
+    local class = api.characters.ready(pid) and classes.of(api.characters.get(pid).job)
+    if not class then
+        return nil
+    end
+    waiting[pid] = nil
+    local _, reached = rank.result()
+    gear.award(api, pid, class, set.id, reached.without)
+    local got = potions.give(api, pid, reached.potions)
+    local prize = skills.earn(api, pid, class, boss_step)
+    api.log.info(pid .. " got the " .. set.id .. " set of rank " .. reached.name .. ", " .. got .. " potion(s) and " .. (prize and "a prize" or "no prize"))
+    return got, prize
+end
+
+local function open(api, pid)
+    if not (set and waiting[pid] and near[pid]) then
+        return
+    end
+    local got, prize = give(api, pid)
+    if not got then
+        return
+    end
+    local _, reached = rank.result()
+    local window = {
+        input = "none", frame = false,      -- fits between the trainer's two windows
+        { kind = "text", text = "Rank " .. reached.name .. ": you got " .. (reached.hint and "part of " or "") .. "the "
+            .. set.name .. " set!" },
+        { kind = "text", text = "Potions: +" .. got },
+    }
+    if reached.hint then
+        window[#window + 1] = { kind = "text", text = reached.hint, color = api.ui.YELLOW }
+    end
+    if prize then
+        window[#window + 1] = { kind = "text", text = "Choose a prize now, or later at the trainer.", color = api.ui.GREEN }
+    end
+    api.ui.show(pid, CHEST, window)
+    if prize then
+        skills.show(api, pid, CHEST)
+    end
+end
+
+function M.start(api)
+    remove(api)
+    api.ui.on(CHEST, function(pid, event)
+        if event.element == "open" then
+            open(api, pid)
+        end
+    end)
+end
+
+function M.place(api, set_id, step, pos)
+    remove(api)
+    boss_step = step
+    for _, known in ipairs(settings.SETS) do
+        set = known.id == set_id and known or set
+    end
+    for _, player in ipairs(api.players.all()) do
+        waiting[player.pid] = true
+    end
+    local id, reason = api.gimmicks.spawn(settings.CHEST.OBJECT, pos, { tag = CHEST })
+    if not id then
+        api.log.info("no chest object: " .. tostring(reason))    -- its circle still works
+    end
+    api.markers.show(CHEST, {
+        pos = pos, radius = settings.CHEST.RADIUS, color = settings.CHEST.COLOR, label = set.name .. " chest",
+    })
+end
+
+function M.tick(api)
+    if not set then
+        return
+    end
+    local inside = {}
+    for _, pid in ipairs(api.markers.inside(CHEST)) do
+        inside[pid] = true
+        if waiting[pid] and not near[pid] then
+            near[pid] = true
+            api.ui.show(pid, CHEST, {
+                title = set.name .. " chest",
+                { kind = "button", id = "open", label = "Open the chest" },
+            })
+        end
+    end
+    for pid in pairs(near) do
+        if not inside[pid] then
+            near[pid] = nil
+            api.ui.hide(pid, CHEST)
+            skills.hide(api, pid, CHEST)
+        end
+    end
+    if not next(waiting) and not next(near) then
+        remove(api)
+    end
+end
+
+-- Before the next fight: whoever didn't open it gets what is inside anyway, and can choose
+-- their prize at the trainer.
+function M.clear(api)
+    local late = {}
+    for pid in pairs(waiting) do
+        late[#late + 1] = pid
+    end
+    for _, pid in ipairs(late) do
+        give(api, pid)
+    end
+    remove(api)
+end
+
+function M.leave(pid)
+    waiting[pid], near[pid] = nil, nil
+end
+
+return M

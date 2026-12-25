@@ -1,0 +1,476 @@
+{
+    "version": 2,
+    "base": "ch252000_00",
+    "name": "Golem",
+    "stats": {
+        "hp": 6000,
+        "hp_bars": 4,
+        "attack": 300,
+        "magic_attack": 300,
+        "body_parts": {
+            "1": {
+                "hp": 10000000,
+                "share": 1
+            },
+            "2": {
+                "hp": 10000000,
+                "share": 1
+            },
+            "3": {
+                "hp": 10000000,
+                "share": 1
+            },
+            "4": {
+                "hp": 10000000,
+                "share": 1
+            },
+            "5": {
+                "hp": 10000000,
+                "share": 1
+            },
+            "6": {
+                "hp": 10000000,
+                "share": 1
+            },
+            "7": {
+                "hp": 10000000,
+                "share": 1
+            },
+            "8": {
+                "hp": 10000000,
+                "share": 1
+            },
+            "9": {
+                "hp": 10000000,
+                "share": 1
+            },
+            "10": {
+                "hp": 10000000,
+                "share": 1
+            },
+            "11": {
+                "hp": 10000000,
+                "share": 1
+            },
+            "12": {
+                "hp": 10000000,
+                "share": 1
+            },
+            "13": {
+                "hp": 10000000,
+                "share": 1
+            },
+            "14": {
+                "hp": 10000000,
+                "share": 1
+            },
+            "15": {
+                "hp": 10000000,
+                "share": 1
+            },
+            "16": {
+                "hp": 10000000,
+                "share": 1
+            },
+            "17": {
+                "hp": 10000000,
+                "share": 1
+            },
+            "18": {
+                "hp": 10000000,
+                "share": 1
+            },
+            "19": {
+                "hp": 10000000,
+                "share": 1
+            },
+            "20": {
+                "hp": 10000000,
+                "share": 1
+            },
+            "21": {
+                "hp": 10000000,
+                "share": 1
+            },
+            "22": {
+                "hp": 10000000,
+                "share": 1
+            },
+            "23": {
+                "hp": 10000000,
+                "share": 1
+            },
+            "24": {
+                "hp": 10000000,
+                "share": 1
+            },
+            "25": {
+                "hp": 10000000,
+                "share": 1
+            },
+            "26": {
+                "hp": 10000000,
+                "share": 1
+            },
+            "27": {
+                "hp": 10000000,
+                "share": 1
+            },
+            "28": {
+                "hp": 10000000,
+                "share": 1
+            },
+            "29": {
+                "hp": 10000000,
+                "share": 1
+            },
+            "30": {
+                "hp": 10000000,
+                "share": 1
+            },
+            "31": {
+                "hp": 10000000,
+                "share": 1
+            },
+            "32": {
+                "hp": 10000000,
+                "share": 1
+            },
+            "33": {
+                "hp": 10000000,
+                "share": 1
+            },
+            "34": {
+                "hp": 10000000,
+                "share": 1
+            },
+            "35": {
+                "hp": 10000000,
+                "share": 1
+            },
+            "36": {
+                "hp": 10000000,
+                "share": 1
+            },
+            "37": {
+                "hp": 10000000,
+                "share": 1
+            },
+            "38": {
+                "hp": 10000000,
+                "share": 1
+            },
+            "39": {
+                "hp": 10000000,
+                "share": 1
+            },
+            "40": {
+                "hp": 10000000,
+                "share": 1
+            },
+            "41": {
+                "hp": 10000000,
+                "share": 1
+            },
+            "42": {
+                "hp": 10000000,
+                "share": 1
+            },
+            "43": {
+                "hp": 10000000,
+                "share": 1
+            },
+            "44": {
+                "hp": 10000000,
+                "share": 1
+            },
+            "45": {
+                "hp": 10000000,
+                "share": 1
+            },
+            "46": {
+                "hp": 10000000,
+                "share": 1
+            },
+            "47": {
+                "hp": 10000000,
+                "share": 1
+            },
+            "48": {
+                "hp": 10000000,
+                "share": 1
+            },
+            "49": {
+                "hp": 10000000,
+                "share": 1
+            },
+            "50": {
+                "hp": 10000000,
+                "share": 1
+            },
+            "51": {
+                "hp": 10000000,
+                "share": 1
+            },
+            "52": {
+                "hp": 10000000,
+                "share": 1
+            },
+            "53": {
+                "hp": 10000000,
+                "share": 1
+            },
+            "54": {
+                "hp": 10000000,
+                "share": 1
+            },
+            "55": {
+                "hp": 10000000,
+                "share": 1
+            },
+            "56": {
+                "hp": 10000000,
+                "share": 1
+            },
+            "57": {
+                "hp": 10000000,
+                "share": 1
+            },
+            "58": {
+                "hp": 10000000,
+                "share": 1
+            },
+            "59": {
+                "hp": 10000000,
+                "share": 1
+            },
+            "60": {
+                "hp": 10000000,
+                "share": 1
+            },
+            "61": {
+                "hp": 10000000,
+                "share": 1
+            }
+        }
+    },
+    "vanilla": {
+        "off": [
+            "Ch252Atk_LaserBeamVertical",
+            "Ch252Atk_LaserBeamHorizontal",
+            "Ch252Atk_LaserBeamHoming"
+        ]
+    },
+    "summons": {
+        "laser_lock": {
+            "enemy": "pack_wolf",
+            "at": "owner"
+        },
+        "laser_fire": {
+            "enemy": "pack_wolf",
+            "at": "owner"
+        },
+        "explosion_lock": {
+            "enemy": "pack_wolf",
+            "at": "owner"
+        },
+        "explosion_fire": {
+            "enemy": "pack_wolf",
+            "at": "owner"
+        },
+        "tumult": {
+            "enemy": "pack_wolf",
+            "at": "owner"
+        }
+    },
+    "moves": {
+        "laser": {
+            "nodes": [
+                {
+                    "clip": [
+                        0,
+                        50,
+                        1000,
+                        0.0,
+                        12.0
+                    ],
+                    "ends_at": 240.0,
+                    "super_armor": true,
+                    "off": [
+                        {
+                            "from": 0,
+                            "to": 240.0,
+                            "travel": true
+                        }
+                    ],
+                    "speed": 2.0,
+                    "summons": [
+                        {
+                            "name": "laser_lock",
+                            "frame": 60.0
+                        }
+                    ]
+                },
+                {
+                    "clip": [
+                        0,
+                        50,
+                        1002,
+                        0.0,
+                        12.0
+                    ],
+                    "ends_at": 200.0,
+                    "super_armor": true,
+                    "off": [
+                        {
+                            "from": 0,
+                            "to": 200.0,
+                            "travel": true
+                        }
+                    ],
+                    "summons": [
+                        {
+                            "name": "laser_fire",
+                            "frame": 20.0
+                        }
+                    ],
+                    "shells": [
+                        {
+                            "path": "AppSystem/ch/ch252/UserData/ch252HeadShellParamData.user",
+                            "id": 0,
+                            "cosmetic": true,
+                            "frame": 20.0,
+                            "offset": {
+                                "front": 2,
+                                "right": 0,
+                                "up": 4
+                            }
+                        }
+                    ]
+                }
+            ]
+        },
+        "explosion": {
+            "nodes": [
+                {
+                    "clip": [
+                        0,
+                        50,
+                        230,
+                        0.0,
+                        12.0
+                    ],
+                    "ends_at": 300.0,
+                    "super_armor": true,
+                    "off": [
+                        {
+                            "from": 0,
+                            "to": 300.0,
+                            "travel": true
+                        }
+                    ],
+                    "summons": [
+                        {
+                            "name": "explosion_lock",
+                            "frame": 5.0
+                        },
+                        {
+                            "name": "explosion_fire",
+                            "frame": 125.0
+                        }
+                    ]
+                }
+            ]
+        },
+        "tumult": {
+            "nodes": [
+                {
+                    "clip": [
+                        0,
+                        50,
+                        40,
+                        0.0,
+                        12.0
+                    ],
+                    "ends_at": 162.0,
+                    "super_armor": true,
+                    "off": [
+                        {
+                            "from": 0,
+                            "to": 162.0,
+                            "travel": true
+                        }
+                    ],
+                    "summons": [
+                        {
+                            "name": "tumult",
+                            "frame": 40.0
+                        }
+                    ],
+                    "shells": [
+                        {
+                            "path": "AppSystem/ch/ch228/002/60/UserData/ch228002_60ShellParamData.user",
+                            "id": 2,
+                            "cosmetic": true,
+                            "frame": 40.0,
+                            "size": 1.2,
+                            "offset": {
+                                "front": 4,
+                                "right": 0,
+                                "up": 0
+                            },
+                            "colors": {
+                                "color": [
+                                    1.0,
+                                    0.25,
+                                    0.02,
+                                    1.0
+                                ]
+                            }
+                        },
+                        {
+                            "path": "AppSystem/ch/ch228/002/60/UserData/ch228002_60ShellParamData.user",
+                            "id": 2,
+                            "cosmetic": true,
+                            "frame": 40.0,
+                            "size": 1.5,
+                            "offset": {
+                                "front": 8,
+                                "right": -2,
+                                "up": 0
+                            },
+                            "colors": {
+                                "color": [
+                                    1.0,
+                                    0.25,
+                                    0.02,
+                                    1.0
+                                ]
+                            }
+                        },
+                        {
+                            "path": "AppSystem/ch/ch228/002/60/UserData/ch228002_60ShellParamData.user",
+                            "id": 2,
+                            "cosmetic": true,
+                            "frame": 40.0,
+                            "size": 1.5,
+                            "offset": {
+                                "front": 8,
+                                "right": 2,
+                                "up": 0
+                            },
+                            "colors": {
+                                "color": [
+                                    1.0,
+                                    0.25,
+                                    0.02,
+                                    1.0
+                                ]
+                            }
+                        }
+                    ]
+                }
+            ]
+        }
+    }
+}

@@ -1,0 +1,394 @@
+{
+    "base": "ch250000_01",
+    "look": {
+        "child_colors": {
+            "eq50_000_02_0": {
+                "eq50_000_02_0_mat": [
+                    1.0,
+                    1.0,
+                    0.28200000000000003,
+                    1.0
+                ],
+                "eq50_000_02_1_mat": [
+                    0.8290000000000001,
+                    0.805,
+                    0.281,
+                    1.0
+                ]
+            }
+        },
+        "colors": {
+            "ch50_000_eye_mat": [
+                0.0,
+                3.4495833333333334,
+                7.957580000000001,
+                1.0
+            ],
+            "ch50_000_fur_mat": [
+                1.0,
+                1.0,
+                1.0,
+                1.0
+            ],
+            "ch50_000_head1_mat": [
+                1.15907,
+                0.58082,
+                0.5628299999999999,
+                1.0
+            ],
+            "ch50_000_head2_mat": [
+                0.867,
+                0.058,
+                0.241,
+                1.0
+            ],
+            "ch50_000_horn_mat": [
+                0.41200000000000003,
+                0.31,
+                0.3,
+                1.0
+            ],
+            "ch50_000_leftarm1_mat": [
+                1.0,
+                0.31,
+                0.3,
+                1.0
+            ],
+            "ch50_000_leftarm2_mat": [
+                0.992,
+                0.31,
+                0.3,
+                1.0
+            ],
+            "ch50_000_leftleg_mat": [
+                0.898,
+                0.31,
+                0.3,
+                1.0
+            ],
+            "ch50_000_oral_mat": [
+                3.0100000000000002,
+                0.9331,
+                0.903,
+                1.0
+            ],
+            "ch50_000_rightarm1_mat": [
+                0.987,
+                0.31,
+                0.3,
+                1.0
+            ],
+            "ch50_000_rightarm2_mat": [
+                0.864,
+                0.31,
+                0.3,
+                1.0
+            ],
+            "ch50_000_rightleg_mat": [
+                0.973,
+                0.31,
+                0.3,
+                1.0
+            ],
+            "ch50_000_torso_mat": [
+                0.9450000000000001,
+                0.31,
+                0.3,
+                1.0
+            ]
+        },
+        "glow": {
+            "EmissiveColor1": [
+                1.08,
+                1.08,
+                1.08,
+                1.0
+            ],
+            "EmissiveColor2": [
+                1.0,
+                1.0,
+                1.0,
+                1.0
+            ],
+            "materials": {
+                "ch50_000_oral_mat": {
+                    "EmissiveColor1": [
+                        1.0,
+                        1.0,
+                        1.0,
+                        1.0
+                    ]
+                }
+            }
+        },
+        "pattern": {
+            "materials": {
+                "ch50_000_torso_mat": {
+                    "UniquePattern_ColorA": [
+                        0.132,
+                        0.184,
+                        0.334,
+                        1.0
+                    ],
+                    "UniquePattern_ColorB": [
+                        0.45066000000000006,
+                        0.3163500000000001,
+                        0.47175,
+                        1.0
+                    ]
+                }
+            }
+        },
+        "pattern_mask": {
+            "materials": {
+                "ch50_000_fur_mat": "Character/_kit/scar/scar_003/scar_003_ALBA.tex",
+                "ch50_000_head1_mat": "own",
+                "ch50_000_torso_mat": "Character/_kit/tattoo/tattoo_125/tattoo_125_MSKM.tex"
+            }
+        },
+        "pieces": {
+            "Golem debris 1": {
+                "joint": "Head_0",
+                "material": "Character/ch/ch52_500/ch52_500.mdf2",
+                "mesh": "Character/ch/ch52_500/ch52_500.mesh",
+                "parts": [
+                    41
+                ],
+                "pivot": [
+                    0.0,
+                    0.395,
+                    0.0
+                ],
+                "scale": 3.9699999999999998
+            },
+            "Golem debris 1 2": {
+                "joint": "L_Arm_Upper",
+                "material": "Character/ch/ch52_500/ch52_500.mdf2",
+                "mesh": "Character/ch/ch52_500/ch52_500.mesh",
+                "parts": [
+                    41
+                ],
+                "pivot": [
+                    0.0,
+                    0.395,
+                    0.0
+                ],
+                "scale": 3.5100000000000002
+            },
+            "Golem debris 1 2 R": {
+                "joint": "R_Arm_Upper",
+                "material": "Character/ch/ch52_500/ch52_500.mdf2",
+                "mesh": "Character/ch/ch52_500/ch52_500.mesh",
+                "parts": [
+                    41
+                ],
+                "pivot": [
+                    0.0,
+                    0.395,
+                    0.0
+                ],
+                "scale": 3.5100000000000002
+            },
+            "Golem debris 1 3": {
+                "joint": "L_Leg_Ankle",
+                "material": "Character/ch/ch52_500/ch52_500.mdf2",
+                "mesh": "Character/ch/ch52_500/ch52_500.mesh",
+                "parts": [
+                    41
+                ],
+                "pivot": [
+                    0.0,
+                    0.395,
+                    0.0
+                ],
+                "scale": 3.12
+            },
+            "Golem debris 1 3 R": {
+                "joint": "R_Leg_Ankle",
+                "material": "Character/ch/ch52_500/ch52_500.mdf2",
+                "mesh": "Character/ch/ch52_500/ch52_500.mesh",
+                "parts": [
+                    41
+                ],
+                "pivot": [
+                    0.0,
+                    0.395,
+                    0.0
+                ],
+                "scale": 3.12
+            },
+            "Golem debris 1 4": {
+                "joint": "L_Leg_Upper_Twist_3",
+                "material": "Character/ch/ch52_500/ch52_500.mdf2",
+                "mesh": "Character/ch/ch52_500/ch52_500.mesh",
+                "parts": [
+                    41
+                ],
+                "pivot": [
+                    0.0,
+                    0.395,
+                    0.0
+                ],
+                "scale": 1.98
+            },
+            "Golem debris 1 4 R": {
+                "joint": "R_Leg_Upper_Twist_3",
+                "material": "Character/ch/ch52_500/ch52_500.mdf2",
+                "mesh": "Character/ch/ch52_500/ch52_500.mesh",
+                "parts": [
+                    41
+                ],
+                "pivot": [
+                    0.0,
+                    0.395,
+                    0.0
+                ],
+                "scale": 1.98
+            },
+            "Golem debris 1 5": {
+                "joint": "L_Leg_Upper_Twist_0",
+                "material": "Character/ch/ch52_500/ch52_500.mdf2",
+                "mesh": "Character/ch/ch52_500/ch52_500.mesh",
+                "parts": [
+                    41
+                ],
+                "pivot": [
+                    0.0,
+                    0.395,
+                    0.0
+                ],
+                "scale": 3.04
+            },
+            "Golem debris 1 5 R": {
+                "joint": "R_Leg_Upper_Twist_0",
+                "material": "Character/ch/ch52_500/ch52_500.mdf2",
+                "mesh": "Character/ch/ch52_500/ch52_500.mesh",
+                "parts": [
+                    41
+                ],
+                "pivot": [
+                    0.0,
+                    0.395,
+                    0.0
+                ],
+                "scale": 3.04
+            },
+            "Golem debris 1 6": {
+                "joint": "Hip",
+                "material": "Character/ch/ch52_500/ch52_500.mdf2",
+                "mesh": "Character/ch/ch52_500/ch52_500.mesh",
+                "parts": [
+                    41
+                ],
+                "pivot": [
+                    0.0,
+                    0.395,
+                    0.0
+                ],
+                "scale": 4.43
+            },
+            "Golem debris 1 7": {
+                "joint": "Spine_2",
+                "material": "Character/ch/ch52_500/ch52_500.mdf2",
+                "mesh": "Character/ch/ch52_500/ch52_500.mesh",
+                "parts": [
+                    41
+                ],
+                "pivot": [
+                    0.0,
+                    0.395,
+                    0.0
+                ],
+                "scale": 4.499999999999999
+            },
+            "Golem debris 2": {
+                "joint": "L_Arm_Hand",
+                "material": "Character/ch/ch52_501/ch52_501.mdf2",
+                "mesh": "Character/ch/ch52_501/ch52_501.mesh",
+                "parts": [
+                    41
+                ],
+                "pivot": [
+                    0.0,
+                    0.395,
+                    0.0
+                ],
+                "scale": 3.6300000000000003
+            },
+            "Golem debris 2 R": {
+                "joint": "R_Arm_Hand",
+                "material": "Character/ch/ch52_501/ch52_501.mdf2",
+                "mesh": "Character/ch/ch52_501/ch52_501.mesh",
+                "parts": [
+                    41
+                ],
+                "pivot": [
+                    0.0,
+                    0.395,
+                    0.0
+                ],
+                "scale": 3.6300000000000003
+            },
+            "Golem debris 3": {
+                "joint": "L_Arm_Upper_Twist_3",
+                "material": "Character/ch/ch52_502/ch52_502.mdf2",
+                "mesh": "Character/ch/ch52_502/ch52_502.mesh",
+                "parts": [
+                    41
+                ],
+                "pivot": [
+                    0.0,
+                    0.395,
+                    0.0
+                ],
+                "scale": 2.81
+            },
+            "Golem debris 3 R": {
+                "joint": "R_Arm_Upper_Twist_3",
+                "material": "Character/ch/ch52_502/ch52_502.mdf2",
+                "mesh": "Character/ch/ch52_502/ch52_502.mesh",
+                "parts": [
+                    41
+                ],
+                "pivot": [
+                    0.0,
+                    0.395,
+                    0.0
+                ],
+                "scale": 2.81
+            }
+        },
+        "scale": 0.4
+    },
+    "moves": {
+        "hold": {
+            "nodes": [
+                {
+                    "clip": [
+                        0,
+                        0,
+                        0,
+                        0.0,
+                        12.0
+                    ],
+                    "ends_at": 60.0,
+                    "off": [
+                        {
+                            "from": 0,
+                            "to": 60.0,
+                            "travel": true
+                        }
+                    ],
+                    "super_armor": true
+                }
+            ]
+        }
+    },
+    "name": "bossStrat Mini Golem",
+    "stats": {
+        "attack": 100,
+        "hp": 400,
+        "magic_attack": 100
+    },
+    "version": 2
+}

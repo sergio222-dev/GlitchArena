@@ -1,0 +1,1464 @@
+{
+    "version": 2,
+    "base": "ch222001_00",
+    "name": "Storm Harpy",
+    "look": {
+        "scale": 2.5
+    },
+    "grabbed": false,
+    "effect_files": {
+        "__map": [
+            [
+                8000,
+                "VFX/Effects/Character/ch57/13_ch57_000_00_Ref.pfb"
+            ],
+            [
+                8001,
+                "VFX/Effects/Character/ch21/13_ch21_004_00_Ref.pfb"
+            ]
+        ]
+    },
+    "stats": {
+        "hp": 6000,
+        "hp_bars": 3,
+        "attack": 300,
+        "magic_attack": 300
+    },
+    "vanilla": {
+        "off": [
+            "HoverCatchAttack",
+            "Ch222FlyAttackSongL",
+            "Ch222FlyAttackSongR"
+        ]
+    },
+    "summons": {
+        "storm_signal": {
+            "enemy": "pack_wolf",
+            "at": "owner"
+        },
+        "howl_impact": {
+            "enemy": "pack_wolf",
+            "at": "owner"
+        },
+        "cone_front": {
+            "enemy": "pack_wolf",
+            "at": "owner"
+        },
+        "cone_back": {
+            "enemy": "pack_wolf",
+            "at": "owner"
+        },
+        "claw": {
+            "enemy": "pack_wolf",
+            "at": "owner"
+        },
+        "dive": {
+            "enemy": "pack_wolf",
+            "at": "owner"
+        },
+        "storm_call": {
+            "enemy": "pack_wolf",
+            "at": "owner"
+        },
+        "storm_red": {
+            "enemy": "pack_wolf",
+            "at": "owner"
+        },
+        "storm_purple": {
+            "enemy": "pack_wolf",
+            "at": "owner"
+        }
+    },
+    "moves": {
+        "storm_howl": {
+            "nodes": [
+                {
+                    "clip": [
+                        0,
+                        50,
+                        1540,
+                        0.0,
+                        12.0
+                    ],
+                    "ends_at": 87.0,
+                    "air": "fly",
+                    "super_armor": true,
+                    "off": [
+                        {
+                            "from": 0,
+                            "to": 87.0,
+                            "travel": true
+                        }
+                    ],
+                    "summons": [
+                        {
+                            "name": "storm_signal",
+                            "frame": 0
+                        }
+                    ],
+                    "move": [
+                        {
+                            "toward": "up",
+                            "distance": 4,
+                            "from": 30.0,
+                            "to": 85.0,
+                            "feel": "smooth"
+                        }
+                    ]
+                },
+                {
+                    "clip": [
+                        0,
+                        50,
+                        1541,
+                        0.0,
+                        12.0
+                    ],
+                    "speed": 0.488,
+                    "ends_at": 246.0,
+                    "air": "fly",
+                    "super_armor": true,
+                    "off": [
+                        {
+                            "from": 0,
+                            "to": 246.0,
+                            "travel": true
+                        }
+                    ],
+                    "summons": [
+                        {
+                            "name": "howl_impact",
+                            "frame": 236.0
+                        }
+                    ],
+                    "shells": [
+                        {
+                            "path": "AppSystem/ch/ch254/UserData/ch254_MeteorFallSpellShellParamData.user",
+                            "id": 2,
+                            "frame": 236.0,
+                            "cosmetic": true,
+                            "size": 2.5
+                        },
+                        {
+                            "path": "AppSystem/ch/ch228/002/60/UserData/ch228002_60ShellParamData.user",
+                            "id": 2,
+                            "frame": 236.0,
+                            "cosmetic": true,
+                            "size": 3,
+                            "colors": {
+                                "color": [
+                                    1.0,
+                                    0.05,
+                                    0.05,
+                                    1.0
+                                ]
+                            }
+                        },
+                        {
+                            "path": "AppSystem/ch/ch228/002/60/UserData/ch228002_60ShellParamData.user",
+                            "id": 2,
+                            "frame": 236.0,
+                            "cosmetic": true,
+                            "size": 2,
+                            "colors": {
+                                "color": [
+                                    1.0,
+                                    0.05,
+                                    0.05,
+                                    1.0
+                                ]
+                            },
+                            "count": 8,
+                            "pattern": "ring",
+                            "radius": 8
+                        }
+                    ],
+                    "effects": [
+                        {
+                            "source": "player",
+                            "target": "owner",
+                            "ids": [
+                                6,
+                                10,
+                                54
+                            ],
+                            "frame": 2.0,
+                            "duration": 7.8,
+                            "follow": false,
+                            "offset": {
+                                "y": 2
+                            },
+                            "color": [
+                                1.0,
+                                0.05,
+                                0.05,
+                                1.0
+                            ],
+                            "extern_color": [
+                                1.0,
+                                0.05,
+                                0.05,
+                                1.0
+                            ],
+                            "grow": [
+                                {
+                                    "at": 6.0,
+                                    "size": 8,
+                                    "feel": "smooth"
+                                },
+                                {
+                                    "at": 7.4,
+                                    "size": 3,
+                                    "feel": "smooth"
+                                }
+                            ]
+                        },
+                        {
+                            "source": "player",
+                            "target": "owner",
+                            "ids": [
+                                6,
+                                10,
+                                54
+                            ],
+                            "frame": 236.0,
+                            "duration": 0.8,
+                            "follow": false,
+                            "offset": {
+                                "y": 2
+                            },
+                            "color": [
+                                1.0,
+                                0.05,
+                                0.05,
+                                1.0
+                            ],
+                            "extern_color": [
+                                1.0,
+                                0.05,
+                                0.05,
+                                1.0
+                            ],
+                            "grow": [
+                                {
+                                    "at": 0.4,
+                                    "size": 50,
+                                    "feel": "smooth"
+                                }
+                            ],
+                            "size": 3
+                        },
+                        {
+                            "source": "player",
+                            "target": "owner",
+                            "ids": [
+                                11,
+                                5,
+                                5
+                            ],
+                            "frame": 2.0,
+                            "duration": 7.8
+                        }
+                    ]
+                },
+                {
+                    "clip": [
+                        0,
+                        50,
+                        1542,
+                        0.0,
+                        12.0
+                    ],
+                    "ends_at": 120.0,
+                    "air": "fly",
+                    "move": [
+                        {
+                            "toward": "down",
+                            "distance": 4,
+                            "from": 10.0,
+                            "to": 100.0,
+                            "feel": "smooth"
+                        }
+                    ]
+                }
+            ]
+        },
+        "cone_front": {
+            "nodes": [
+                {
+                    "clip": [
+                        0,
+                        50,
+                        1520,
+                        0.0,
+                        12.0
+                    ],
+                    "ends_at": 72.0,
+                    "speed": 0.7,
+                    "air": "fly",
+                    "super_armor": true,
+                    "off": [
+                        {
+                            "from": 0,
+                            "to": 72.0,
+                            "travel": true
+                        }
+                    ],
+                    "effects": [
+                        {
+                            "file": 8001,
+                            "ids": [
+                                2,
+                                211,
+                                1
+                            ],
+                            "frame": 0,
+                            "duration": 1.9,
+                            "color": [
+                                1.0,
+                                0.05,
+                                0.05,
+                                1.0
+                            ],
+                            "extern_color": [
+                                1.0,
+                                0.05,
+                                0.05,
+                                1.0
+                            ]
+                        }
+                    ]
+                },
+                {
+                    "clip": [
+                        0,
+                        50,
+                        1521,
+                        0.0,
+                        6.0
+                    ],
+                    "ends_at": 50.0,
+                    "air": "fly",
+                    "super_armor": true,
+                    "off": [
+                        {
+                            "from": 0,
+                            "to": 50.0,
+                            "travel": true
+                        }
+                    ],
+                    "summons": [
+                        {
+                            "name": "cone_front",
+                            "frame": 4.0
+                        }
+                    ],
+                    "shells": [
+                        {
+                            "path": "AppSystem/ch/ch228/002/60/UserData/ch228002_60ShellParamData.user",
+                            "id": 2,
+                            "cosmetic": true,
+                            "frame": 4.0,
+                            "size": 1.2,
+                            "offset": {
+                                "front": 4,
+                                "right": 0,
+                                "up": -1.5
+                            },
+                            "colors": {
+                                "color": [
+                                    1.0,
+                                    0.05,
+                                    0.05,
+                                    1.0
+                                ]
+                            }
+                        },
+                        {
+                            "path": "AppSystem/ch/ch228/002/60/UserData/ch228002_60ShellParamData.user",
+                            "id": 2,
+                            "cosmetic": true,
+                            "frame": 4.0,
+                            "size": 1.6,
+                            "offset": {
+                                "front": 8,
+                                "right": -3,
+                                "up": -1.5
+                            },
+                            "colors": {
+                                "color": [
+                                    1.0,
+                                    0.05,
+                                    0.05,
+                                    1.0
+                                ]
+                            }
+                        },
+                        {
+                            "path": "AppSystem/ch/ch228/002/60/UserData/ch228002_60ShellParamData.user",
+                            "id": 2,
+                            "cosmetic": true,
+                            "frame": 4.0,
+                            "size": 1.6,
+                            "offset": {
+                                "front": 8,
+                                "right": 3,
+                                "up": -1.5
+                            },
+                            "colors": {
+                                "color": [
+                                    1.0,
+                                    0.05,
+                                    0.05,
+                                    1.0
+                                ]
+                            }
+                        },
+                        {
+                            "path": "AppSystem/ch/ch228/002/60/UserData/ch228002_60ShellParamData.user",
+                            "id": 2,
+                            "cosmetic": true,
+                            "frame": 4.0,
+                            "size": 2.2,
+                            "offset": {
+                                "front": 13,
+                                "right": -6,
+                                "up": -1.5
+                            },
+                            "colors": {
+                                "color": [
+                                    1.0,
+                                    0.05,
+                                    0.05,
+                                    1.0
+                                ]
+                            }
+                        },
+                        {
+                            "path": "AppSystem/ch/ch228/002/60/UserData/ch228002_60ShellParamData.user",
+                            "id": 2,
+                            "cosmetic": true,
+                            "frame": 4.0,
+                            "size": 2.2,
+                            "offset": {
+                                "front": 13,
+                                "right": 0,
+                                "up": -1.5
+                            },
+                            "colors": {
+                                "color": [
+                                    1.0,
+                                    0.05,
+                                    0.05,
+                                    1.0
+                                ]
+                            }
+                        },
+                        {
+                            "path": "AppSystem/ch/ch228/002/60/UserData/ch228002_60ShellParamData.user",
+                            "id": 2,
+                            "cosmetic": true,
+                            "frame": 4.0,
+                            "size": 2.2,
+                            "offset": {
+                                "front": 13,
+                                "right": 6,
+                                "up": -1.5
+                            },
+                            "colors": {
+                                "color": [
+                                    1.0,
+                                    0.05,
+                                    0.05,
+                                    1.0
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "clip": [
+                        0,
+                        50,
+                        1522,
+                        0.0,
+                        12.0
+                    ],
+                    "ends_at": 90.0,
+                    "air": "fly"
+                }
+            ]
+        },
+        "cone_back": {
+            "nodes": [
+                {
+                    "clip": [
+                        0,
+                        50,
+                        1540,
+                        0.0,
+                        12.0
+                    ],
+                    "ends_at": 87.0,
+                    "speed": 0.9,
+                    "air": "fly",
+                    "super_armor": true,
+                    "off": [
+                        {
+                            "from": 0,
+                            "to": 87.0,
+                            "travel": true
+                        }
+                    ],
+                    "effects": [
+                        {
+                            "file": 8001,
+                            "ids": [
+                                2,
+                                211,
+                                1
+                            ],
+                            "frame": 0,
+                            "duration": 1.6,
+                            "color": [
+                                0.05,
+                                0.25,
+                                1.0,
+                                1.0
+                            ],
+                            "extern_color": [
+                                0.05,
+                                0.25,
+                                1.0,
+                                1.0
+                            ]
+                        }
+                    ]
+                },
+                {
+                    "clip": [
+                        0,
+                        50,
+                        1541,
+                        0.0,
+                        6.0
+                    ],
+                    "ends_at": 50.0,
+                    "air": "fly",
+                    "super_armor": true,
+                    "off": [
+                        {
+                            "from": 0,
+                            "to": 50.0,
+                            "travel": true
+                        }
+                    ],
+                    "summons": [
+                        {
+                            "name": "cone_back",
+                            "frame": 4.0
+                        }
+                    ],
+                    "shells": [
+                        {
+                            "path": "AppSystem/ch/ch228/002/60/UserData/ch228002_60ShellParamData.user",
+                            "id": 2,
+                            "cosmetic": true,
+                            "frame": 4.0,
+                            "size": 1.2,
+                            "offset": {
+                                "front": -4,
+                                "right": 0,
+                                "up": -1.5
+                            },
+                            "colors": {
+                                "color": [
+                                    0.05,
+                                    0.25,
+                                    1.0,
+                                    1.0
+                                ]
+                            }
+                        },
+                        {
+                            "path": "AppSystem/ch/ch228/002/60/UserData/ch228002_60ShellParamData.user",
+                            "id": 2,
+                            "cosmetic": true,
+                            "frame": 4.0,
+                            "size": 1.6,
+                            "offset": {
+                                "front": -8,
+                                "right": -3,
+                                "up": -1.5
+                            },
+                            "colors": {
+                                "color": [
+                                    0.05,
+                                    0.25,
+                                    1.0,
+                                    1.0
+                                ]
+                            }
+                        },
+                        {
+                            "path": "AppSystem/ch/ch228/002/60/UserData/ch228002_60ShellParamData.user",
+                            "id": 2,
+                            "cosmetic": true,
+                            "frame": 4.0,
+                            "size": 1.6,
+                            "offset": {
+                                "front": -8,
+                                "right": 3,
+                                "up": -1.5
+                            },
+                            "colors": {
+                                "color": [
+                                    0.05,
+                                    0.25,
+                                    1.0,
+                                    1.0
+                                ]
+                            }
+                        },
+                        {
+                            "path": "AppSystem/ch/ch228/002/60/UserData/ch228002_60ShellParamData.user",
+                            "id": 2,
+                            "cosmetic": true,
+                            "frame": 4.0,
+                            "size": 2.2,
+                            "offset": {
+                                "front": -13,
+                                "right": -6,
+                                "up": -1.5
+                            },
+                            "colors": {
+                                "color": [
+                                    0.05,
+                                    0.25,
+                                    1.0,
+                                    1.0
+                                ]
+                            }
+                        },
+                        {
+                            "path": "AppSystem/ch/ch228/002/60/UserData/ch228002_60ShellParamData.user",
+                            "id": 2,
+                            "cosmetic": true,
+                            "frame": 4.0,
+                            "size": 2.2,
+                            "offset": {
+                                "front": -13,
+                                "right": 0,
+                                "up": -1.5
+                            },
+                            "colors": {
+                                "color": [
+                                    0.05,
+                                    0.25,
+                                    1.0,
+                                    1.0
+                                ]
+                            }
+                        },
+                        {
+                            "path": "AppSystem/ch/ch228/002/60/UserData/ch228002_60ShellParamData.user",
+                            "id": 2,
+                            "cosmetic": true,
+                            "frame": 4.0,
+                            "size": 2.2,
+                            "offset": {
+                                "front": -13,
+                                "right": 6,
+                                "up": -1.5
+                            },
+                            "colors": {
+                                "color": [
+                                    0.05,
+                                    0.25,
+                                    1.0,
+                                    1.0
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "clip": [
+                        0,
+                        50,
+                        1542,
+                        0.0,
+                        12.0
+                    ],
+                    "ends_at": 120.0,
+                    "air": "fly"
+                }
+            ]
+        },
+        "chase": {
+            "nodes": [
+                {
+                    "clip": [
+                        0,
+                        0,
+                        5140,
+                        0.0,
+                        10.0
+                    ],
+                    "ends_at": 47.0,
+                    "air": "fly",
+                    "off": [
+                        {
+                            "from": 0,
+                            "to": 47.0,
+                            "travel": true
+                        }
+                    ]
+                },
+                {
+                    "clip": [
+                        0,
+                        0,
+                        5140,
+                        0.0,
+                        2.0
+                    ],
+                    "ends_at": 47.0,
+                    "air": "fly",
+                    "off": [
+                        {
+                            "from": 0,
+                            "to": 47.0,
+                            "travel": true
+                        }
+                    ]
+                }
+            ]
+        },
+        "claw": {
+            "nodes": [
+                {
+                    "clip": [
+                        0,
+                        50,
+                        500,
+                        0.0,
+                        12.0
+                    ],
+                    "ends_at": 128.0,
+                    "speed": 1.1,
+                    "air": "fly",
+                    "super_armor": true,
+                    "off": [
+                        {
+                            "from": 0,
+                            "to": 128.0,
+                            "travel": true
+                        }
+                    ],
+                    "summons": [
+                        {
+                            "name": "claw",
+                            "frame": 50.0
+                        }
+                    ]
+                }
+            ]
+        },
+        "dive": {
+            "nodes": [
+                {
+                    "clip": [
+                        0,
+                        50,
+                        510,
+                        0.0,
+                        12.0
+                    ],
+                    "ends_at": 59.0,
+                    "air": "fly",
+                    "super_armor": true,
+                    "off": [
+                        {
+                            "from": 0,
+                            "to": 59.0,
+                            "travel": true
+                        }
+                    ]
+                },
+                {
+                    "clip": [
+                        0,
+                        50,
+                        511,
+                        0.0,
+                        6.0
+                    ],
+                    "ends_at": 40.0,
+                    "air": "fly",
+                    "super_armor": true,
+                    "off": [
+                        {
+                            "from": 0,
+                            "to": 40.0,
+                            "travel": true
+                        }
+                    ],
+                    "move": [
+                        {
+                            "toward": "forward",
+                            "distance": 15,
+                            "from": 0,
+                            "to": 40.0
+                        }
+                    ],
+                    "summons": [
+                        {
+                            "name": "dive",
+                            "frame": 14.0
+                        }
+                    ]
+                },
+                {
+                    "clip": [
+                        0,
+                        50,
+                        512,
+                        0.0,
+                        12.0
+                    ],
+                    "ends_at": 100.0,
+                    "speed": 1.2,
+                    "air": "fly",
+                    "super_armor": true,
+                    "off": [
+                        {
+                            "from": 0,
+                            "to": 100.0,
+                            "travel": true
+                        }
+                    ]
+                }
+            ]
+        },
+        "storm_call": {
+            "nodes": [
+                {
+                    "clip": [
+                        0,
+                        50,
+                        1540,
+                        0.0,
+                        12.0
+                    ],
+                    "ends_at": 86.0,
+                    "air": "fly",
+                    "super_armor": true,
+                    "off": [
+                        {
+                            "from": 0,
+                            "to": 86.0,
+                            "travel": true
+                        }
+                    ],
+                    "effects": [
+                        {
+                            "file": 8001,
+                            "ids": [
+                                2,
+                                211,
+                                1
+                            ],
+                            "color": [
+                                1.0,
+                                1.0,
+                                1.0,
+                                1.0
+                            ],
+                            "extern_color": [
+                                1.0,
+                                1.0,
+                                1.0,
+                                1.0
+                            ],
+                            "frame": 0,
+                            "duration": 2.5
+                        }
+                    ]
+                },
+                {
+                    "clip": [
+                        0,
+                        50,
+                        1541,
+                        0.0,
+                        12.0
+                    ],
+                    "ends_at": 60.0,
+                    "air": "fly",
+                    "super_armor": true,
+                    "off": [
+                        {
+                            "from": 0,
+                            "to": 60.0,
+                            "travel": true
+                        }
+                    ],
+                    "summons": [
+                        {
+                            "name": "storm_call",
+                            "frame": 20.0
+                        }
+                    ]
+                },
+                {
+                    "clip": [
+                        0,
+                        50,
+                        1542,
+                        0.0,
+                        12.0
+                    ],
+                    "ends_at": 100.0,
+                    "air": "fly",
+                    "super_armor": true,
+                    "off": [
+                        {
+                            "from": 0,
+                            "to": 100.0,
+                            "travel": true
+                        }
+                    ]
+                }
+            ]
+        },
+        "storm_red": {
+            "nodes": [
+                {
+                    "clip": [
+                        0,
+                        50,
+                        1540,
+                        0.0,
+                        12.0
+                    ],
+                    "ends_at": 87.0,
+                    "air": "fly",
+                    "super_armor": true,
+                    "off": [
+                        {
+                            "from": 0,
+                            "to": 87.0,
+                            "travel": true
+                        }
+                    ],
+                    "summons": [
+                        {
+                            "name": "storm_red",
+                            "frame": 0
+                        }
+                    ],
+                    "move": [
+                        {
+                            "toward": "up",
+                            "distance": 4,
+                            "from": 30.0,
+                            "to": 85.0,
+                            "feel": "smooth"
+                        }
+                    ],
+                    "effects": [
+                        {
+                            "file": 8001,
+                            "ids": [
+                                2,
+                                211,
+                                1
+                            ],
+                            "frame": 0,
+                            "color": [
+                                1.0,
+                                0.03,
+                                0.03,
+                                1.0
+                            ],
+                            "extern_color": [
+                                1.0,
+                                0.03,
+                                0.03,
+                                1.0
+                            ],
+                            "duration": 1.5
+                        }
+                    ]
+                },
+                {
+                    "clip": [
+                        0,
+                        50,
+                        1541,
+                        0.0,
+                        12.0
+                    ],
+                    "speed": 0.488,
+                    "ends_at": 246.0,
+                    "air": "fly",
+                    "super_armor": true,
+                    "off": [
+                        {
+                            "from": 0,
+                            "to": 246.0,
+                            "travel": true
+                        }
+                    ],
+                    "summons": [
+                        {
+                            "name": "howl_impact",
+                            "frame": 236.0
+                        }
+                    ],
+                    "shells": [
+                        {
+                            "path": "AppSystem/ch/ch228/002/60/UserData/ch228002_60ShellParamData.user",
+                            "id": 2,
+                            "frame": 236.0,
+                            "cosmetic": true,
+                            "size": 3,
+                            "colors": {
+                                "color": [
+                                    1.0,
+                                    0.03,
+                                    0.03,
+                                    1.0
+                                ]
+                            }
+                        },
+                        {
+                            "path": "AppSystem/ch/ch228/002/60/UserData/ch228002_60ShellParamData.user",
+                            "id": 2,
+                            "frame": 236.0,
+                            "cosmetic": true,
+                            "size": 2,
+                            "colors": {
+                                "color": [
+                                    1.0,
+                                    0.03,
+                                    0.03,
+                                    1.0
+                                ]
+                            },
+                            "count": 8,
+                            "pattern": "ring",
+                            "radius": 8
+                        }
+                    ],
+                    "effects": [
+                        {
+                            "source": "player",
+                            "target": "owner",
+                            "ids": [
+                                6,
+                                10,
+                                54
+                            ],
+                            "frame": 2.0,
+                            "duration": 7.8,
+                            "follow": false,
+                            "offset": {
+                                "y": 2
+                            },
+                            "color": [
+                                1.0,
+                                0.03,
+                                0.03,
+                                1.0
+                            ],
+                            "extern_color": [
+                                1.0,
+                                0.03,
+                                0.03,
+                                1.0
+                            ],
+                            "grow": [
+                                {
+                                    "at": 6.0,
+                                    "size": 8,
+                                    "feel": "smooth"
+                                },
+                                {
+                                    "at": 7.4,
+                                    "size": 3,
+                                    "feel": "smooth"
+                                }
+                            ]
+                        },
+                        {
+                            "source": "player",
+                            "target": "owner",
+                            "ids": [
+                                6,
+                                10,
+                                54
+                            ],
+                            "frame": 236.0,
+                            "duration": 0.8,
+                            "follow": false,
+                            "offset": {
+                                "y": 2
+                            },
+                            "color": [
+                                1.0,
+                                0.03,
+                                0.03,
+                                1.0
+                            ],
+                            "extern_color": [
+                                1.0,
+                                0.03,
+                                0.03,
+                                1.0
+                            ],
+                            "grow": [
+                                {
+                                    "at": 0.4,
+                                    "size": 50,
+                                    "feel": "smooth"
+                                }
+                            ],
+                            "size": 3
+                        },
+                        {
+                            "source": "player",
+                            "target": "owner",
+                            "ids": [
+                                11,
+                                5,
+                                5
+                            ],
+                            "frame": 2.0,
+                            "duration": 7.8,
+                            "color": [
+                                1.0,
+                                0.03,
+                                0.03,
+                                1.0
+                            ],
+                            "extern_color": [
+                                1.0,
+                                0.03,
+                                0.03,
+                                1.0
+                            ]
+                        },
+                        {
+                            "file": 8001,
+                            "ids": [
+                                2,
+                                211,
+                                1
+                            ],
+                            "frame": 0,
+                            "color": [
+                                1.0,
+                                0.03,
+                                0.03,
+                                1.0
+                            ],
+                            "extern_color": [
+                                1.0,
+                                0.03,
+                                0.03,
+                                1.0
+                            ],
+                            "duration": 7.8
+                        }
+                    ]
+                },
+                {
+                    "clip": [
+                        0,
+                        50,
+                        1542,
+                        0.0,
+                        12.0
+                    ],
+                    "ends_at": 120.0,
+                    "air": "fly",
+                    "move": [
+                        {
+                            "toward": "down",
+                            "distance": 4,
+                            "from": 10.0,
+                            "to": 100.0,
+                            "feel": "smooth"
+                        }
+                    ]
+                }
+            ]
+        },
+        "storm_purple": {
+            "nodes": [
+                {
+                    "clip": [
+                        0,
+                        50,
+                        1540,
+                        0.0,
+                        12.0
+                    ],
+                    "ends_at": 87.0,
+                    "air": "fly",
+                    "super_armor": true,
+                    "off": [
+                        {
+                            "from": 0,
+                            "to": 87.0,
+                            "travel": true
+                        }
+                    ],
+                    "summons": [
+                        {
+                            "name": "storm_purple",
+                            "frame": 0
+                        }
+                    ],
+                    "move": [
+                        {
+                            "toward": "up",
+                            "distance": 4,
+                            "from": 30.0,
+                            "to": 85.0,
+                            "feel": "smooth"
+                        }
+                    ],
+                    "effects": [
+                        {
+                            "file": 8001,
+                            "ids": [
+                                2,
+                                211,
+                                1
+                            ],
+                            "frame": 0,
+                            "color": [
+                                0.45,
+                                0.02,
+                                1.0,
+                                1.0
+                            ],
+                            "extern_color": [
+                                0.45,
+                                0.02,
+                                1.0,
+                                1.0
+                            ],
+                            "duration": 1.5
+                        }
+                    ]
+                },
+                {
+                    "clip": [
+                        0,
+                        50,
+                        1541,
+                        0.0,
+                        12.0
+                    ],
+                    "speed": 0.488,
+                    "ends_at": 246.0,
+                    "air": "fly",
+                    "super_armor": true,
+                    "off": [
+                        {
+                            "from": 0,
+                            "to": 246.0,
+                            "travel": true
+                        }
+                    ],
+                    "summons": [
+                        {
+                            "name": "howl_impact",
+                            "frame": 236.0
+                        }
+                    ],
+                    "shells": [
+                        {
+                            "path": "AppSystem/ch/ch228/002/60/UserData/ch228002_60ShellParamData.user",
+                            "id": 2,
+                            "frame": 236.0,
+                            "cosmetic": true,
+                            "size": 3,
+                            "colors": {
+                                "color": [
+                                    0.45,
+                                    0.02,
+                                    1.0,
+                                    1.0
+                                ]
+                            }
+                        },
+                        {
+                            "path": "AppSystem/ch/ch228/002/60/UserData/ch228002_60ShellParamData.user",
+                            "id": 2,
+                            "frame": 236.0,
+                            "cosmetic": true,
+                            "size": 2,
+                            "colors": {
+                                "color": [
+                                    0.45,
+                                    0.02,
+                                    1.0,
+                                    1.0
+                                ]
+                            },
+                            "count": 8,
+                            "pattern": "ring",
+                            "radius": 8
+                        }
+                    ],
+                    "effects": [
+                        {
+                            "source": "player",
+                            "target": "owner",
+                            "ids": [
+                                6,
+                                10,
+                                54
+                            ],
+                            "frame": 2.0,
+                            "duration": 7.8,
+                            "follow": false,
+                            "offset": {
+                                "y": 2
+                            },
+                            "color": [
+                                0.45,
+                                0.02,
+                                1.0,
+                                1.0
+                            ],
+                            "extern_color": [
+                                0.45,
+                                0.02,
+                                1.0,
+                                1.0
+                            ],
+                            "grow": [
+                                {
+                                    "at": 6.0,
+                                    "size": 8,
+                                    "feel": "smooth"
+                                },
+                                {
+                                    "at": 7.4,
+                                    "size": 3,
+                                    "feel": "smooth"
+                                }
+                            ]
+                        },
+                        {
+                            "source": "player",
+                            "target": "owner",
+                            "ids": [
+                                6,
+                                10,
+                                54
+                            ],
+                            "frame": 236.0,
+                            "duration": 0.8,
+                            "follow": false,
+                            "offset": {
+                                "y": 2
+                            },
+                            "color": [
+                                0.45,
+                                0.02,
+                                1.0,
+                                1.0
+                            ],
+                            "extern_color": [
+                                0.45,
+                                0.02,
+                                1.0,
+                                1.0
+                            ],
+                            "grow": [
+                                {
+                                    "at": 0.4,
+                                    "size": 50,
+                                    "feel": "smooth"
+                                }
+                            ],
+                            "size": 3
+                        },
+                        {
+                            "source": "player",
+                            "target": "owner",
+                            "ids": [
+                                11,
+                                5,
+                                5
+                            ],
+                            "frame": 2.0,
+                            "duration": 7.8,
+                            "color": [
+                                0.45,
+                                0.02,
+                                1.0,
+                                1.0
+                            ],
+                            "extern_color": [
+                                0.45,
+                                0.02,
+                                1.0,
+                                1.0
+                            ]
+                        },
+                        {
+                            "file": 8001,
+                            "ids": [
+                                2,
+                                211,
+                                1
+                            ],
+                            "frame": 0,
+                            "color": [
+                                0.45,
+                                0.02,
+                                1.0,
+                                1.0
+                            ],
+                            "extern_color": [
+                                0.45,
+                                0.02,
+                                1.0,
+                                1.0
+                            ],
+                            "duration": 7.8
+                        }
+                    ]
+                },
+                {
+                    "clip": [
+                        0,
+                        50,
+                        1542,
+                        0.0,
+                        12.0
+                    ],
+                    "ends_at": 120.0,
+                    "air": "fly",
+                    "move": [
+                        {
+                            "toward": "down",
+                            "distance": 4,
+                            "from": 10.0,
+                            "to": 100.0,
+                            "feel": "smooth"
+                        }
+                    ]
+                }
+            ]
+        }
+    }
+}
