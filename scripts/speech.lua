@@ -38,7 +38,8 @@ function M.finish(api, ending)
         M.stop(api)
         return 0
     end
-    run.over, run.left = true, nil
+    run.over, run.left = true, nil     -- what it was saying is cut
+    shared(api):remove("now")
     say_next(lines)
     local total = 0
     for _, line in ipairs(lines) do
@@ -47,7 +48,8 @@ function M.finish(api, ending)
     return total
 end
 
--- A new phase drops what was still to say in the one before.
+-- A new phase drops what was still to say in the one before, so lines never pile up when the
+-- boss loses its HP fast.
 local function enter_phase()
     local _, chara = common.boss_position(run.id)
     if run.over or not chara then

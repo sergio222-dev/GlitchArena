@@ -61,8 +61,7 @@ return {
 
     COUNTDOWN = 5,          -- seconds between the circle and the fight
     RESULT_SECONDS = 8,     -- how long the result stays before the next try
-    CONGRATULATIONS_SECONDS = 8,    -- how long the window with the rank stays, less than the next
-    VICTORY_SECONDS = 15,   -- the same after a win and the boss's last words; its body goes when it ends
+    CONGRATULATIONS_SECONDS = 8,    -- how long the window with the rank stays; the boss's body goes with it
 
     -- What a beaten boss leaves, with its gear set inside.
     CHEST = {

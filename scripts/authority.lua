@@ -44,7 +44,8 @@ end
 -- phase: "circle", "countdown", "intro", "fight" or "result"
 -- id: the boss's, during its intro
 -- left: seconds left in "countdown" and "result"
--- since: seconds since the boss was silent after a win, less than 0 while it still talks
+-- victory: after a win, { name, since, shown }: the beaten boss, the seconds since it fell silent (less than 0
+-- while it still talks) and whether the window with the rank was shown
 -- boss: the chosen boss's rules
 -- used: the signals in its "once" already used in this fight
 -- tidy: whether F9 started this run, which clears the floor, what the host isn't
@@ -73,7 +74,11 @@ local function prepare_characters(api)
 end
 -- ── choosing the boss and the class ───────────────────────────────────────────────────────
 
+-- After a win it waits: the window with the rank has the same place.
 local function show_invitation(api)
+    if run.victory then
+        return
+    end
     common.status(api, run.boss.settings.NAME .. " is next. Get ready in the room, then everyone into its circle")
 end
 
@@ -159,30 +164,52 @@ local function clear(api, body_stays)
     common.despawn_all(api.enemies, common.MINION_TAG)
 end
 
-local function wait_in_circle(api)
-    run.phase = "circle"
-    clear(api)
+-- What is left of a won fight: the boss's body, its last words and the window with the rank.
+local function end_victory(api)
+    run.victory = nil
     speech.stop(api)
+    api.ui.hide("all", VICTORY)
+    common.despawn_all(api.enemies, common.BOSS_TAG)
+end
+
+-- After a win the boss's body stays, to finish its death.
+local function wait_in_circle(api, won)
+    run.phase = "circle"
+    clear(api, won)
     level_sync.stop(api)
     api.players.revive("all")
     api.players.heal("all")
     api.markers.show("start", settings.ROOM.START)
     skills.open(api)
-    show_invitation(api)
+    if not won then
+        end_victory(api)
+        show_invitation(api)
+    end
 end
 
-local function show_result(api, text, won)
-    meter.stop(api, won and "won" or "over")
+local function stop_counting(api, how)
+    meter.stop(api, how)
     rank.stop(api)
     enmity.stop(api)
+end
+
+local function show_defeat(api)
+    stop_counting(api, "over")
     level_sync.stop(api)
-    run.won, run.congratulated = won, nil
-    clear(api, won)
+    clear(api)
     run.phase = "result"
-    local talk = speech.finish(api, won and "defeated" or "wins")
-    run.since = -talk
-    run.left = won and settings.VICTORY_SECONDS + talk or math.max(settings.RESULT_SECONDS, talk)
-    common.status(api, text)
+    run.left = math.max(settings.RESULT_SECONDS, speech.finish(api, "wins"))
+    common.status(api, "Defeated by " .. run.boss.settings.NAME)
+end
+
+-- The way to the room opens at once. The boss's last words and the rank go on meanwhile.
+local function win(api)
+    local step, name = run.boss.settings.STEP, run.boss.settings.NAME
+    stop_counting(api, "won")
+    run.victory = { name = name, since = -speech.finish(api, "defeated") }
+    wait_in_circle(api, true)
+    chest.place(api, gear.set_for(step).id, step, arena.chest_spot())
+    common.status(api, name .. " is down! Open its chest, then take the circle to the room")
 end
 
 -- The window with the fight's rank, at the top; it goes by itself and takes no keys.
@@ -192,17 +219,28 @@ local function show_victory(api)
     common.hide_status(api)     -- it has the same place
     api.ui.show("all", VICTORY, {
         title = "Congratulations!", anchor = "top", input = "none",
-        { kind = "text", text = run.boss.settings.NAME .. " is down" },
+        { kind = "text", text = run.victory.name .. " is down" },
         { kind = "text", text = string.format("Rank %s: %d%%", reached.name, percent), color = color, big = true },
         { kind = "bar", value = percent / 100, color = color },
     })
-    api.log.info(string.format("victory over %s: rank %s, %d%%, %.1f lives lost per player", run.boss.settings.NAME,
+    api.log.info(string.format("victory over %s: rank %s, %d%%, %.1f lives lost per player", run.victory.name,
         reached.name, percent, lives))
 end
 
-local function hide_victory(api)
-    api.ui.hide("all", VICTORY)
-    common.status(api, "Open the chest of " .. run.boss.settings.NAME)
+local function victory_tick(api, dt)
+    local victory = run.victory
+    if not victory then
+        return
+    end
+    speech.tick(api, dt)
+    victory.since = victory.since + dt
+    if not victory.shown and victory.since >= RANK_WAIT then
+        victory.shown = true
+        show_victory(api)
+    elseif victory.since >= RANK_WAIT + settings.CONGRATULATIONS_SECONDS then
+        end_victory(api)
+        show_invitation(api)
+    end
 end
 
 local function begin_fight(api, id)
@@ -249,7 +287,8 @@ local function call_boss(api)
     if not id then
         -- without this, an empty arena would count as a victory
         api.log.info("the boss did not spawn: " .. tostring(reason))
-        show_result(api, "The boss did not appear (see the log)")
+        show_defeat(api)
+        common.status(api, "The boss did not appear (see the log)")
         return
     end
     if script then
@@ -292,10 +331,12 @@ function M.on_tick(api, dt)
     circles_test.tick(api)
     room.tick(api, dt, run.phase == "circle")
     if run.phase == "circle" then
+        victory_tick(api, dt)
         picker_tick(api)
         skills.tick(api)
         local inside = #api.markers.inside("start")
         if inside > 0 and inside == api.players.count() then
+            end_victory(api)
             api.markers.hide("start")
             close_picker(api)
             skills.close(api)
@@ -320,9 +361,7 @@ function M.on_tick(api, dt)
     elseif run.phase == "fight" then
         speech.tick(api, dt)
         if api.enemies.count(common.BOSS_TAG, "alive") == 0 then
-            show_result(api, run.boss.settings.NAME .. " is down!", true)
-            local step = run.boss.settings.STEP
-            chest.place(api, gear.set_for(step).id, step, arena.chest_spot())
+            win(api)
         else
             skip.tick(api, run.boss.settings.PHASES)
             enmity.tick(api, dt)
@@ -331,17 +370,8 @@ function M.on_tick(api, dt)
             meter.tick(api, dt)
         end
     elseif run.phase == "result" then
-        run.left, run.since = run.left - dt, run.since + dt
+        run.left = run.left - dt
         speech.tick(api, dt)
-        if run.won then
-            if not run.congratulated and run.since >= RANK_WAIT then
-                run.congratulated = "shown"
-                show_victory(api)
-            elseif run.congratulated == "shown" and run.since >= RANK_WAIT + settings.CONGRATULATIONS_SECONDS then
-                run.congratulated = "gone"
-                hide_victory(api)
-            end
-        end
         if run.left <= 0 then
             wait_in_circle(api)
         end
@@ -374,7 +404,7 @@ end
 
 function M.on_wipe(api)
     if run.phase == "fight" then
-        show_result(api, "Defeated by " .. run.boss.settings.NAME)
+        show_defeat(api)
     elseif run.phase ~= "result" then
         api.players.revive("all")
     end

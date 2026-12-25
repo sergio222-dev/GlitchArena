@@ -26,6 +26,7 @@ local settled = 0           -- seconds since every piece is placed
 local waits = {}            -- seconds until each player can be moved again, by player id
 local arrived = {}          -- the players who already started in the room, by player id
 local door = false          -- whether the door is shown
+local stood = {}            -- who was already there when the door came: it takes them once they step out and in
 
 local function warp(api, pid, to)
     local angle = 0
@@ -94,7 +95,7 @@ local function spawn(api, part, y)
 end
 
 function M.start(api)
-    pieces, settled, waits, arrived, door = {}, 0, {}, {}, false
+    pieces, settled, waits, arrived, door, stood = {}, 0, {}, {}, false, {}
     api.markers.hide(DOOR)
     for _, tag in ipairs(TAGS) do
         common.despawn_all(api.gimmicks, tag)
@@ -144,6 +145,11 @@ local function rescue(api)
     end
 end
 
+local function at_door(player)
+    local at, pos = player.pos, ROOM.DOOR.pos
+    return at ~= nil and (at.x - pos.x) ^ 2 + (at.z - pos.z) ^ 2 <= (ROOM.DOOR.radius + 0.5) ^ 2
+end
+
 -- between_fights: when the door is there.
 function M.tick(api, dt, between_fights)
     if not M.ready() then
@@ -161,14 +167,20 @@ function M.tick(api, dt, between_fights)
         door = between_fights
         if door then
             api.markers.show(DOOR, ROOM.DOOR)
+            for _, player in ipairs(api.players.all()) do
+                stood[player.pid] = at_door(player) or nil
+            end
         else
             api.markers.hide(DOOR)
         end
     end
     bring_new(api, between_fights)
     if door then
+        for _, player in ipairs(api.players.all()) do
+            stood[player.pid] = stood[player.pid] and at_door(player) or nil
+        end
         for _, pid in ipairs(api.markers.inside(DOOR)) do
-            if (waits[pid] or 0) <= 0 then
+            if (waits[pid] or 0) <= 0 and not stood[pid] then
                 warp(api, pid, ROOM.LAND)
             end
         end
@@ -183,7 +195,7 @@ function M.everyone_to_arena(api)
 end
 
 function M.leave(pid)
-    waits[pid], arrived[pid] = nil, nil
+    waits[pid], arrived[pid], stood[pid] = nil, nil, nil
 end
 
 return M
