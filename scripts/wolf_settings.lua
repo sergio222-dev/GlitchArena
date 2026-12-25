@@ -120,9 +120,11 @@ return {
             rotation = { "breath", "heat", "breath", "hunt", "breath", "spit", "crimson" } },
     },
     POWER_EVERY = { 9, 12 },    -- seconds between the end of a power and the next one
+    -- A power waits for the end of what the wolf is doing, this many seconds at most.
+    BUSY_SECONDS = 15,
     FAR = { spit = true, hunt = true },     -- these go for the farthest player, the rest for its target
     TURN_SPEED = 180,           -- degrees per second it turns to its target with
-    AIM_SECONDS = { breath = 0.4, spit = 0.6, crimson = 0.25 },     -- how long it keeps turning
+    AIM_SECONDS = { breath = 0.6, spit = 0.6, crimson = 0.25 },     -- how long it keeps turning
     WARNING_SECONDS = 6,        -- a warning goes by itself when its power was cut short
 
     -- In the powers `share` is the part of a player's full HP one takes, and `alone` what
@@ -130,8 +132,10 @@ return {
 
     -- A small cone in front of it, at once. Each one that hits slows the player: `first` of
     -- their speed, twice as much with each more, up to `most`. Another starts the seconds again.
+    -- It waits until its target is within `from` metres; after `patience` seconds the next power
+    -- of the rotation goes instead.
     BREATH = {
-        share = 0.02, length = 9, half_angle = 35,
+        from = 6, patience = 5, share = 0.02, length = 9, half_angle = 35,
         slow = { first = 0.02, most = 0.64, seconds = 180 },
     },
 

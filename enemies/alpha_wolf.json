@@ -688,6 +688,24 @@
                 {
                     "clip": [
                         0,
+                        0,
+                        0,
+                        500.0,
+                        8.0
+                    ],
+                    "ends_at": 10.0,
+                    "super_armor": true,
+                    "off": [
+                        {
+                            "from": 0,
+                            "to": 10.0,
+                            "travel": true
+                        }
+                    ]
+                },
+                {
+                    "clip": [
+                        0,
                         50,
                         2200,
                         392.0,
@@ -977,20 +995,13 @@
                         0.0,
                         12.0
                     ],
-                    "ends_at": 33.0,
+                    "ends_at": 100000.0,
                     "super_armor": true,
                     "off": [
                         {
                             "from": 0,
-                            "to": 33.0,
+                            "to": 100000.0,
                             "travel": true
-                        }
-                    ],
-                    "triggers": [
-                        {
-                            "from": 32.0,
-                            "go_to": 1,
-                            "blend": 2.0
                         }
                     ]
                 }
@@ -998,6 +1009,24 @@
         },
         "hunt_leap": {
             "nodes": [
+                {
+                    "clip": [
+                        0,
+                        0,
+                        0,
+                        500.0,
+                        8.0
+                    ],
+                    "ends_at": 10.0,
+                    "super_armor": true,
+                    "off": [
+                        {
+                            "from": 0,
+                            "to": 10.0,
+                            "travel": true
+                        }
+                    ]
+                },
                 {
                     "clip": [
                         0,

@@ -13,6 +13,7 @@ local level_sync = require("level_sync")
 local lives = require("lives")
 local monolith = require("monolith")
 local peaceful = require("peaceful")
+local quiet_monolith = require("quiet_monolith")
 local ring = require("ring")
 local room = require("room")
 local scene = require("scene")
@@ -25,7 +26,6 @@ local spots = require("spots")    -- F8, for finding a place for the fight
 local stone_size = require("stone_size")
 local trapped = require("trapped")
 require("quiet_levels")
-require("quiet_monolith")
 require("reload")    -- F9, for testing
 
 local M = {}
@@ -75,6 +75,7 @@ function M.on_tick(api, dt)
     room.tick(api)
     shield.tick(api)
     monolith.tick(api)
+    quiet_monolith.tick(api)
     shield_side.tick(api)
     slow.tick(api, dt)
     trapped.tick(api, dt)

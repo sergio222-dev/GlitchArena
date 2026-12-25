@@ -156,6 +156,27 @@ function M.is_reeling(chara)
     return action ~= nil and tostring(action.Name):find("^Dmg") ~= nil
 end
 
+-- What a monster does between its attacks, by how the game's names for it begin.
+local FREE = { "NormalLocomotion", "Strafe", "Ch260_Strafe", "Wait", "TiredWait", "Walk", "Run", "Dash", "Side",
+    "Approach", "TurnTarget" }
+
+-- Whether it is only standing or moving about, and the name of what it does.
+function M.is_free(chara)
+    local action = chara:call("get_ActionManager").CurrentActionList[0]
+    local name = action and tostring(action.Name) or "nothing"
+    if move_runner.in_move(chara) then
+        return false, "a move"
+    end
+    if not name:find("Fall") then
+        for _, start in ipairs(FREE) do
+            if name:sub(1, #start) == start then
+                return true, name
+            end
+        end
+    end
+    return false, name
+end
+
 -- How far it is from `at` to the arena's edge along dx, dz (length 1).
 function M.to_edge(at, dx, dz)
     local x, z = at.x - settings.HOWL_SPOT.x, at.z - settings.HOWL_SPOT.z

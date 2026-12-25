@@ -21,6 +21,8 @@ local RETRY = 1         -- seconds between two tries at the move that opens a ph
 -- opening: the move that opens the phase, until it begins; retry: seconds until the next try
 -- due: whether the monoliths come once the opening is over
 -- step: which power of the rotation is next; wait: seconds until it
+-- busy: seconds something has waited for the end of what the wolf is doing
+-- far: seconds the breath has waited for its target to be near
 -- power, time, begun: the one it is using, for how long, and whether its move was seen
 -- prey: the player that power is after
 -- hit: what the warning on the floor stands for, or nil; marks: its circles; warned: seconds left
@@ -73,6 +75,7 @@ local function breathe(api, id)
     end
     local dx, dz = common.front(chara)
     local power = wolf.BREATH
+    api.log.info(string.format("wolf: breathes %.2f s after it began", run.time or 0))
     hits.share(api, {
         name = "breath", share = share_of(api, power), slow = power.slow,
         x = at.x, z = at.z, dx = dx, dz = dz, length = power.length, half_angle = power.half_angle,
@@ -252,6 +255,51 @@ local function count_round(api)
     end
 end
 
+local function next_step(api)
+    run.step = run.step % #run.stage.rotation + 1
+    if run.step == 1 then
+        count_round(api)
+    end
+end
+
+-- Whether it can begin a move without cutting what it is doing. One that never ends, or has a
+-- name nobody knows, doesn't hold it for ever.
+local function can_begin(api, chara, dt)
+    if common.is_reeling(chara) then
+        return false
+    end
+    local free, doing = common.is_free(chara)
+    if not free then
+        run.busy = run.busy + dt
+        if run.busy < wolf.BUSY_SECONDS then
+            return false
+        end
+        api.log.info("wolf: cuts " .. doing)
+    end
+    run.busy = 0
+    return true
+end
+
+-- Whether its next power has to wait for its target to come near.
+local function too_far(api, at, chara, dt)
+    local rules = wolf.BREATH
+    if run.stage.rotation[run.step] ~= "breath" then
+        return false
+    end
+    local _, distance = enmity.prey(chara, common.standing_players(api), at)
+    if not distance or distance <= rules.from then
+        run.far = 0
+        return false
+    end
+    run.far = run.far + dt
+    if run.far >= rules.patience then
+        run.far = 0
+        api.log.info(string.format("wolf: no breath, its target is %.0f m away", distance))
+        next_step(api)
+    end
+    return true
+end
+
 local function begin_power(api, at, chara)
     local players = common.standing_players(api)
     if #players == 0 then
@@ -272,10 +320,7 @@ local function begin_power(api, at, chara)
         enmity.force(run.prey)
     end
     api.log.info("wolf: " .. power .. " after " .. tostring(run.prey))
-    run.step = run.step % #run.stage.rotation + 1
-    if run.step == 1 then
-        count_round(api)
-    end
+    next_step(api)
 end
 
 local function during_power(api, dt, at, chara)
@@ -301,7 +346,7 @@ end
 
 function M.start(api, id)
     M.stop(api)
-    run = { id = id, wait = pause(), fury = 0 }
+    run = { id = id, wait = pause(), fury = 0, busy = 0, far = 0 }
 end
 
 -- `busy` while a howl or the stampede runs: no powers then.
@@ -333,7 +378,7 @@ function M.tick(api, dt, busy)
     end
     if run.opening then
         run.retry = run.retry - dt
-        if run.retry <= 0 and not common.is_reeling(chara) then
+        if run.retry <= 0 and can_begin(api, chara, dt) then
             run.retry = RETRY
             move_runner.editor(chara, { kind = "play", move = run.opening })
         end
@@ -344,7 +389,7 @@ function M.tick(api, dt, busy)
         monoliths.start(api, run.id)
     end
     run.wait = run.wait - dt
-    if run.wait <= 0 and not common.is_reeling(chara) then
+    if run.wait <= 0 and not too_far(api, at, chara, dt) and can_begin(api, chara, dt) then
         begin_power(api, at, chara)
     end
 end
