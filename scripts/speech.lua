@@ -31,7 +31,7 @@ function M.start(api, id, script)
     end
 end
 
--- The last words of a fight, by `ending`: "defeated" or "wins". Returns how many seconds they last.
+-- The last words of a fight, one of the lines of `ending`: "defeated" or "wins". Returns how many seconds they last.
 function M.finish(api, ending)
     local lines = run and run.script[ending]
     if not lines then
@@ -40,12 +40,9 @@ function M.finish(api, ending)
     end
     run.over, run.left = true, nil     -- what it was saying is cut
     shared(api):remove("now")
-    say_next(lines)
-    local total = 0
-    for _, line in ipairs(lines) do
-        total = total + (line.wait or 0) + line.seconds
-    end
-    return total
+    local line = lines[math.random(#lines)]
+    say_next({ line })
+    return (line.wait or 0) + line.seconds
 end
 
 -- A new phase drops what was still to say in the one before, so lines never pile up when the

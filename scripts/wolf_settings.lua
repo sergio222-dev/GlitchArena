@@ -45,7 +45,7 @@ return {
     },
 
     -- What it says once the fight is on (scripts/speech.lua), each line once and in order: `phases` by its
-    -- share of HP, then `defeated` or `wins`. wait: seconds of silence before a line.
+    -- share of HP. At the end, one line at random of `defeated` or `wins`. wait: seconds of silence before a line.
     SPEECH = {
         phases = {
             { hp = 1, lines = {
@@ -86,16 +86,10 @@ return {
             { wait = 1, seconds = 6.5, text = {
                 es = "He fallado... No. Ustedes no lo entienden, y no es su culpa.",
                 en = "I have failed... No. You do not understand, and it is not your fault." } },
-            { seconds = 6.5, text = {
-                es = "Escuchen. Si la puerta se cierra y algo vuelve a despertar... no corran hacia su luz.",
-                en = "Listen. If the door closes and something wakes again... do not run toward its light." } },
-            { seconds = 4, text = {
-                es = "No respondan cuando los llame.",
-                en = "Do not answer when it calls you." } },
-            { seconds = 4, text = {
-                es = "Yo ya no estaré para vigilar.",
-                en = "I will no longer be here to keep watch." } },
-            { seconds = 5, text = {
+            { wait = 1, seconds = 10, text = {
+                es = "Escuchen. Si la puerta se cierra y algo vuelve a despertar... no corran hacia su luz. No respondan cuando los llame.",
+                en = "Listen. If the door closes and something wakes again... do not run toward its light. Do not answer when it calls you." } },
+            { wait = 1, seconds = 5.5, text = {
                 es = "Perdónenme... no pude mantenerlos a salvo.",
                 en = "Forgive me... I could not keep you safe." } },
         },
