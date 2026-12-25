@@ -1,6 +1,6 @@
 -- The rounds: choose a boss -> start circle -> countdown -> fight -> result ->
--- start circle. The rules of each fight are in the boss's own file (wolf.lua,
--- harpy.lua) and the numbers in settings.lua and <boss>_settings.lua. Runs on
+-- start circle. The rules of each fight are in the boss's own file (boss_wolf.lua,
+-- boss_harpy.lua) and the numbers in core_settings.lua and boss_<boss>_settings.lua. Runs on
 -- the host only. Each player's game checks its own cover and takes the damage of
 -- the big attacks, in client/scripts/.
 --
@@ -8,24 +8,24 @@
 -- and what its moves' signals do: once (by signal, once in a fight) and
 -- on_signal.
 
-local settings = require("settings")
-local common = require("common")
-local arena = require("arena")
-local chest = require("chest")
-local classes = require("classes")
-local enmity = require("enmity")
-local gear = require("gear")
-local intro = require("intro")
-local level_sync = require("level_sync")
-local meter = require("meter")
-local potions = require("potions")
-local rank = require("rank")
-local skills = require("skills")
-local speech = require("speech")
-local skip = require("skip")    -- F6, for testing
-local circles_test = require("circles_test")    -- F5, for testing
-local room = require("room")
-local seats = require("seats")
+local settings = require("core_settings")
+local common = require("core_common")
+local arena = require("mech_arena")
+local chest = require("prog_chest")
+local classes = require("prog_classes")
+local enmity = require("mech_enmity")
+local gear = require("prog_gear")
+local intro = require("scene_intro")
+local level_sync = require("prog_level_sync")
+local meter = require("dev_meter")
+local potions = require("prog_potions")
+local rank = require("prog_rank")
+local skills = require("prog_skills")
+local speech = require("scene_speech")
+local skip = require("dev_skip")    -- F6, for testing
+local circles_test = require("dev_circles_test")    -- F5, for testing
+local room = require("hub_room")
+local seats = require("hub_seats")
 
 local M = {}
 
@@ -38,7 +38,7 @@ local PICKER = "picker"     -- the id of the window to choose a boss
 
 local bosses = {}
 for _, name in ipairs(settings.BOSSES) do
-    bosses[name] = require(name)
+    bosses[name] = require("boss_" .. name)
 end
 
 -- phase: "circle", "countdown", "intro", "fight" or "result"

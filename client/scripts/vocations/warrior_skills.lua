@@ -11,7 +11,7 @@ local PACKAGE = "sergiodev/bossstrat"
 
 local rekka
 
--- Reads rekka.lua again, and with it landing_jump.lua; with an error in one, those before stay.
+-- Reads skill_rekka.lua again, and with it skill_landing_jump.lua; with an error in one, those before stay.
 -- This file itself is read again only when the game starts: what changes goes in those.
 local function read_rekka()
     local ok, new, reason = pcall(packages.script_loader(package_files.client_root(PACKAGE)), "rekka")

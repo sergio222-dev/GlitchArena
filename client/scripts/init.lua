@@ -2,30 +2,30 @@
 -- stone covers them. The verdict is taken here, once, when the howl ends, and
 -- whoever is exposed is hurt: this game knows its own player's position best.
 
-local cone = require("cone")
-local cover = require("cover")
-local debuff = require("debuff")
-local enmity = require("enmity")
-local hurt = require("hurt")
-local immune = require("immune")    -- F7, for testing
-local lava_floor = require("lava_floor")
-local level_sync = require("level_sync")
-local lives = require("lives")
-local monolith = require("monolith")
-local peaceful = require("peaceful")
-local ring = require("ring")
-local room = require("room")
-local scene = require("scene")
-local seat = require("seat")
-local shield = require("shield")
-local shield_side = require("shield_side")
-local slow = require("slow")
-local speech = require("speech")
-local spots = require("spots")    -- F8, for finding a place for the fight
-local stone_size = require("stone_size")
-local trapped = require("trapped")
-require("quiet_levels")
-require("reload")    -- F9, for testing
+local cone = require("mech_cone")
+local cover = require("mech_cover")
+local debuff = require("mech_debuff")
+local enmity = require("mech_enmity")
+local hurt = require("core_hurt")
+local immune = require("dev_immune")    -- F7, for testing
+local lava_floor = require("mech_lava_floor")
+local level_sync = require("prog_level_sync")
+local lives = require("prog_lives")
+local monolith = require("mech_monolith")
+local peaceful = require("hub_peaceful")
+local ring = require("mech_ring")
+local room = require("hub_room")
+local scene = require("scene_intro")
+local seat = require("hub_seat")
+local shield = require("mech_shield")
+local shield_side = require("mech_shield_side")
+local slow = require("mech_slow")
+local speech = require("scene_speech")
+local spots = require("dev_spots")    -- F8, for finding a place for the fight
+local stone_size = require("mech_stone_size")
+local trapped = require("mech_trapped")
+require("prog_quiet_levels")
+require("dev_reload")    -- F9, for testing
 
 local M = {}
 
