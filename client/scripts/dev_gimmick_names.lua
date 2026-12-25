@@ -1,0 +1,19 @@
+-- The objects of the game's catalog identified so far, by their GimmickID name, as seen
+-- with F11 (dev_gimmick_browser.lua shows these names next to the codes). Add one line per
+-- object once you know what it is: what it looks like, and anything worth knowing before
+-- placing it (big, noisy, crashes when used...).
+--
+-- folder: the folder of its file in the catalog (F10's list), to find its page again.
+
+return {
+    Gm80_042_00_02 = { name = "Ox cart", folder = "Oxcart", note = "worth using" },
+    Gm80_076 = { name = "Ladder", folder = "Prefab",
+        note = "does not work as expected: a floor appears halfway up the ladder" },
+    Gm80_076_01 = { name = "Ladder", folder = "Prefab" },
+    Gm80_083 = { name = "Ladder", folder = "Prefab" },
+    Gm80_089 = { name = "Ladder", folder = "Prefab" },
+    Gm80_089_01 = { name = "Ladder", folder = "Prefab" },
+    Gm81_103 = { name = "Violet column of light", folder = "Prefab",
+        note = "looks good for a boss mechanic" },
+    Gm83_128_30 = { name = "Dark orb with an aura", folder = "Prefab" },
+}

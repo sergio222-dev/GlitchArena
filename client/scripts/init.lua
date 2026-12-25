@@ -6,6 +6,8 @@ local cone = require("mech_cone")
 local cover = require("mech_cover")
 local debuff = require("mech_debuff")
 local enmity = require("mech_enmity")
+local gimmick_browser = require("dev_gimmick_browser")    -- F11, lays out the objects F10 found
+local gimmick_catalog = require("dev_gimmick_catalog")    -- F10, for finding objects to build with
 local hurt = require("core_hurt")
 local immune = require("dev_immune")    -- F7, for testing
 local lava_floor = require("mech_lava_floor")
@@ -64,6 +66,8 @@ end
 
 function M.on_tick(api, dt)
     spots.tick(api)
+    gimmick_catalog.tick(api)
+    gimmick_browser.tick(api)
     immune.tick(api)
     scene.tick(api, dt)
     speech.tick(api)
@@ -128,6 +132,7 @@ function M.on_stop(api)
     seat.stop(api)
     peaceful.stop()
     room.stop()
+    gimmick_browser.stop()
     api.ui.hide(WINDOW)
 end
 

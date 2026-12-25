@@ -24,6 +24,7 @@ local skills = require("prog_skills")
 local speech = require("scene_speech")
 local skip = require("dev_skip")    -- F6, for testing
 local circles_test = require("dev_circles_test")    -- F5, for testing
+local to_ring = require("dev_to_ring")    -- F11, with client/scripts/dev_gimmick_browser.lua
 local room = require("hub_room")
 local seats = require("hub_seats")
 
@@ -329,6 +330,7 @@ function M.on_tick(api, dt)
     classes.tick(api, dt)
     chest.tick(api)
     circles_test.tick(api)
+    to_ring.tick(api)
     room.tick(api, dt, run.phase == "circle")
     if run.phase == "circle" then
         victory_tick(api, dt)
