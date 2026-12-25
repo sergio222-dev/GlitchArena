@@ -10,6 +10,10 @@ local move_runner = require("coop/forge/move_runner")
 
 local M = {}
 
+-- To the game a monolith is an ogre, a boss, and its death plays the music of a won fight. So it
+-- is kept from dying: with this HP or less left it is broken, and taken away with a blast.
+local BROKEN_HP = 1.5
+
 -- What is going on, or nil:
 --   list   every monolith, { id, spot, dead, awake, dogs }, dogs being their ids
 --   age    seconds since they came
@@ -84,7 +88,7 @@ function M.start(api, boss_id)
         if spot then
             id, reason = api.enemies.spawn(rules.ENEMY, spot, {
                 tag = common.MINION_TAG, aggro = false, on_authority = true,
-                corpse_lifetime = common.CORPSE_SECONDS,
+                corpse_lifetime = common.CORPSE_SECONDS,    -- for one that dies all the same
                 stats = { hp = common.helper_hp(api, base.hp) },
             })
         end
@@ -107,6 +111,21 @@ local function hold_dogs(monolith)
             move_runner.editor(chara, { kind = "play", move = "stand" })
         end
     end
+end
+
+local function is_broken(chara)
+    chara:call("get_Hit")["<IsNoDie>k__BackingField"] = true
+    return chara:call("get_Hp") <= BROKEN_HP
+end
+
+local function break_up(api, monolith)
+    local spot = monolith.spot
+    api.log.info("a monolith is broken")
+    hits.share(api, {
+        name = "a monolith's end", only = "",    -- it hurts nobody
+        x = spot.x, y = spot.y, z = spot.z, dx = 0, dz = 1, length = 3, half_angle = 180, blast = 2,
+    })
+    api.enemies.despawn(monolith.id)
 end
 
 -- What is left of all of them together, from 0 to 1.
@@ -163,13 +182,17 @@ function M.tick(api, dt)
     for n, monolith in ipairs(now.list) do
         if not monolith.dead then
             local row = api.enemies.get(monolith.id)
-            if not row or row.state == "dead" then
+            local _, chara = common.boss_position(monolith.id)
+            monolith.awake = monolith.awake or (chara ~= nil and body.is_awake(chara))
+            local broken = monolith.awake and chara and is_broken(chara)
+            if broken then
+                break_up(api, monolith)
+            end
+            if broken or not row or row.state == "dead" then
                 monolith.dead = true
                 api.markers.hide("monolith_" .. n)
                 send_away(api, monolith)
             else
-                local _, chara = common.boss_position(monolith.id)
-                monolith.awake = monolith.awake or (chara ~= nil and body.is_awake(chara))
                 if not monolith.awake then
                     asleep = asleep + 1
                 elseif chara and not move_runner.in_move(chara) then
