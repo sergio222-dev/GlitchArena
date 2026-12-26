@@ -12,7 +12,7 @@ local shared = require("coop/sync/shells/shared")
 local M = {}
 
 local ROOM = settings.ROOM
-local TAGS = { "room_table", "room_slab", "room_flame", "room_bench" }
+local TAGS = { "room_table", "room_slab", "room_flame", "room_bench", "room_closet" }
 local DOOR = "room_door"    -- the arena's circle that takes players to the room
 local SETTLE = 2            -- seconds for the objects to get their size
 local TRIP_WAIT = 8         -- seconds before the same player can be moved again
@@ -117,7 +117,8 @@ local function furnish(api)
 end
 
 local function is_over(at)
-    return math.abs(at.x - ROOM.pos.x) < ROOM.size.x / 2 + 1 and math.abs(at.z - ROOM.pos.z) < ROOM.size.z / 2 + 1
+    local x, z = at.x - ROOM.pos.x, at.z - ROOM.pos.z
+    return x > ROOM.FROM.x - 1 and x < ROOM.TO.x + 1 and z > ROOM.FROM.z - 1 and z < ROOM.TO.z + 1
 end
 
 -- Players start in the room, when the mode starts and when they join between fights.

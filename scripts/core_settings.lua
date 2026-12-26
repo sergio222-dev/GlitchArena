@@ -195,8 +195,10 @@ return {
     -- Where players get ready between fights (scripts/hub_room.lua). To move it, change every
     -- position in here, in PICKER and in TRAINER by the same distance.
     ROOM = {
-        pos = { x = 736.01, y = 79.89, z = 2058.12 },   -- the middle of its floor
-        size = { x = 14, z = 13.2 },
+        pos = { x = 736.01, y = 79.89, z = 2058.12 },   -- the places below are measured from here
+        -- Where its walls are, from pos. What is beyond x = -7 is for the closet.
+        FROM = { x = -12, z = -6.6 },
+        TO = { x = 7, z = 6.6 },
         LAND = { x = 738.51, y = 79.99, z = 2056.12 },  -- where players arrive
         DOOR = {        -- in the arena
             pos = { x = 688.18, y = 73.70, z = 2023.67 }, radius = 2.5, color = 0xFF40FFA0, label = "To the room",
@@ -217,13 +219,21 @@ return {
             { object = "Gm05_042", tag = "room_table", x = 3.8, y = -2.54, z = 1.65 },
             { object = "Gm05_042", tag = "room_table", x = -3.8, y = -2.54, z = 4.95 },
             { object = "Gm05_042", tag = "room_table", x = 3.8, y = -2.53, z = 4.95 },
+            { object = "Gm05_042", tag = "room_table", x = -9.4, y = -2.55, z = -4.95 },    -- floor of the closet
+            { object = "Gm05_042", tag = "room_table", x = -9.4, y = -2.56, z = -1.65 },
+            { object = "Gm05_042", tag = "room_table", x = -9.4, y = -2.55, z = 1.65 },
+            { object = "Gm05_042", tag = "room_table", x = -9.4, y = -2.56, z = 4.95 },
             { object = "Gm51_568", tag = "room_slab", x = -6.7, y = -5, z = 0 },    -- under it, in case of a gap
+            { object = "Gm51_568", tag = "room_slab", x = -12.9, y = -5, z = 0 },
             { object = "Gm51_568", tag = "room_slab", x = -0.5, y = -5, z = 0 },
             { object = "Gm51_568", tag = "room_slab", x = 5.7, y = -5, z = 0 },
             { object = "Gm51_568", tag = "room_slab", x = 10.2, y = -0.5, z = 0 },      -- walls
-            { object = "Gm51_568", tag = "room_slab", x = -10.2, y = -0.5, z = 0 },
+            { object = "Gm51_568", tag = "room_slab", x = -15.2, y = -0.5, z = 0 },
             { object = "Gm51_568", tag = "room_slab", x = 0, y = -0.5, z = 9.8, yaw = math.pi / 2 },
             { object = "Gm51_568", tag = "room_slab", x = 0, y = -0.5, z = -9.8, yaw = math.pi / 2 },
+            -- a bit further out: where two walls overlap, their stones would flicker
+            { object = "Gm51_568", tag = "room_slab", x = -11, y = -0.5, z = 9.85, yaw = math.pi / 2 },
+            { object = "Gm51_568", tag = "room_slab", x = -11, y = -0.5, z = -9.85, yaw = math.pi / 2 },
         },
         TROPHY_WALL = 6.55,     -- z from pos of the face of the wall behind PICKER's bench, for each boss's TROPHY
         -- x and z from pos; it goes on the floor, whose height is measured there.
@@ -233,6 +243,9 @@ return {
             { object = "Gm05_054_Indoor", tag = "room_flame", x = 5.4, z = 5 },     -- candlestick
             { object = "Gm05_054_Indoor", tag = "room_flame", x = -5.4, z = 5 },
             { object = "Gm51_074_01", tag = "room_bench", x = -2.5, z = 3.8, yaw = math.pi },   -- PICKER's bench
+            { object = "Gm50_165_Indoor", tag = "room_flame", x = -10.6, z = -5 },
+            { object = "Gm05_054_Indoor", tag = "room_flame", x = -10.6, z = 5 },
+            { object = "Gm51_127", tag = "room_closet", x = -11.2, z = 0, yaw = math.pi / 2 },     -- a wooden cabinet
         },
     },
 
