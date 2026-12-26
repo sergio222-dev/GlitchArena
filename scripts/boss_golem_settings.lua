@@ -3,6 +3,7 @@
 return {
     ENEMY = "golem",        -- enemies/golem.json: its HP there is for one player
     NAME = "Golem",
+    ABOUT = "Only its medallions take damage. Mind the marks on the floor: its lasers and explosions land there.",    -- for the picker's window
     STEP = 3,           -- its level is nine times this, and it gives the gear set of this step
     TOUGHNESS = 0.51,   -- times the HP of its step (settings.BOSS_HP); the HP in its enemy file doesn't count
     PHASES = { 0.75, 0.5, 0.25 },   -- for F6 (dev_skip.lua)

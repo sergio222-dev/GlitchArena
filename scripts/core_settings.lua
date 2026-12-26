@@ -20,6 +20,7 @@ return {
     PICKER = {
         pos = { x = 733.51, y = 79.89, z = 2061.92 },
         label = "Choose a boss or class",
+        size = { w = 0.5, h = 0.55 },   -- of its window, as a share of the screen
         -- a small first boss beside it; yaw in radians, 0 towards +z
         NPC = { enemy = "picker_wolf", pos = { x = 731.61, y = 80.19, z = 2062.92 }, yaw = math.pi },
     },
@@ -148,22 +149,31 @@ return {
     -- The classes to choose from. "job" is the vocation of the game it is made
     -- from, "id" that vocation's name, also in the items' files, skills the game's ids or the package's own, for the slots in order,
     -- "known" all of those the class can choose from at the trainer (without it, only those),
+    -- "weapon" and "about" what the picker's window tells of it,
     -- "cores" and "augments" the passive skills it can learn, one for each boss it beats, and
     -- "start" the stats it has on top of the game's level 1: what the game gives by level 20.
     CLASSES = {
-        { job = 1, id = "fighter", name = "Fighter", shield = true, skills = { 1, 2, 3, 4 },
+        { job = 1, id = "fighter", name = "Fighter", weapon = "Sword and shield",
+            about = "Holds the line up close: blocks for the group and keeps the boss's attention.",
+            shield = true, skills = { 1, 2, 3, 4 },
             cores = { 5, 6, 7, 8 },     -- True Deflect, Tusk Toss, Steeled Foundation, Enchanted Counter
             augments = { 4, 5, 6, 7, 8 },     -- Provocation, Mettle, Thew, Dominion, Diligence
             start = { Hitpoint = 531, Stamina = 207, Attack = 85, Defence = 78, MagicAttack = 42, MagicDefence = 38, Blow = 19, Weight = 11 } },
-        { job = 2, id = "archer", name = "Ranger", skills = { 13, 14, 15, 17 },
+        { job = 2, id = "archer", name = "Ranger", weapon = "Bow",
+            about = "Hits from afar and keeps moving. Takes little punishment.",
+            skills = { 13, 14, 15, 17 },
             cores = { 9, 10, 12, 11 },     -- Leaping Punt, Parting Shot, Swift Nock, Puncture Dart
             augments = { 9, 10, 11, 12, 13 },     -- Ambuscade, Endurance, Radiance, Lethality, Avidity
             start = { Hitpoint = 379, Stamina = 248, Attack = 78, Defence = 60, MagicAttack = 56, MagicDefence = 64, Blow = 19, Weight = 11 } },
-        { job = 3, id = "mage", name = "Priest", skills = { 25, 28, 34, 35 },
+        { job = 3, id = "mage", name = "Priest", weapon = "Staff",
+            about = "Heals the group and strengthens its weapons.",
+            skills = { 25, 28, 34, 35 },
             cores = { 13, 15, 14 },     -- Focused Bolt, Quickspell, Levitate
             augments = { 14, 15, 16, 17, 18 },     -- Apotropaism, Beatitude, Intervention, Perpetuation, Exaltation
             start = { Hitpoint = 303, Stamina = 207, Attack = 52, Defence = 48, MagicAttack = 98, MagicDefence = 90, Blow = 19, Weight = 11 } },
-        { job = 5, id = "warrior", name = "Warrior", skills = { "hs1", 50, 51, 53, 52, 56 },
+        { job = 5, id = "warrior", name = "Warrior", weapon = "Greatsword",
+            about = "Slow, heavy blows and the most health of all.",
+            skills = { "hs1", 50, 51, 53, 52, 56 },
             known = { "hs1", 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 110, 111 },
             -- 50 Goring Lunge, 51 Rending Sweep, 52 Skyward Sunder, 53 Gale Slash, 54 Surging Strike,
             -- 55 Tidal Fury, 56 Bellow, 57 Knoll Breaker, 58 Savage Lash, 59 Revivify, 60 Ladder Launch,
@@ -171,7 +181,9 @@ return {
             cores = { 23, 24, 21, 22 },     -- Bulwark, Breakneck Strike, Chain of Blows, Repulse
             augments = { 24, 25, 26, 27, 28 },     -- Vitality, Impact, Pertinacity, Dominance, Intrepidity
             start = { Hitpoint = 569, Stamina = 207, Attack = 98, Defence = 72, MagicAttack = 42, MagicDefence = 32, Blow = 19, Weight = 11 } },
-        { job = 6, id = "sorcerer", name = "Wizard", skills = { 24, 25, 62, 63 },
+        { job = 6, id = "sorcerer", name = "Wizard", weapon = "Archistaff",
+            about = "The strongest magic, from afar. Needs time to cast and falls easily.",
+            skills = { 24, 25, 62, 63 },
             cores = { 25, 15, 14 },     -- Bursting Bolt, Quickspell, Levitate
             augments = { 29, 30, 31, 32, 33 },     -- Asperity, Stasis, Constancy, Catalysis, Sagacity
             start = { Hitpoint = 303, Stamina = 207, Attack = 46, Defence = 42, MagicAttack = 112, MagicDefence = 96, Blow = 19, Weight = 11 } },

@@ -20,6 +20,7 @@ local gear = require("prog_gear")
 local intro = require("scene_intro")
 local level_sync = require("prog_level_sync")
 local meter = require("dev_meter")
+local picker = require("hub_picker")
 local potions = require("prog_potions")
 local rank = require("prog_rank")
 local skills = require("prog_skills")
@@ -92,25 +93,10 @@ local function show_invitation(api)
 end
 
 local function open_picker(api, pid)
-    local options = {}
-    for _, name in ipairs(settings.BOSSES) do
-        local boss = bosses[name]
-        options[#options + 1] = {
-            id = name, label = boss.settings.NAME, detail = boss == run.boss and "chosen" or nil,
-        }
-    end
-    api.ui.show(pid, PICKER, {
-        title = settings.PICKER.label,
-        input = "hold",
-        { kind = "tabs", id = "choice", value = "boss", tabs = {
-            { id = "boss", label = "Boss", content = { { kind = "list", id = "boss", options = options } } },
-            { id = "class", label = "Class", content = { classes.list(api, pid) } },
-        } },
-        { kind = "button", id = "exit", label = "Exit" },
-    })
+    api.ui.show(pid, PICKER, picker.window(api, pid, bosses, run.boss))
 end
 
--- The window opens once for whoever sits at the picker's bench, and closes when they pick,
+-- The window opens once for whoever sits at the picker's bench, and closes when they pick a class,
 -- choose Exit or stand up.
 local function picker_tick(api)
     local sitting = {}
@@ -151,6 +137,12 @@ local function on_pick(api, pid, event)
         run.boss = boss
         show_invitation(api)
         api.log.info("next boss: " .. event.value)
+        for other, open in pairs(run.picking) do    -- it stays open and shows the new choice, to all who look at it
+            if open and api.characters.ready(other) then
+                open_picker(api, other)
+            end
+        end
+        return
     elseif not classes.pick(api, pid, event, PICKER) then
         return
     end
