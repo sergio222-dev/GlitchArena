@@ -608,7 +608,7 @@ function M.tick(api)
     npc.tick(api)
     for _, player in ipairs(api.players.all()) do
         local pid = player.pid
-        if not seats.at(api, pid, settings.TRAINER.pos) then
+        if not seats.at(pid, "trainer") then
             shown[pid] = nil
         elseif not shown[pid] and class_of(api, pid) then
             shown[pid] = true

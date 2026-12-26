@@ -103,7 +103,7 @@ local function picker_tick(api)
     local sitting = {}
     for _, player in ipairs(api.players.all()) do
         local pid = player.pid
-        sitting[pid] = seats.at(api, pid, settings.PICKER.pos)
+        sitting[pid] = seats.at(pid, "picker")
         if sitting[pid] and run.picking[pid] == nil and api.characters.ready(pid) then
             run.picking[pid] = true
             open_picker(api, pid)
@@ -345,6 +345,7 @@ function M.on_tick(api, dt)
     circles_test.tick(api)
     to_ring.tick(api)
     room.tick(api, dt, run.phase == "circle")
+    seats.tick(api)
     if run.phase == "circle" then
         victory_tick(api, dt)
         picker_tick(api)

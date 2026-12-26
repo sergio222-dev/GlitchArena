@@ -25,6 +25,7 @@ return {
         NPC = { enemy = "picker_wolf", pos = { x = 731.61, y = 80.19, z = 2062.92 }, yaw = math.pi },
     },
     SEAT_REACH = 4,     -- how far from its pos a bench's seat can be: whoever sits there opens it
+    CLOSET = { pos = { x = 725.11, y = 79.91, z = 2055.52 }, label = "Dresser" },    -- its chest: POS in client/scripts/dev_dresser.lua
 
     -- Where players choose the skills in their slots (scripts/prog_skills.lua).
     TRAINER = {

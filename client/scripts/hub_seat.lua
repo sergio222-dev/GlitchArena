@@ -1,6 +1,8 @@
 -- Runs on every player's game: tells the host when this player sits down and stands up.
--- What each bench of the room opens is up to scripts/hub_seats.lua. Also draws their signs.
+-- What each bench of the room opens is up to scripts/hub_seats.lua. Also draws their signs, and
+-- keeps this player from using a place of the room that another one has.
 
+local hooks = require("coop/core/hook_registry")
 local safe = require("coop/core/safe_state")
 local shared = require("coop/sync/shells/shared")
 
@@ -9,10 +11,12 @@ local M = {}
 local SIGN = "seat_"
 local SIGN_HEIGHT = 2   -- metres above the ground
 
+local REACH = 4         -- SEAT_REACH in scripts/core_settings.lua
 local SETTLED = 1       -- seconds seated before it counts: the character sits down first
 
 local seated = 0        -- seconds in a sitting action
-local told = false      -- what the host knows
+local told = ""          -- what the host knows: "", "sitting" or "seated"
+local blocked = false   -- whether this player is by a place that another one has
 local drawn = 0         -- how many signs are on screen
 local last              -- the last sitting action logged
 
@@ -32,10 +36,59 @@ local function is_sitting(name)
     return name:find("Sit", 1, true) ~= nil and not name:find("ToStand", 1, true) and not name:find("End", 1, true)
 end
 
--- The screen is drawn around the player's part of the map, not from the world's origin.
-local function draw_signs(api, player)
+hooks.add("app.InteractiveObject", "canPlayerInteract(System.UInt32)", {
+    name = "bossstrat_place_in_use",
+    post = function(retval)
+        return blocked and sdk.to_ptr(0) or retval
+    end,
+})
+
+-- The places another player has: { pos, label, user }.
+local function taken_places(api, me)
+    local list = {}
+    for _, name in ipairs({ "trainer", "picker", "closet" }) do
+        local place = api.state.table("places"):get(name)
+        local user = place and place.pid ~= me.pid and api.players.get(place.pid)
+        if user then
+            list[#list + 1] = { pos = place.pos, label = place.label, user = user.name or user.steam_name or "another player" }
+        end
+    end
+    return list
+end
+
+local function is_near(me, taken)
+    for _, place in ipairs(taken) do
+        if me.pos and (me.pos.x - place.pos.x) ^ 2 + (me.pos.z - place.pos.z) ^ 2 <= REACH ^ 2 then
+            return true
+        end
+    end
+    return false
+end
+
+-- The benches' signs, telling who has them, and one for the closet's chest while someone has it.
+local function signs_of(api, taken)
     local now = api.state.table("trainer"):get("now")
-    local signs = now and player and now.signs or {}
+    if not now then
+        return {}
+    end
+    local signs, users = {}, {}
+    for _, place in ipairs(taken) do
+        users[place.label] = place
+    end
+    for _, sign in ipairs(now.signs) do
+        local place = users[sign.label]
+        signs[#signs + 1] = { pos = sign.pos, label = sign.label .. (place and " (in use by " .. place.user .. ")" or "") }
+        users[sign.label] = nil
+    end
+    for _, place in pairs(users) do
+        signs[#signs + 1] = { pos = place.pos, label = place.label .. " (in use by " .. place.user .. ")" }
+    end
+    return signs
+end
+
+-- The screen is drawn around the player's part of the map, not from the world's origin.
+local function draw_signs(api, player, taken)
+    local signs = player and signs_of(api, taken) or {}
     for n, sign in ipairs(signs) do
         local x, y, z = shared.world_to_local(player, sign.pos.x, sign.pos.y + SIGN_HEIGHT, sign.pos.z)
         api.hud.label(SIGN .. n, { x = x, y = y, z = z }, sign.label)
@@ -48,21 +101,25 @@ end
 
 function M.tick(api, dt)
     local player = local_player()
-    draw_signs(api, player)
+    local me = api.players.me()
+    local taken = me and taken_places(api, me) or {}
+    draw_signs(api, player, taken)
     local name = player and action_name(player) or ""
-    if name ~= last and (name:find("Sit", 1, true) or told) then
+    if name ~= last and (name:find("Sit", 1, true) or told ~= "") then
         api.log.info("seat: " .. name)
         last = name
     end
     seated = is_sitting(name) and seated + dt or 0
-    local now = seated >= SETTLED
+    local now = seated >= SETTLED and "seated" or seated > 0 and "sitting" or ""
     if now ~= told then
         told = now
-        api.mailbox.send(api.authority.pid(), "seat", { seated = now })
+        api.mailbox.send(api.authority.pid(), "seat", { sitting = now ~= "", seated = now == "seated" })
     end
+    blocked = now == "" and me ~= nil and is_near(me, taken)     -- whoever sits can always stand up
 end
 
 function M.stop(api)
+    blocked = false
     for n = 1, drawn do
         api.hud.clear(SIGN .. n)
     end

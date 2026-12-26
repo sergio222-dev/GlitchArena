@@ -2,8 +2,8 @@
 -- object made away from its place lacks what the game expects, and using it crashed the game
 -- (app.Gm80_055.setState, called from app.InteractiveObject.startInteractForSystem). So the use is
 -- stopped there, before the chest hears of it. While that can't be done, nothing near the chest
--- can be used. Each game makes its own chest, so every player
--- opens their own menu.
+-- can be used. Each game makes its own chest, and the
+-- host says whose turn it is (scripts/hub_seats.lua), as the camera has one spot for whoever dresses.
 --
 -- It makes the chest with DD2gether's own code (coop/sync/gimmicks/shared.lua), as
 -- dev_gimmick_browser.lua does. That is not part of the api, so an update could break it.
@@ -197,6 +197,8 @@ local TABS = {
 local ZONES = { { id = "both", label = "Everything" }, { id = "metal", label = "Metal" }, { id = "cloth", label = "Cloth and leather" } }
 
 local opened = false    -- whether the menu is on screen
+local asked             -- when this player asked the host for the chest, until it answers
+local ASK_SECONDS = 3   -- how long to wait for that
 local ROWS = 14         -- colours seen at once; the list scrolls
 
 local tab = TABS[1]
@@ -247,6 +249,12 @@ local function pick(list, id)
     end
 end
 
+-- Tells the host whether this player wants the chest.
+local function ask(api, wanted)
+    asked = wanted and os.clock() or nil
+    api.mailbox.send(api.authority.pid(), "closet", { open = wanted })
+end
+
 local function close(api)
     opened = false
     camera.close()
@@ -268,6 +276,7 @@ local function open(api)
             camera.turn(event.element == "left" and -1 or 1)
         elseif event.element == "exit" or event.closed then
             close(api)
+            ask(api, false)
         end
     end)
     tab, zone = TABS[1], "both"
@@ -294,15 +303,27 @@ function M.tick(api)
     if view.used then
         view.used = false
         api.log.info("dresser: the chest was used, its own part was stopped")
+        if not opened then
+            ask(api, true)
+        end
+    end
+    local place = api.state.table("places"):get("closet")
+    local other = place ~= nil and me ~= nil and place.pid ~= me.pid
+    if asked and (other or not view.near or os.clock() - asked > ASK_SECONDS) then
+        ask(api, false)
+    elseif asked and place then
+        asked = nil
         open(api)
-    elseif opened and not view.near then
+    elseif opened and (other or not view.near) then
         close(api)      -- the round took the player away with the menu open
+        ask(api, false)
     elseif opened then
         show(api)       -- the host may have told new colours
     end
 end
 
 function M.stop(api)
+    asked = nil
     clear()
     close(api)
 end
