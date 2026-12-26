@@ -2,6 +2,7 @@
 -- stone covers them. The verdict is taken here, once, when the howl ends, and
 -- whoever is exposed is hurt: this game knows its own player's position best.
 
+local arrival = require("mech_arrival")
 local cone = require("mech_cone")
 local cover = require("mech_cover")
 local debuff = require("mech_debuff")
@@ -75,6 +76,7 @@ function M.on_tick(api, dt)
     lives.tick(api, dt)
     enmity.tick(api, dt)
     ring.tick(api, dt)
+    arrival.tick(api)
     room.tick(api)
     shield.tick(api)
     monolith.tick(api)

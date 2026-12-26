@@ -113,6 +113,7 @@ local function jump(api, chara, state, leap)
 end
 
 M.button_down = button_down     -- scene_intro.lua reads it too
+M.face = face                   -- mech_arrival.lua turns the player with it too
 
 function M.tick(api, dt)
     local key = runner.running()
