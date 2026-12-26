@@ -4,6 +4,7 @@ return {
     ENEMY = "alpha_wolf",   -- enemies/alpha_wolf.json: its HP there is for one player
     NAME = "Alpha Wolf",
     ABOUT = "Calls its pack and howls: hide behind a stone, or the howl hits you. A shield covers its left side.",    -- for the picker's window
+    DYE = { color = "red", finish = "chrome" },     -- what it gives for the gear; see DYES in core_settings.lua
     STEP = 1,           -- its level is nine times this, and it gives the gear set of this step
     TOUGHNESS = 1,   -- times the HP of its step (settings.BOSS_HP); the HP in its enemy file does not count
     PHASES = { 0.75, 0.5, 0.25 },   -- for F6 (dev_skip.lua)

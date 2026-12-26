@@ -5,6 +5,7 @@
 local settings = require("core_settings")
 local common = require("core_common")
 local classes = require("prog_classes")
+local dyes = require("prog_dyes")
 local gear = require("prog_gear")
 local potions = require("prog_potions")
 local rank = require("prog_rank")
@@ -27,7 +28,8 @@ local function remove(api)
 end
 
 -- Gives a player their part of the set, the potions and the right to choose a prize. Returns
--- how many potions they got and whether there is a prize, or nil when they can't have it yet.
+-- how many potions they got, whether there is a prize and the name of the boss's colour if it is
+-- new to them, or nil when they can't have it yet.
 local function give(api, pid)
     local class = api.characters.ready(pid) and classes.of(api.characters.get(pid).job)
     if not class then
@@ -38,16 +40,17 @@ local function give(api, pid)
     gear.award(api, pid, class, set.id, reached.without)
     local got = potions.give(api, pid, reached.potions)
     skills.give_tomes(api, pid, reached.tomes)
+    local dye = reached.dye and dyes.earn(api, pid, boss_step) or nil
     local prize = skills.earn(api, pid, class, boss_step)
     api.log.info(pid .. " got the " .. set.id .. " set of rank " .. reached.name .. ", " .. got .. " potion(s) and " .. (prize and "a prize" or "no prize"))
-    return got, prize
+    return got, prize, dye
 end
 
 local function open(api, pid)
     if not (set and waiting[pid] and near[pid]) then
         return
     end
-    local got, prize = give(api, pid)
+    local got, prize, dye = give(api, pid)
     if not got then
         return
     end
@@ -63,6 +66,9 @@ local function open(api, pid)
             window[#window + 1] = { kind = "text", color = api.ui.GREEN, text = tome.name .. ": +" .. reached.tomes[tome.id]
                 .. ". Raises a weapon skill to level " .. tome.to .. " at the trainer." }
         end
+    end
+    if dye then
+        window[#window + 1] = { kind = "text", color = api.ui.GREEN, text = "New colour: " .. dye .. ". Use it at the closet's chest." }
     end
     if reached.hint then
         window[#window + 1] = { kind = "text", text = reached.hint, color = api.ui.YELLOW }

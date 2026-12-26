@@ -133,6 +133,9 @@ function M.frame()
     end
 end
 
+M.camera_transform = camera_transform    -- dev_dresser_camera.lua uses both too
+M.facing = facing
+
 function M.hides_interface()
     return hiding
 end

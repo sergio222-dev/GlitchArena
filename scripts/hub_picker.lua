@@ -3,6 +3,7 @@
 -- a panel that tells about it. What a pick does is in authority.lua. Runs on the host only.
 
 local classes = require("prog_classes")
+local dyes = require("prog_dyes")
 local gear = require("prog_gear")
 local settings = require("core_settings")
 local trophies = require("prog_trophies")
@@ -11,7 +12,7 @@ local M = {}
 
 local function boss_row(api, pid, name, boss, chosen)
     local beaten = trophies.has_beaten(api, pid, name)
-    local color = chosen and api.ui.GREEN or nil
+    local color, dye = chosen and api.ui.GREEN or nil, dyes.name_of(name)
     return {
         id = name, label = boss.NAME, detail = chosen and "next" or beaten and "beaten" or nil, color = color,
         info = {
@@ -23,6 +24,7 @@ local function boss_row(api, pid, name, boss, chosen)
             boss.ABOUT,
             "",
             "Its chest: the " .. gear.set_for(boss.STEP).name .. " set",
+            dye and "Rank S: the colour " .. dye or nil,
         },
     }
 end

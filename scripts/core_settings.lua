@@ -47,12 +47,26 @@ return {
     -- gear set but for the pieces in `without`; `hint` tells how to get those. S is to give a
     -- secret item too, still to be decided.
     RANKS = {
-        { name = "S", percent = 100, potions = 3, tomes = { skill = 1, master = 1 }, without = {} },
+        { name = "S", percent = 100, potions = 3, tomes = { skill = 1, master = 1 }, dye = true, without = {} },
         { name = "A", percent = 80, potions = 2, tomes = { skill = 1 }, without = {} },
         { name = "B", percent = 51, potions = 1, tomes = {}, without = { weapon = true, shield = true },
             hint = "Reach rank A to get the weapon too." },
         { name = "C", percent = 0, potions = 0, tomes = {}, without = { weapon = true, shield = true, head = true },
             hint = "Reach rank B to get the helmet too, and rank A for the weapon." },
+    },
+    -- The colours for the gear, which everyone has: red, green and blue, from 0 to 1. They tint, so dark
+    -- gear stays dark. A boss can give one of them polished into metal: DYE in its settings has its
+    -- `color` here and its `finish` (client/scripts/dev_dye.lua), for the ranks with `dye`.
+    DYES = {
+        { id = "red", name = "Red", 0.6, 0.03, 0.03 },
+        { id = "orange", name = "Orange", 0.8, 0.22, 0.03 },
+        { id = "gold", name = "Gold", 0.8, 0.5, 0.08 },
+        { id = "green", name = "Green", 0.03, 0.35, 0.06 },
+        { id = "blue", name = "Blue", 0.03, 0.1, 0.6 },
+        { id = "pink", name = "Pink", 0.8, 0.2, 0.4 },
+        { id = "brown", name = "Brown", 0.25, 0.1, 0.04 },
+        { id = "white", name = "White", 0.9, 0.9, 0.9 },
+        { id = "black", name = "Black", 0.02, 0.02, 0.02 },
     },
     -- The tomes that ranks give besides, as many as their `tomes` says. A player spends one at the trainer
     -- to raise a weapon skill of their class to level `to` (prog_skills.lua). In the game itself level 3

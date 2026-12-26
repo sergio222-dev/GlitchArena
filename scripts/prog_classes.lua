@@ -2,6 +2,7 @@
 -- picker's window between fights. A class brings its weapon skills and the gear the
 -- player last wore as that class. Changing takes away everything they don't wear. Runs on the host only.
 
+local dyes = require("prog_dyes")
 local gear = require("prog_gear")
 local potions = require("prog_potions")
 local settings = require("core_settings")
@@ -52,6 +53,7 @@ local function become(api, pid, class)
         potions.begin(api, pid, class)
     end
     skills.give(api, pid, class)
+    dyes.show(api, pid)
     chosen[pid] = job
     healing[pid] = { left = HEALS, wait = 1 }
     api.log.info(pid .. " is now a " .. class.name)
