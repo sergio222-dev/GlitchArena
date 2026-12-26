@@ -192,6 +192,7 @@ return {
             { object = "Gm51_568", tag = "room_slab", x = 0, y = -0.5, z = 9.8, yaw = math.pi / 2 },
             { object = "Gm51_568", tag = "room_slab", x = 0, y = -0.5, z = -9.8, yaw = math.pi / 2 },
         },
+        TROPHY_WALL = 6.55,     -- z from pos of the face of the wall behind PICKER's bench, for each boss's TROPHY
         -- x and z from pos; it goes on the floor, whose height is measured there.
         FURNITURE = {
             { object = "Gm50_165_Indoor", tag = "room_flame", x = 5.4, z = -5 },    -- candelabra

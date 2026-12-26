@@ -24,6 +24,7 @@ local potions = require("prog_potions")
 local rank = require("prog_rank")
 local skills = require("prog_skills")
 local speech = require("scene_speech")
+local trophies = require("prog_trophies")
 local skip = require("dev_skip")    -- F6, for testing
 local circles_test = require("dev_circles_test")    -- F5, for testing
 local to_ring = require("dev_to_ring")    -- F11, with client/scripts/dev_gimmick_browser.lua
@@ -210,6 +211,7 @@ end
 local function win(api)
     local step, name = run.boss.settings.STEP, run.boss.settings.NAME
     stop_counting(api, "won")
+    trophies.win(api, run.boss.settings)
     run.victory = { name = name, since = -speech.finish(api, "defeated") }
     wait_in_circle(api, true)
     chest.place(api, gear.set_for(step).id, step, arena.chest_spot())
@@ -327,6 +329,7 @@ function M.on_start(api)
     room.start(api)
     meter.stop(api, "stopped")
     gear.start()
+    trophies.start(bosses)
     chest.start(api)
     rank.init(api)
     enmity.init(api)
@@ -339,6 +342,7 @@ function M.on_tick(api, dt)
     gear.tick(api, dt)
     classes.tick(api, dt)
     chest.tick(api)
+    trophies.tick(api)
     circles_test.tick(api)
     to_ring.tick(api)
     room.tick(api, dt, run.phase == "circle")
@@ -439,6 +443,7 @@ function M.on_player_leave(api, player)
     room.leave(player.pid)
     gear.leave(player.pid)
     chest.leave(player.pid)
+    trophies.leave(api, player.pid)
 end
 
 return M

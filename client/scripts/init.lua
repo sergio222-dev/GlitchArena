@@ -27,6 +27,7 @@ local speech = require("scene_speech")
 local spots = require("dev_spots")    -- F8, for finding a place for the fight
 local stone_size = require("mech_stone_size")
 local trapped = require("mech_trapped")
+local trophies = require("hub_trophies")
 require("prog_quiet_levels")
 require("dev_reload")    -- F9, for testing
 
@@ -78,6 +79,7 @@ function M.on_tick(api, dt)
     ring.tick(api, dt)
     arrival.tick(api)
     room.tick(api)
+    trophies.tick(api)
     shield.tick(api)
     monolith.tick(api)
     shield_side.tick(api)
@@ -134,6 +136,7 @@ function M.on_stop(api)
     seat.stop(api)
     peaceful.stop()
     room.stop()
+    trophies.stop()
     gimmick_browser.stop()
     api.ui.hide(WINDOW)
 end

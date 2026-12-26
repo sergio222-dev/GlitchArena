@@ -6,6 +6,10 @@ return {
     STEP = 1,           -- its level is five times this, and it gives the gear set of this step
     TOUGHNESS = 1,   -- times the HP of its step (settings.BOSS_HP); the HP in its enemy file does not count
     PHASES = { 0.75, 0.5, 0.25 },   -- for F6 (dev_skip.lua)
+    -- What hangs on the room's wall for whoever has beaten it (prog_trophies.lua): the shield it
+    -- wears, Firebird Ensign. x and y of its middle from the middle of the room's floor, and its
+    -- height, in metres.
+    TROPHY = { weapon = "wp01_107_00", x = -2.5, y = 2.4, height = 1.1 },
     WAIT_MOVE = "scene_stand",      -- until a player comes close (mech_approach.lua); nothing hurts it in it
 
     -- The scene before the fight (scripts/scene_intro.lua). It walks in from `distance` metres away
