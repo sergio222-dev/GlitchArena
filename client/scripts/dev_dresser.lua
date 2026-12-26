@@ -2,7 +2,8 @@
 -- object made away from its place lacks what the game expects, and using it crashed the game
 -- (app.Gm80_055.setState, called from app.InteractiveObject.startInteractForSystem). So the use is
 -- stopped there, before the chest hears of it. While that can't be done, nothing near the chest
--- can be used. For one player alone; only this game has the chest.
+-- can be used. Each game makes its own chest, so every player
+-- opens their own menu.
 --
 -- It makes the chest with DD2gether's own code (coop/sync/gimmicks/shared.lua), as
 -- dev_gimmick_browser.lua does. That is not part of the api, so an update could break it.
@@ -44,10 +45,18 @@ local function signature_of(method)
     return method:get_name() .. "(" .. table.concat(names, ", ") .. ")"
 end
 
-local function on_start()
+local function player()
+    local characters = sdk.get_managed_singleton("app.CharacterManager")
+    local me = characters and characters:call("get_ManualPlayer")
+    return me and me:call("get_Valid") and me or nil
+end
+
+-- args[4]: who uses it. The body of another player must not open the menu here.
+local function on_start(args)
     local now = _G.__bossstrat_dresser
     if now.state == "placed" and now.near then
-        now.used = true
+        local user, me = sdk.to_managed_object(args[4]), player()
+        now.used = now.used or user ~= nil and me ~= nil and user:get_address() == me:get_address()
         return hooks.SKIP
     end
 end
@@ -82,12 +91,6 @@ hooks.add(TYPE, "canPlayerInteract(System.UInt32)", {
 })
 
 -- ── the chest ───────────────────────────────────────────────────────────────
-
-local function player()
-    local characters = sdk.get_managed_singleton("app.CharacterManager")
-    local me = characters and characters:call("get_ManualPlayer")
-    return me and me:call("get_Valid") and me or nil
-end
 
 local function rotation()
     local me = player()
@@ -232,7 +235,7 @@ local function show(api)
     window[#window + 1] = { kind = "list", id = "color", rows = ROWS, options = rows }
     window[#window + 1] = { kind = "row", { kind = "button", id = "left", label = "Turn left" },
         { kind = "button", id = "right", label = "Turn right" }, { kind = "button", id = "exit", label = "Exit" } }
-    window[#window + 1] = { kind = "text", text = "Kept for each class. Only you see these colours." }
+    window[#window + 1] = { kind = "text", text = "Kept for each class. Everyone sees them." }
     api.ui.show(WINDOW, window)
 end
 
@@ -281,13 +284,6 @@ function M.tick(api)
     if view.cancelled then
         return
     end
-    if api.players.count() ~= 1 then
-        if view.state then
-            clear()
-            close(api)
-        end
-        return
-    end
     if not view.state and room_is_there(api) and player() then
         view.state = "pending"
         frame_queue.post_spawn_pre(LABEL, pump)
@@ -299,6 +295,8 @@ function M.tick(api)
         view.used = false
         api.log.info("dresser: the chest was used, its own part was stopped")
         open(api)
+    elseif opened and not view.near then
+        close(api)      -- the round took the player away with the menu open
     elseif opened then
         show(api)       -- the host may have told new colours
     end

@@ -80,6 +80,8 @@ local function body_of(api, pid)
     end
 end
 
+M.body_of = body_of      -- dev_dye.lua uses it too
+
 -- Whether this game moves that enemy: a copy of one that another game moves takes
 -- its target from there.
 local function moved_here(enemy)

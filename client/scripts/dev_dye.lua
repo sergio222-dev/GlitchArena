@@ -1,7 +1,9 @@
--- Paints the gear this player wears, each piece by zones, with the colours the host keeps for their
--- class (scripts/prog_dyes.lua); the menu is in dev_dresser.lua. Only this game shows it. The first
--- time a model is painted, the log gets its materials.
+-- Paints the gear every player wears, each piece by zones, with the colours the host keeps for their
+-- class (scripts/prog_dyes.lua); the menu is in dev_dresser.lua. Each game paints all the bodies it
+-- shows, its own player's and the others'. The first time a model is painted, the log gets its materials.
 
+local access = require("coop/sync/puppet_bodies/access")
+local enmity = require("mech_enmity")
 local material_params = require("coop/forge/material_params")
 
 local M = {}
@@ -22,9 +24,13 @@ local state = _G.__bossstrat_dye_values or { own = {} }
 _G.__bossstrat_dye_values = state
 
 local palette = {}      -- every colour, as the host tells them
-local worn = {}         -- the colour { r, g, b, ... } of each piece's zones, by "piece zone"; none for its own
-local seen = ""         -- what `worn` was made from
-local next_paint = 0
+local mine = {}         -- `worn` of this player's look
+-- By player id:
+-- worn: the colour { r, g, b, ... } of each piece's zones, by "piece zone"; none for its own
+-- seen: what `worn` was made from
+-- changed: whether it is still to be painted
+-- next_paint: when to paint again
+local looks = {}
 local kinds = {}        -- what each material is, by model and name
 
 local function player()
@@ -50,7 +56,7 @@ local function piece_of(path)
     end
 end
 
--- The meshes of the gear a character wears: { mesh, piece, path }.
+-- The meshes of the gear a character wears: { mesh, piece, path }, `path` those of its model and materials.
 local function gear_meshes(chara)
     local objects, list, seen = {}, {}, {}
     add_objects(objects, chara:call("get_GameObject"))
@@ -66,9 +72,10 @@ local function gear_meshes(chara)
             seen[mesh:get_address()] = true
             local model = mesh:call("getMesh")
             local path = model and tostring(model:call("get_ResourcePath")) or ""
+            local look = mesh:call("get_Material")      -- two pieces can share a model and differ in this
             local piece = piece_of(path)
             if piece then
-                list[#list + 1] = { mesh = mesh, piece = piece, path = path }
+                list[#list + 1] = { mesh = mesh, piece = piece, path = path .. "|" .. (look and tostring(look:call("get_ResourcePath")) or "") }
             end
         end
     end
@@ -203,11 +210,9 @@ local function apply(mesh, material, kind, key, values)
     end
 end
 
--- Gives every material its zone's colour, or the game's own.
-local function paint(api)
-    next_paint = os.clock() + REPAINT_SECONDS
-    local chara = player()
-    for _, item in ipairs(chara and gear_meshes(chara) or {}) do
+-- Gives every material of a body its zone's colour, or the game's own.
+local function paint(api, chara, worn)
+    for _, item in ipairs(gear_meshes(chara)) do
         for material = 0, item.mesh:call("get_MaterialNum") - 1 do
             local name = tostring(item.mesh:call("getMaterialName", material))
             local key = item.path .. "|" .. name
@@ -243,11 +248,11 @@ end
 function M.choice(piece, zone)
     local list = places(piece, zone)
     for _, place in ipairs(list) do
-        if worn[place] ~= worn[list[1]] then
+        if mine[place] ~= mine[list[1]] then
             return nil
         end
     end
-    return worn[list[1]] and worn[list[1]].id or "own"
+    return mine[list[1]] and mine[list[1]].id or "own"
 end
 
 -- Asks the host for a colour, which then comes back in its table. `piece`: a name of PIECES, or nil for
@@ -256,42 +261,63 @@ function M.choose(api, piece, zone, id)
     api.mailbox.send(api.authority.pid(), "dye", { places = places(piece, zone), color = id ~= "own" and id or nil })
 end
 
--- Whether the host told something new.
-local function read(api)
-    local me = api.players.me()
-    local row = me and api.state.table("dye_box"):get(me.pid)
+-- Takes what the host tells of a player into their look.
+local function read(api, pid, look)
+    local row = api.state.table("dye_box"):get(pid)
     if not row then
-        return false
+        return
     end
-    palette = row.palette
-    local colors, told, list = {}, {}, places()
-    for _, color in ipairs(palette) do
+    local colors, told = {}, {}
+    for _, color in ipairs(row.palette) do
         colors[color.id] = color
     end
-    for _, place in ipairs(list) do
-        told[#told + 1] = row.worn[place] or "own"
+    for index, place in ipairs(places()) do
+        told[index] = row.worn[place] or "own"
     end
     local text = table.concat(told, ",")
-    if text == seen then
-        return false
+    if text ~= look.seen then
+        look.seen, look.worn, look.changed, look.next_paint = text, {}, true, 0
+        for place, id in pairs(row.worn) do
+            look.worn[place] = colors[id]
+        end
     end
-    seen, worn = text, {}
-    for place, id in pairs(row.worn) do
-        worn[place] = colors[id]
-    end
-    return true
+    return row.palette
 end
 
 function M.tick(api)
-    if read(api) or next(worn) and os.clock() >= next_paint then
-        paint(api)
+    local here = {}
+    for _, player in ipairs(api.players.all()) do
+        local look = looks[player.pid] or { worn = {}, next_paint = 0 }
+        here[player.pid] = look
+        local colors = read(api, player.pid, look)
+        if player.me then
+            palette, mine = colors or palette, look.worn
+        end
+        if (look.changed or next(look.worn)) and os.clock() >= look.next_paint then
+            look.next_paint = os.clock() + REPAINT_SECONDS
+            local body = enmity.body_of(api, player.pid)
+            if body then
+                look.changed = false
+                paint(api, body, look.worn)
+            end
+        end
     end
+    looks = here
 end
 
 function M.stop(api)
-    worn, seen = {}, ""
-    if next(state.own) then
-        paint(api)
+    looks, mine = {}, {}
+    if not next(state.own) then
+        return
+    end
+    local own = player()
+    if own then
+        paint(api, own, {})
+    end
+    for _, other in ipairs(access.party_puppets()) do
+        if other.pi == 0 and other.chara:call("get_Valid") then
+            paint(api, other.chara, {})
+        end
     end
 end
 
