@@ -6,6 +6,7 @@ local M = {
     NAME = "Storm Harpy",
     STEP = 2,           -- its level is five times this, and it gives the gear set of this step
     TOUGHNESS = 1,   -- times the HP of its step (settings.BOSS_HP); the HP in its enemy file doesn't count
+    WAIT_MOVE = "chase",    -- until a player comes close (mech_approach.lua): it hovers in place
 
     -- The fight is made for a group. With a single player there is nobody to share
     -- its attention or to help them up, so it is softer. The howl still kills.

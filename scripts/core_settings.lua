@@ -57,6 +57,7 @@ return {
     POTIONS = { ITEM = 43, START = 3, MAX = 5 },
 
     FIGHT_MINUTES = 7,     -- how long a fight should last; the log tells the TOUGHNESS for it
+    START_DISTANCE = 15,    -- metres from the boss at which a player starts the fight
     BOSS_SPOT = { x = 704.23, y = 73.71, z = 1994.96 },
 
     COUNTDOWN = 5,          -- seconds between the circle and the fight

@@ -1,15 +1,17 @@
--- The rounds: choose a boss -> start circle -> countdown -> fight -> result ->
--- start circle. The rules of each fight are in the boss's own file (boss_wolf.lua,
+-- The rounds: choose a boss -> start circle -> countdown -> scene, if it has one -> wait for
+-- a player to come close -> fight -> result -> start circle. The rules of each fight are in the boss's own file (boss_wolf.lua,
 -- boss_harpy.lua) and the numbers in core_settings.lua and boss_<boss>_settings.lua. Runs on
 -- the host only. Each player's game checks its own cover and takes the damage of
 -- the big attacks, in client/scripts/.
 --
 -- A boss's file returns: settings, start(api, id), tick(api, dt), stop(api),
+-- wait(id, dt) if it needs something while it waits for the fight (mech_approach.lua),
 -- and what its moves' signals do: once (by signal, once in a fight) and
 -- on_signal.
 
 local settings = require("core_settings")
 local common = require("core_common")
+local approach = require("mech_approach")
 local arena = require("mech_arena")
 local chest = require("prog_chest")
 local classes = require("prog_classes")
@@ -42,8 +44,8 @@ for _, name in ipairs(settings.BOSSES) do
     bosses[name] = require("boss_" .. name)
 end
 
--- phase: "circle", "countdown", "intro", "fight" or "result"
--- id: the boss's, during its intro
+-- phase: "circle", "countdown", "intro", "approach", "fight" or "result"
+-- id: the boss's, before the fight
 -- left: seconds left in "countdown" and "result"
 -- victory: after a win, { name, since, shown }: the beaten boss, the seconds since it fell silent (less than 0
 -- while it still talks) and whether the window with the rank was shown
@@ -158,6 +160,7 @@ local function clear(api, body_stays)
         boss.stop(api)
     end
     intro.stop(api)
+    approach.stop()
     arena.stop(api)
     if not body_stays then
         common.despawn_all(api.enemies, common.BOSS_TAG)
@@ -259,7 +262,13 @@ local function begin_fight(api, id)
     speech.start(api, id, run.boss.settings.SPEECH)
 end
 
--- With an INTRO in its settings, the boss comes in with its scene and the fight waits for it.
+local function wait_for_players(api)
+    run.phase = "approach"
+    approach.start(api, run.id, run.boss)
+end
+
+-- With an INTRO in its settings, the boss comes in with its scene. Then the fight waits for a
+-- player to come close.
 local function call_boss(api)
     local script = run.boss.settings.INTRO
     local enemy = run.boss.settings.ENEMY
@@ -292,11 +301,12 @@ local function call_boss(api)
         common.status(api, "The boss did not appear (see the log)")
         return
     end
+    run.id = id
     if script then
-        run.phase, run.id = "intro", id
+        run.phase = "intro"
         intro.start(api, id, script)
     else
-        begin_fight(api, id)
+        wait_for_players(api)
     end
 end
 
@@ -358,6 +368,10 @@ function M.on_tick(api, dt)
     elseif run.phase == "intro" then
         intro.tick(api, dt)
         if not intro.talking() then
+            wait_for_players(api)
+        end
+    elseif run.phase == "approach" then
+        if approach.tick(api, dt) then
             begin_fight(api, run.id)
         end
     elseif run.phase == "fight" then

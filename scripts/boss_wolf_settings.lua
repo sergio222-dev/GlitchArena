@@ -6,6 +6,7 @@ return {
     STEP = 1,           -- its level is five times this, and it gives the gear set of this step
     TOUGHNESS = 1,   -- times the HP of its step (settings.BOSS_HP); the HP in its enemy file does not count
     PHASES = { 0.75, 0.5, 0.25 },   -- for F6 (dev_skip.lua)
+    WAIT_MOVE = "scene_stand",      -- until a player comes close (mech_approach.lua); nothing hurts it in it
 
     -- The scene before the fight (scripts/scene_intro.lua). It walks in from `distance` metres away
     -- to the middle, at `speed` metres per second, while the lines with `walk` last; walk and

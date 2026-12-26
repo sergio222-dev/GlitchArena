@@ -277,6 +277,10 @@ function M.start(_, id)
     }
 end
 
+function M.wait(id, dt)
+    Flyer.keep_height({ id = id }, dt)
+end
+
 function M.tick(api, dt)
     if not run.placed then
         local _, chara = common.boss_position(run.flyer.id)

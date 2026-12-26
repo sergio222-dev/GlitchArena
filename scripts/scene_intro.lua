@@ -10,7 +10,7 @@ local move_runner = require("coop/forge/move_runner")
 
 local M = {}
 
-local WAKE_SECONDS = 12     -- how long the boss may take to appear before the fight goes on without a scene
+local WAKE_SECONDS = 12     -- how long the boss may take to appear before the round goes on without a scene
 local STEP = 1.5            -- metres between two looks at the floor of its way
 local MAX_RISE = 0.7        -- metres the floor may go up or down in one of them
 local TURN_SPEED = 120      -- degrees per second
@@ -113,7 +113,7 @@ local function finish(api)
     if chara then
         move_runner.editor(chara, { kind = "stop" })
     end
-    api.log.info("scene: the fight begins")
+    api.log.info("scene: over")
     M.stop(api)
 end
 
