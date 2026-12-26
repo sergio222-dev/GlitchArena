@@ -1,6 +1,6 @@
 -- The chest a beaten boss leaves: each player opens it for the pieces of the boss's gear
--- set and the potions that the fight's rank gives, for the class they play, and, the first time, a prize to choose
--- (prog_skills.lua). It stays until everyone has. Runs on the host only.
+-- set, the potions and the tomes that the fight's rank gives, for the class they play, and, the
+-- first time, a prize to choose (prog_skills.lua). It stays until everyone has. Runs on the host only.
 
 local settings = require("core_settings")
 local common = require("core_common")
@@ -37,6 +37,7 @@ local function give(api, pid)
     local _, reached = rank.result()
     gear.award(api, pid, class, set.id, reached.without)
     local got = potions.give(api, pid, reached.potions)
+    skills.give_tomes(api, pid, reached.tomes)
     local prize = skills.earn(api, pid, class, boss_step)
     api.log.info(pid .. " got the " .. set.id .. " set of rank " .. reached.name .. ", " .. got .. " potion(s) and " .. (prize and "a prize" or "no prize"))
     return got, prize
@@ -57,6 +58,12 @@ local function open(api, pid)
             .. set.name .. " set!" },
         { kind = "text", text = "Potions: +" .. got },
     }
+    for _, tome in ipairs(settings.TOMES) do
+        if reached.tomes[tome.id] then
+            window[#window + 1] = { kind = "text", color = api.ui.GREEN, text = tome.name .. ": +" .. reached.tomes[tome.id]
+                .. ". Raises a weapon skill to level " .. tome.to .. " at the trainer." }
+        end
+    end
     if reached.hint then
         window[#window + 1] = { kind = "text", text = reached.hint, color = api.ui.YELLOW }
     end

@@ -46,12 +46,27 @@ return {
     -- gear set but for the pieces in `without`; `hint` tells how to get those. S is to give a
     -- secret item too, still to be decided.
     RANKS = {
-        { name = "S", percent = 100, potions = 3, without = {} },
-        { name = "A", percent = 80, potions = 2, without = {} },
-        { name = "B", percent = 51, potions = 1, without = { weapon = true, shield = true },
+        { name = "S", percent = 100, potions = 3, tomes = { skill = 1, master = 1 }, without = {} },
+        { name = "A", percent = 80, potions = 2, tomes = { skill = 1 }, without = {} },
+        { name = "B", percent = 51, potions = 1, tomes = {}, without = { weapon = true, shield = true },
             hint = "Reach rank A to get the weapon too." },
-        { name = "C", percent = 0, potions = 0, without = { weapon = true, shield = true, head = true },
+        { name = "C", percent = 0, potions = 0, tomes = {}, without = { weapon = true, shield = true, head = true },
             hint = "Reach rank B to get the helmet too, and rank A for the weapon." },
+    },
+    -- The tomes that ranks give besides, as many as their `tomes` says. A player spends one at the trainer
+    -- to raise a weapon skill of their class to level `to` (prog_skills.lua). In the game itself level 3
+    -- only comes from a relic, so here it takes the best rank.
+    TOMES = {
+        { id = "skill", name = "Skill Tome", to = 2 },
+        { id = "master", name = "Master Tome", to = 3 },
+    },
+    -- How many levels each weapon skill has. One that is not here can't be raised: Hard Slash (hs1) has
+    -- a second level, but it is not finished.
+    SKILL_LEVELS = {
+        [1] = 2, [2] = 3, [3] = 2, [4] = 3, [13] = 3, [14] = 3, [15] = 2, [17] = 2, [24] = 2,
+        [25] = 2, [28] = 2, [34] = 2, [35] = 3, [50] = 3, [51] = 3, [52] = 2, [53] = 2, [54] = 3,
+        [55] = 3, [56] = 2, [57] = 2, [58] = 2, [59] = 2, [60] = 2, [61] = 2, [62] = 3, [63] = 3,
+        [110] = 3, [111] = 2,
     },
     -- The healing potions of each player: a class begins with START, a good rank gives more, up to MAX, and
     -- whoever loses a fight with none left gets AFTER_DEFEAT. ITEM is the game's Fine Mincemeat Roborant.

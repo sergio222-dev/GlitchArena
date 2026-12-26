@@ -25,11 +25,11 @@ local RIGHT = "trainer_right"       -- the id of its right window
 local SLOTS = 6                     -- of skills, the most DD2gether equips, and of augments, as in the game
 local EMPTY = 0
 local PRIZES_PER_BOSS = 2           -- a core skill and an augment
-local LEVEL = 1                     -- of every skill the mode teaches
+local LEVEL = 1                     -- of a skill nobody raised
 
 -- The players who have the windows open, by player id:
 -- place: what opened them, TRAINER or "chest"
--- tab: "skills", "augments", "cores" or "prize"
+-- tab: "skills", "augments", "cores", "prize" or "upgrade"
 -- held: what they chose on the left and have yet to place, { kind, id }
 local open = {}
 
@@ -43,6 +43,9 @@ local shown = {}
 -- cores, augments: the ids chosen as prizes with that class
 -- beaten: the STEP of the boss of every prize it got, so each is there twice at most
 -- prizes: how many it has yet to choose
+-- skill_levels: the level of each weapon skill that was raised, by its id as text
+-- And by player id alone, for all of their classes:
+-- tomes: how many of each tome they have not used yet, by its id
 
 local function saved(api, name, pid, class)
     return (api.data(name):get(pid) or {})[class.id]
@@ -106,6 +109,60 @@ local function prizes_left(api, pid, class, beaten)
     return left
 end
 
+-- ── the levels of the weapon skills ─────────────────────────────────────────
+
+local function level_of(api, pid, class, id)
+    return (saved(api, "skill_levels", pid, class) or {})[tostring(id)] or LEVEL
+end
+
+local function levels_of(id)
+    return settings.SKILL_LEVELS[id] or LEVEL
+end
+
+local function tomes_of(api, pid, tome)
+    return (api.data("tomes"):get(pid) or {})[tome.id] or 0
+end
+
+local function add_tomes(api, pid, tome, count)
+    local all = api.data("tomes"):get(pid) or {}
+    all[tome.id] = (all[tome.id] or 0) + count
+    api.data("tomes"):set(pid, all)
+end
+
+-- `counts`: how many of each tome, by its id.
+function M.give_tomes(api, pid, counts)
+    for _, tome in ipairs(settings.TOMES) do
+        if counts[tome.id] then
+            add_tomes(api, pid, tome, counts[tome.id])
+        end
+    end
+end
+
+-- The tome that takes a skill to a level.
+local function tome_for(level)
+    for _, tome in ipairs(settings.TOMES) do
+        if tome.to == level then
+            return tome
+        end
+    end
+end
+
+-- The skills of a class that the player can raise now, with the tomes they have.
+local function raisable(api, pid, class)
+    local list = {}
+    for _, id in ipairs(class.known or class.skills) do
+        local level = level_of(api, pid, class, id)
+        if level < levels_of(id) and tomes_of(api, pid, tome_for(level + 1)) > 0 then
+            list[#list + 1] = id
+        end
+    end
+    return list
+end
+
+local function can_upgrade(api, pid, class)
+    return #raisable(api, pid, class) > 0
+end
+
 -- ── what is equipped ────────────────────────────────────────────────────────
 -- Skills and augments work alike: `kind` is "skills" or "augments".
 
@@ -165,7 +222,7 @@ function M.give(api, pid, class)
         end
     end
     for _, skill in ipairs(learned(api, pid, class, "skills")) do
-        check("skill", skill, api.characters.learn_skill(pid, skill, LEVEL))
+        check("skill", skill, api.characters.learn_skill(pid, skill, level_of(api, pid, class, skill)))
     end
     for _, augment in ipairs(won_augments(api, pid)) do
         check("augment", augment, api.characters.learn_augment(pid, augment, true))
@@ -216,28 +273,61 @@ local function take_prize(api, pid, class, prize)
     api.log.info(pid .. " chose " .. prize.kind .. " " .. prize.id .. " for the " .. class.name)
 end
 
+-- Spends a tome on a skill.
+local function upgrade(api, pid, class, id)
+    if not index_of(raisable(api, pid, class), id) then
+        return
+    end
+    local level = level_of(api, pid, class, id) + 1
+    local ok, reason = api.characters.learn_skill(pid, id, level)
+    if not ok then
+        api.log.info(class.name .. ": skill " .. id .. " not raised: " .. tostring(reason))
+        return
+    end
+    local levels = saved(api, "skill_levels", pid, class) or {}
+    levels[tostring(id)] = level
+    save(api, "skill_levels", pid, class, levels)
+    add_tomes(api, pid, tome_for(level), -1)
+    api.log.info(pid .. " raised skill " .. id .. " to level " .. level .. " for the " .. class.name)
+end
+
 -- ── the windows ─────────────────────────────────────────────────────────────
 
 local KIND_NAMES = { skills = "Weapon skill", augments = "Augment", cores = "Core skill" }
 
--- A name or description in each player's language.
-local function text_of(api, kind, id, detail)
+-- A name or description in each player's language. A weapon skill has its own for each level.
+local function text_of(api, kind, id, detail, level)
     if id == EMPTY then
         return detail and "" or "Empty"
     end
     local ref = ({ augments = "augment", cores = "core" })[kind] or type(id) == "string" and "custom_skill" or "skill"
-    return api.ui.game_text(detail and ref .. "_detail" or ref, id, kind == "skills" and LEVEL or nil)
+    return api.ui.game_text(detail and ref .. "_detail" or ref, id, kind == "skills" and (level or LEVEL) or nil)
+end
+
+-- The names of the weapon skills a class has equipped, for a window.
+function M.names(api, pid, class)
+    local names = {}
+    for _, id in ipairs(equipped(api, pid, class, "skills")) do
+        if id ~= EMPTY then
+            names[#names + 1] = text_of(api, "skills", id, false, level_of(api, pid, class, id))
+        end
+    end
+    return names
 end
 
 -- A row of a list with its detail panel. The description goes last: the panel cuts what
 -- does not fit.
-local function row(api, row_id, kind, id, detail, state, color)
-    local name = text_of(api, kind, id)
+local function row(api, row_id, kind, id, detail, state, color, level)
+    local name = text_of(api, kind, id, false, level)
     return {
         id = row_id, label = name, detail = detail, color = color,
-        info = { { text = name, big = true }, KIND_NAMES[kind], { text = state, color = color }, "",
-            text_of(api, kind, id, true) },
+        info = { { text = name, big = true }, KIND_NAMES[kind] .. (level and id ~= EMPTY and ", level " .. level or ""), { text = state, color = color }, "",
+            text_of(api, kind, id, true, level) },
     }
+end
+
+local function shown_level(api, pid, class, kind, id)
+    return kind == "skills" and level_of(api, pid, class, id) or nil
 end
 
 local function learned_rows(api, pid, class, kind)
@@ -245,7 +335,8 @@ local function learned_rows(api, pid, class, kind)
     for _, id in ipairs(learned(api, pid, class, kind)) do
         local slot = index_of(slots, id)
         rows[#rows + 1] = row(api, tostring(id), kind, id, slot and "slot " .. slot or nil,
-            slot and "Equipped in slot " .. slot or "Not equipped", slot and api.ui.GREEN or nil)
+            slot and "Equipped in slot " .. slot or "Not equipped", slot and api.ui.GREEN or nil,
+            shown_level(api, pid, class, kind, id))
     end
     return rows
 end
@@ -272,6 +363,21 @@ local function prize_rows(api, pid, class)
     return rows
 end
 
+-- Each with the name and description of its next level.
+local function upgrade_rows(api, pid, class)
+    local rows = {}
+    for index, id in ipairs(raisable(api, pid, class)) do
+        local level = level_of(api, pid, class, id)
+        local name = text_of(api, "skills", id, false, level + 1)
+        rows[index] = {
+            id = tostring(id), label = text_of(api, "skills", id, false, level), detail = "level " .. level .. " of " .. levels_of(id),
+            info = { { text = name, big = true }, "Level " .. level + 1 .. " of " .. levels_of(id) .. ", takes 1 " .. tome_for(level + 1).name, "",
+                text_of(api, "skills", id, true, level + 1) },
+        }
+    end
+    return rows
+end
+
 -- One window has the keys at a time: the left one, or the right one while something is held.
 -- At the seat they don't reach the character, who would stand up.
 local function window(state, title, anchor, active)
@@ -289,8 +395,17 @@ local function show_left(api, pid, class, state)
     if has_prize(api, pid, class) then
         table.insert(tabs, 1, { id = "prize", label = "Choose a prize", color = api.ui.GREEN })
     end
+    if can_upgrade(api, pid, class) then
+        tabs[#tabs + 1] = { id = "upgrade", label = "Upgrade", color = api.ui.GREEN }
+    end
     local rows, hint
-    if state.tab == "prize" then
+    if state.tab == "upgrade" then
+        local owned = {}
+        for index, tome in ipairs(settings.TOMES) do
+            owned[index] = tome.name .. "s (to level " .. tome.to .. "): " .. tomes_of(api, pid, tome)
+        end
+        rows, hint = upgrade_rows(api, pid, class), table.concat(owned, ", ")
+    elseif state.tab == "prize" then
         rows, hint = prize_rows(api, pid, class), "Prizes to choose: " .. saved(api, "prizes", pid, class)
     elseif state.tab == "cores" then
         rows, hint = core_rows(api, pid, class), "Core skills are always on. There is nothing to equip."
@@ -309,8 +424,20 @@ end
 
 local function show_right(api, pid, class, state)
     local held = state.held
-    if state.tab == "cores" or state.tab == "prize" and not held then
+    if state.tab == "cores" or (state.tab == "prize" or state.tab == "upgrade") and not held then
         api.ui.hide(pid, RIGHT)
+        return
+    end
+    if state.tab == "upgrade" then
+        local level = level_of(api, pid, class, held.id)
+        local right = window(state, "Raise this skill?", "right", true)
+        right[1] = { kind = "text", text = text_of(api, "skills", held.id, false, level) }
+        right[2] = { kind = "text", text = "Becomes, at level " .. level + 1 .. ":" }
+        right[3] = { kind = "text", text = text_of(api, "skills", held.id, false, level + 1), big = true, color = api.ui.GREEN }
+        right[4] = { kind = "text", text = "It takes 1 " .. tome_for(level + 1).name .. " and cannot be undone." }
+        right[5] = { kind = "row", { kind = "button", id = "take", label = "Raise it" },
+            { kind = "button", id = "cancel", label = "Cancel" } }
+        api.ui.show(pid, RIGHT, right)
         return
     end
     if state.tab == "prize" then
@@ -323,12 +450,12 @@ local function show_right(api, pid, class, state)
         return
     end
     local right = window(state, held and "Place it in a slot" or "Equipped", "right", held ~= nil)
-    right[1] = { kind = "text", text = held and text_of(api, held.kind, held.id) or KIND_NAMES[state.tab] .. "s",
+    right[1] = { kind = "text", text = held and text_of(api, held.kind, held.id, false, shown_level(api, pid, class, held.kind, held.id)) or KIND_NAMES[state.tab] .. "s",
         color = held and api.ui.GREEN or nil }
     local rows, slots = {}, equipped(api, pid, class, state.tab)
     for slot, id in ipairs(slots) do
         rows[slot] = row(api, "slot_" .. slot, state.tab, id, "slot " .. slot, "Slot " .. slot,
-            held and held.id == id and api.ui.GREEN or nil)
+            held and held.id == id and api.ui.GREEN or nil, shown_level(api, pid, class, state.tab, id))
     end
     if held then
         if index_of(slots, held.id) then
@@ -343,6 +470,8 @@ end
 local function show(api, pid)
     local class, state = class_of(api, pid), open[pid]
     if state.tab == "prize" and not has_prize(api, pid, class) then
+        state.tab = "skills"
+    elseif state.tab == "upgrade" and not can_upgrade(api, pid, class) then
         state.tab = "skills"
     end
     show_left(api, pid, class, state)
@@ -370,7 +499,7 @@ end
 
 -- ── what players choose ─────────────────────────────────────────────────────
 
-local TABS = { skills = true, augments = true, cores = true, prize = true }
+local TABS = { skills = true, augments = true, cores = true, prize = true, upgrade = true }
 
 local function on_left(api, pid, event)
     local class, state = class_of(api, pid), open[pid]
@@ -387,6 +516,12 @@ local function on_left(api, pid, event)
         return
     elseif state.tab == "prize" then
         state.held = has_prize(api, pid, class) and prizes_left(api, pid, class)[tonumber(event.value)] or nil
+    elseif state.tab == "upgrade" then
+        for _, id in ipairs(raisable(api, pid, class)) do
+            if tostring(id) == event.value then
+                state.held = { kind = "skills", id = id }
+            end
+        end
     elseif state.tab ~= "cores" then
         for _, id in ipairs(learned(api, pid, class, state.tab)) do
             if tostring(id) == event.value then
@@ -407,6 +542,10 @@ local function on_right(api, pid, event)
         if event.element == "take" and has_prize(api, pid, class) then
             take_prize(api, pid, class, held)
             state.tab = has_prize(api, pid, class) and "prize" or held.kind
+        end
+    elseif state.tab == "upgrade" then
+        if event.element == "take" then
+            upgrade(api, pid, class, held.id)
         end
     elseif event.element == "slots" and event.value ~= "cancel" then
         local slot = tonumber(tostring(event.value):match("^slot_([1-" .. SLOTS .. "])$"))
