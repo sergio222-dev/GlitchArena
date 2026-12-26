@@ -16,7 +16,7 @@ local spawner = require("coop/sync/enemies/spawner")
 
 local M = {}
 
-local OBJECT = "Gm80_001"       -- the game's treasure chest
+local OBJECT = "Gm80_097"       -- a chest; Gm80_001, the game's treasure chest, works too
 local POS = { x = 725.11, y = 79.91, z = 2055.52 }     -- beside the room's cabinet, against the same wall
 local YAW = math.pi / 2
 local ROOM_TAG = "room_closet"  -- the chest is made once the room's cabinet is there

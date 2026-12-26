@@ -6,6 +6,8 @@
 -- folder: the folder of its file in the catalog (F10's list), to find its page again.
 
 return {
+    Gm51_296 = { name = "Chest", folder = "Prefab" },
+    Gm80_001 = { name = "Treasure chest", folder = "Prefab" },
     Gm80_042_00_02 = { name = "Ox cart", folder = "Oxcart", note = "worth using" },
     Gm80_076 = { name = "Ladder", folder = "Prefab",
         note = "does not work as expected: a floor appears halfway up the ladder" },
@@ -13,6 +15,7 @@ return {
     Gm80_083 = { name = "Ladder", folder = "Prefab" },
     Gm80_089 = { name = "Ladder", folder = "Prefab" },
     Gm80_089_01 = { name = "Ladder", folder = "Prefab" },
+    Gm80_097 = { name = "Chest", folder = "Prefab", note = "the closet's, see dev_dresser.lua" },
     Gm81_103 = { name = "Violet column of light", folder = "Prefab",
         note = "looks good for a boss mechanic" },
     Gm83_128_30 = { name = "Dark orb with an aura", folder = "Prefab" },
