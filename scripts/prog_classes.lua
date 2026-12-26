@@ -49,6 +49,7 @@ local function become(api, pid, class)
         potions.restore(api, pid, class)
     else
         gear.wear_best(api, pid, class)
+        potions.begin(api, pid, class)
     end
     skills.give(api, pid, class)
     chosen[pid] = job

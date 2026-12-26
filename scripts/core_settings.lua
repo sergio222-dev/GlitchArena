@@ -5,7 +5,7 @@ return {
     -- player's weapon, armour and level stats, and a boss's HP, this many times the last
     -- one's: from the starting gear to step 15, weapons get 20 times stronger (the game's
     -- first sword has 55, the expansion's Ruin-Bringer's Woe 1100). A whole set of a step
-    -- is 5 levels. odd/tools/make_gear.py reads this line for the items.
+    -- is 9 levels (PIECE_LEVELS). odd/tools/make_gear.py reads this line for the items.
     STEP_RATE = 20 ^ (1 / 15),
     -- The HP of a boss of step 1, for one player with the gear of the step before. Each
     -- boss_<boss>_settings.lua has its STEP, and TOUGHNESS for one easier or harder to reach.
@@ -53,8 +53,9 @@ return {
         { name = "C", percent = 0, potions = 0, without = { weapon = true, shield = true, head = true },
             hint = "Reach rank B to get the helmet too, and rank A for the weapon." },
     },
-    -- The healing potions of each player. ITEM is the game's Fine Mincemeat Roborant.
-    POTIONS = { ITEM = 43, START = 3, MAX = 5 },
+    -- The healing potions of each player: a class begins with START, a good rank gives more, up to MAX, and
+    -- whoever loses a fight with none left gets AFTER_DEFEAT. ITEM is the game's Fine Mincemeat Roborant.
+    POTIONS = { ITEM = 43, START = 3, MAX = 5, AFTER_DEFEAT = 1 },
 
     FIGHT_MINUTES = 7,     -- how long a fight should last; the log tells the TOUGHNESS for it
     START_DISTANCE = 15,    -- metres from the boss at which a player starts the fight
@@ -109,8 +110,8 @@ return {
     STONE_SCALE = 4,        -- times its own size
     STONE_RADIUS = 2.5,     -- metres it covers to each side of its middle
 
-    -- The gear sets, from the first to the best: "level" is their step, what each piece adds to the
-    -- player's level (weapon with shield, head, body, legs and cloak; rings add nothing).
+    -- The gear sets, from the first to the best: "level" is their step, that of the boss that gives
+    -- them. What each piece adds to the player's level is in PIECE_LEVELS.
     -- Their items are items/<id>_*.json.
     SETS = {
         { id = "recruit", name = "Recruit's", level = 0 },      -- what everyone starts with
@@ -118,10 +119,15 @@ return {
         { id = "storm", name = "Stormfeather", level = 2 },
         { id = "golem", name = "Stoneheart", level = 3 },
     },
+    -- The levels a piece adds for each step of its set: the first boss's body and legs make 4, with the
+    -- helmet 6 and with the weapon 9, and every boss after it the same again. A body piece worn with
+    -- nothing on the legs, as robes are, counts for both. The shield is part of the weapon; cloaks
+    -- and rings add none, they are kept for the hidden prizes.
+    PIECE_LEVELS = { body = 2, legs = 2, head = 2, weapon = 3 },
     -- What levels give, before the game's own share for the class (a Fighter gets 1.4
-    -- times the Hitpoint): LEVEL_STATS every level; of STEP_STATS, what STEP_RATE adds to
-    -- it in five levels. A stat left out stays the game's.
-    LEVEL_STATS = { Hitpoint = 40 },
+    -- times the Hitpoint): LEVEL_STATS spread over the levels of a step; of STEP_STATS,
+    -- what STEP_RATE adds to it in a step. A stat left out stays the game's.
+    LEVEL_STATS = { Hitpoint = 200 },
     STEP_STATS = { Attack = 110, MagicAttack = 110, Defence = 72, MagicDefence = 72 },
 
     -- The classes to choose from. "job" is the vocation of the game it is made

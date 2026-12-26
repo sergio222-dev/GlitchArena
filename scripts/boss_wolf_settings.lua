@@ -3,7 +3,7 @@
 return {
     ENEMY = "alpha_wolf",   -- enemies/alpha_wolf.json: its HP there is for one player
     NAME = "Alpha Wolf",
-    STEP = 1,           -- its level is five times this, and it gives the gear set of this step
+    STEP = 1,           -- its level is nine times this, and it gives the gear set of this step
     TOUGHNESS = 1,   -- times the HP of its step (settings.BOSS_HP); the HP in its enemy file does not count
     PHASES = { 0.75, 0.5, 0.25 },   -- for F6 (dev_skip.lua)
     -- What hangs on the room's wall for whoever has beaten it (prog_trophies.lua): the shield it

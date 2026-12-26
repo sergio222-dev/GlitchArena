@@ -71,7 +71,12 @@ local function prepare_characters(api)
             end
             classes.arrive(api, pid)
             if run.tidy and player.me then
-                gear.tidy(api, pid)
+                gear.tidy(api, pid)     -- the potions too
+                local class = classes.of(api.characters.get(pid).job)
+                potions.forget(api, pid)
+                if class then
+                    potions.begin(api, pid, class)
+                end
             end
         end
     end
@@ -201,6 +206,7 @@ end
 local function show_defeat(api)
     stop_counting(api, "over")
     level_sync.stop(api)
+    potions.console(api)
     clear(api)
     run.phase = "result"
     run.left = math.max(settings.RESULT_SECONDS, speech.finish(api, "wins"))
@@ -258,7 +264,6 @@ local function begin_fight(api, id)
     meter.start(run.boss.settings)
     rank.start(api)
     enmity.start(api, id)
-    potions.top_up(api)
     common.status(api, run.boss.settings.NAME .. " is here!")
     run.boss.start(api, id)
     speech.start(api, id, run.boss.settings.SPEECH)

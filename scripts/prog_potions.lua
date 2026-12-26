@@ -1,6 +1,6 @@
--- The healing potions: every fight starts with at least POTIONS.START, a good rank
--- adds more, and nobody carries more than POTIONS.MAX. Each class has its own, kept
--- between sessions until F9. Runs on the host only.
+-- The healing potions: a class begins with POTIONS.START and a good rank adds more, up to
+-- POTIONS.MAX. What is drunk is gone: a lost fight only gives to whoever has none left. Each class
+-- has its own, kept between sessions until F9. Runs on the host only.
 
 local settings = require("core_settings")
 
@@ -34,11 +34,21 @@ function M.give(api, pid, wanted)
     return amount
 end
 
--- For the start of a fight.
-function M.top_up(api)
+-- For a player who begins with a class: only the first time.
+function M.begin(api, pid, class)
+    local classes = kept(api):get(pid) or {}
+    if not classes[class.id] then
+        M.give(api, pid, START - count(api, pid))
+        classes[class.id] = START
+        kept(api):set(pid, classes)
+    end
+end
+
+-- After a lost fight, for whoever has none left.
+function M.console(api)
     for _, player in ipairs(api.players.all()) do
-        if api.characters.ready(player.pid) then
-            M.give(api, player.pid, START - count(api, player.pid))
+        if api.characters.ready(player.pid) and count(api, player.pid) == 0 then
+            M.give(api, player.pid, settings.POTIONS.AFTER_DEFEAT)
         end
     end
 end
@@ -52,7 +62,12 @@ end
 
 -- After they changed to a class, once their other items are gone.
 function M.restore(api, pid, class)
-    M.give(api, pid, (kept(api):get(pid) or {})[class.id] or START)
+    local left = (kept(api):get(pid) or {})[class.id]
+    if left then
+        M.give(api, pid, left)
+    else
+        M.begin(api, pid, class)
+    end
 end
 
 function M.forget(api, pid)

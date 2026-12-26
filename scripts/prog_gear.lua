@@ -1,8 +1,8 @@
 -- The gear: each boss has a set, a piece of it for every slot that counts, and what a
 -- player wears makes their level, the game's own. Runs on the host only.
 --
--- The pieces are files in items/, named <set>_<class>_<piece> (the cloak is the same
--- for every class: <set>_cloak).
+-- The pieces are files in items/, named <set>_<class>_<piece>. No boss gives its cloak (<set>_cloak):
+-- cloaks are kept for the hidden prizes.
 
 local settings = require("core_settings")
 
@@ -41,7 +41,7 @@ local function item_of(set, class, piece)
     if piece == "shield" and not class.shield then
         return nil
     elseif piece == "cloak" then
-        return set.level > 0 and set.id .. "_cloak" or nil
+        return nil
     end
     return set.id .. "_" .. class.id .. "_" .. piece
 end
@@ -91,17 +91,26 @@ local function character_level(gear_level)
     return math.max(1, math.floor(gear_level + 0.001))
 end
 
--- What the levels up to one give of a stat of STEP_STATS.
+local STEP_LEVELS = 0       -- of a whole set, for each step
+for _, levels in pairs(settings.PIECE_LEVELS) do
+    STEP_LEVELS = STEP_LEVELS + levels
+end
+
+-- What the levels up to one give of a stat of STEP_STATS, and of one of LEVEL_STATS.
 local function step_gain(amount, level)
-    return level <= 1 and 0 or math.floor(amount * (settings.STEP_RATE ^ (level / 5) - 1) + 0.5)
+    return level <= 1 and 0 or math.floor(amount * (settings.STEP_RATE ^ (level / STEP_LEVELS) - 1) + 0.5)
+end
+
+local function level_gain(amount, level)
+    return math.floor(amount * (level - 1) / STEP_LEVELS + 0.5)
 end
 
 -- The level rules' "caps": the game's own would stop these stats around level 40.
 M.CAPS = { Hitpoint = 10000, Attack = 10000, MagicAttack = 10000, Defence = 10000, MagicDefence = 10000 }
 
--- The level a whole set makes, from the level of its pieces: five of them count.
-function M.set_level(piece_level)
-    return character_level(piece_level * 5)
+-- The level a whole set makes, from its step.
+function M.set_level(step)
+    return character_level(step * STEP_LEVELS)
 end
 
 -- The most each piece counts for from now on; nil for no limit (scripts/prog_level_sync.lua).
@@ -119,7 +128,7 @@ function M.growth()
     for level = 2, top do
         growth[level] = {}
         for stat, amount in pairs(settings.LEVEL_STATS) do
-            growth[level][stat] = amount
+            growth[level][stat] = level_gain(amount, level) - level_gain(amount, level - 1)
         end
         for stat, amount in pairs(settings.STEP_STATS) do
             growth[level][stat] = step_gain(amount, level) - step_gain(amount, level - 1)
@@ -128,15 +137,30 @@ function M.growth()
     return growth
 end
 
--- The level of what a character wears, each piece counting for `most` at most.
-function M.level(character, most)
+-- The level of some pieces, { <piece> = item }, each counting as of step `most` at most.
+local function level_with(worn, most)
     local level = 0
-    for piece, slot in pairs(SLOTS) do
-        if piece ~= "shield" then
-            level = level + math.min(level_of(character.equipment[slot]), most or math.huge)
+    for piece, levels in pairs(settings.PIECE_LEVELS) do
+        local item = worn[piece]
+        if piece == "legs" and (not item or item == 0) then
+            item = worn.body    -- a robe
         end
+        level = level + math.min(level_of(item), most or math.huge) * levels
     end
     return character_level(level)
+end
+
+local function worn_by(character)
+    local worn = {}
+    for piece, slot in pairs(SLOTS) do
+        worn[piece] = character.equipment[slot]
+    end
+    return worn
+end
+
+-- The level of what a character wears, each piece counting as of step `most` at most.
+function M.level(character, most)
+    return level_with(worn_by(character), most)
 end
 
 -- Puts on the best the player has for a class; the first set is everyone's.
@@ -163,11 +187,7 @@ local function outfits(api)
 end
 
 function M.remember(api, pid, class)
-    local character = api.characters.get(pid)
-    local outfit = {}
-    for piece, slot in pairs(SLOTS) do
-        outfit[piece] = character.equipment[slot]
-    end
+    local outfit = worn_by(api.characters.get(pid))
     local kept = outfits(api):get(pid) or {}
     kept[class.id] = outfit
     outfits(api):set(pid, kept)
@@ -179,18 +199,14 @@ end
 
 -- The level a class was left with, 1 when it was never played.
 function M.kept_level(api, pid, class)
-    local outfit, level = (outfits(api):get(pid) or {})[class.id] or {}, 0
-    for piece, item in pairs(outfit) do
-        level = level + (piece ~= "shield" and level_of(item) or 0)
-    end
-    return character_level(level)
+    return level_with((outfits(api):get(pid) or {})[class.id] or {})
 end
 
 -- Puts on what the player last wore as a class, and the first set where that was nothing.
 function M.wear_kept(api, pid, class)
     local outfit = (outfits(api):get(pid) or {})[class.id] or {}
     for _, piece in ipairs(ORDER) do
-        local item = outfit[piece] or item_of(settings.SETS[1], class, piece) or 0
+        local item = piece ~= "cloak" and outfit[piece] or item_of(settings.SETS[1], class, piece) or 0
         try(api, piece .. " " .. item, api.characters.equip(pid, SLOTS[piece], item))
     end
 end

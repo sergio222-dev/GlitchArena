@@ -4,7 +4,7 @@
 local M = {
     ENEMY = "storm_harpy",  -- enemies/storm_harpy.json: its HP there is for one player
     NAME = "Storm Harpy",
-    STEP = 2,           -- its level is five times this, and it gives the gear set of this step
+    STEP = 2,           -- its level is nine times this, and it gives the gear set of this step
     TOUGHNESS = 1,   -- times the HP of its step (settings.BOSS_HP); the HP in its enemy file doesn't count
     WAIT_MOVE = "chase",    -- until a player comes close (mech_approach.lua): it hovers in place
 
