@@ -223,6 +223,9 @@ local function paint(api, chara, worn)
     end
 end
 
+-- For a body that is no player's (hub_people.lua): `worn` as in `looks`, {} for its own colours.
+M.paint = paint
+
 -- The places in `worn` for a piece and a zone; nil means all of them.
 local function places(piece, zone)
     local list = {}
