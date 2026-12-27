@@ -22,7 +22,7 @@ local near = {}         -- the players who have its window, by player id
 
 local function remove(api)
     set, waiting, near = nil, {}, {}
-    api.markers.hide(CHEST)
+    common.hide_circle(api, CHEST)
     api.ui.hide("all", CHEST)
     common.despawn_all(api.gimmicks, CHEST)
 end
@@ -104,9 +104,9 @@ function M.place(api, set_id, step, pos)
     if not id then
         api.log.info("no chest object: " .. tostring(reason))    -- its circle still works
     end
-    api.markers.show(CHEST, {
+    common.show_circle(api, CHEST, {
         pos = pos, radius = settings.CHEST.RADIUS, color = settings.CHEST.COLOR, label = set.name .. " chest",
-    })
+    }, false)
 end
 
 function M.tick(api)

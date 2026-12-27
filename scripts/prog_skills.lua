@@ -583,10 +583,15 @@ end
 function M.open(api)
     common.despawn_all(api.gimmicks, TRAINER)
     seat_waiting = true
-    api.state.table("trainer"):set("now", { signs = {
-        { pos = settings.TRAINER.pos, label = settings.TRAINER.label },
-        { pos = settings.PICKER.pos, label = settings.PICKER.label },
-    } })
+    local pos, from, to = settings.ROOM.pos, settings.ROOM.FROM, settings.ROOM.TO
+    api.state.table("trainer"):set("now", {
+        signs = {
+            { pos = settings.TRAINER.pos, label = settings.TRAINER.label },
+            { pos = settings.PICKER.pos, label = settings.PICKER.label },
+        },
+        -- where the room's walls are: whoever is inside sees its signs, and the others those of the arena
+        room = { from = { x = pos.x + from.x, z = pos.z + from.z }, to = { x = pos.x + to.x, z = pos.z + to.z } },
+    })
     npc.open(api)
 end
 

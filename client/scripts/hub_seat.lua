@@ -65,13 +65,29 @@ local function is_near(me, taken)
     return false
 end
 
--- The benches' signs, telling who has them, and one for the closet's chest while someone has it.
-local function signs_of(api, taken)
+local function in_room(me, room)
+    local at = me.pos
+    return at.x > room.from.x - 1 and at.x < room.to.x + 1 and at.z > room.from.z - 1 and at.z < room.to.z + 1
+end
+
+-- The signs of the side the player is on. The room's: the benches', telling who has them, and one
+-- for the closet's chest while someone has it. On both sides, those of its circles
+-- (scripts/core_common.lua, show_circle).
+local function signs_of(api, me, taken)
     local now = api.state.table("trainer"):get("now")
-    if not now then
+    if not (now and me and me.pos) then
         return {}
     end
     local signs, users = {}, {}
+    local inside = in_room(me, now.room)
+    for _, sign in api.state.table("signs"):each() do
+        if sign.in_room == inside then
+            signs[#signs + 1] = sign
+        end
+    end
+    if not inside then
+        return signs
+    end
     for _, place in ipairs(taken) do
         users[place.label] = place
     end
@@ -87,11 +103,11 @@ local function signs_of(api, taken)
 end
 
 -- The screen is drawn around the player's part of the map, not from the world's origin.
-local function draw_signs(api, player, taken)
-    local signs = player and signs_of(api, taken) or {}
+local function draw_signs(api, player, me, taken)
+    local signs = player and signs_of(api, me, taken) or {}
     for n, sign in ipairs(signs) do
         local x, y, z = shared.world_to_local(player, sign.pos.x, sign.pos.y + SIGN_HEIGHT, sign.pos.z)
-        api.hud.label(SIGN .. n, { x = x, y = y, z = z }, sign.label)
+        api.hud.label(SIGN .. n, { x = x, y = y, z = z }, sign.label, sign.color)
     end
     for n = #signs + 1, drawn do
         api.hud.clear(SIGN .. n)
@@ -103,7 +119,7 @@ function M.tick(api, dt)
     local player = local_player()
     local me = api.players.me()
     local taken = me and taken_places(api, me) or {}
-    draw_signs(api, player, taken)
+    draw_signs(api, player, me, taken)
     local name = player and action_name(player) or ""
     if name ~= last and (name:find("Sit", 1, true) or told ~= "") then
         api.log.info("seat: " .. name)

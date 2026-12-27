@@ -2,16 +2,18 @@
 -- the players' group, or being near it would count as a fight: battle music, and no sitting
 -- down. It picks no target, or the game would still count an enemy that has seen the
 -- player. Its hit areas are off, so attacks go through it: a hit alone would start a fight
--- too. If one still lands it does nothing, and there is no health bar. Every game decides
+-- too. If one still lands it does nothing, and there is no health bar. Its own sounds are
+-- taken from it, as just waiting makes a wolf growl. Every game decides
 -- these for its own player, so this runs on all of them.
 
 local hooks = require("coop/core/hook_registry")
 local lane = require("coop/core/hook_lane")
 local look = require("coop/forge/look")
+local sound_files = require("coop/forge/sound_files")
 
 local M = {}
 
-local ENEMIES = { trainer_npc = true, picker_wolf = true }
+local ENEMIES = { picker_wolf = true }
 local GROUP = "Player"
 local EVERY = 0.2       -- seconds between two looks at its group
 local DAMAGE_INFO = "app.HitController.DamageInfo"
@@ -98,6 +100,20 @@ local function hit_areas(body)
     return areas:call("get_Enabled") and areas or nil
 end
 
+-- Its sounds, while it has any of its kind: the lists are of this body only, so a boss that looks
+-- the same keeps its own.
+local function voice(body)
+    local container = body:call("get_GameObject"):call("getComponent(System.Type)", sdk.typeof("soundlib.SoundContainer"))
+    local lists = container and container:call("get_AllTriggerInfoListData")
+    for index = 0, (lists and lists:call("get_Count") or 0) - 1 do
+        local bank = lists:call("get_Item", index):get_field("_Bank")
+        local path = bank and bank:call("get_ResourcePath")
+        if path and path:match("^Sound/Wwise/ch%d%d%d%d%d%d_") then
+            return container
+        end
+    end
+end
+
 local function befriend(api, body, player)
     asked = lane.post(function()
         asked = false
@@ -118,6 +134,10 @@ local function befriend(api, body, player)
         if areas then
             areas:call("set_Enabled", false)
             api.log.info(name .. ": hit areas off: " .. tostring(not areas:call("get_Enabled")))
+        end
+        local container = voice(body)
+        if container then
+            api.log.info(name .. ": sound lists taken: " .. sound_files.silence_base(container, {}))
         end
     end, "bossstrat:befriend")
 end
@@ -141,7 +161,7 @@ function M.tick(api)
     for _, body in ipairs(find_figures()) do
         stop_targeting(body)
         -- one at a time: the next look takes the other
-        if not asked and (group_of(body) ~= group_of(player) or mind(body) or hit_areas(body)) then
+        if not asked and (group_of(body) ~= group_of(player) or mind(body) or hit_areas(body) or voice(body)) then
             befriend(api, body, player)
         end
     end

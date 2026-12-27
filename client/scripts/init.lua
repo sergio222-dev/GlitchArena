@@ -22,6 +22,7 @@ local people = require("core_people")
 local people_menu = require("dev_people_menu")    -- F2, for the people of the room
 local residents = require("hub_people")
 local peaceful = require("hub_peaceful")
+local quiet_circles = require("hub_quiet_circles")
 local record_body = require("dev_record_body")    -- F4, for testing
 local ring = require("mech_ring")
 local room = require("hub_room")
@@ -33,10 +34,13 @@ local slow = require("mech_slow")
 local speech = require("scene_speech")
 local spots = require("dev_spots")    -- F8, for finding a place for the fight
 local stone_size = require("mech_stone_size")
+local tools = require("dev_tools")    -- whether the F keys of the dev_ files work
 local trapped = require("mech_trapped")
 local trophies = require("hub_trophies")
 require("prog_quiet_levels")
-require("dev_reload")    -- F9, for testing
+if tools.shown() then
+    require("dev_reload")    -- F9, for testing
+end
 
 local M = {}
 
@@ -74,14 +78,16 @@ local function show(api, text, covered)
 end
 
 function M.on_tick(api, dt)
-    spots.tick(api)
-    gimmick_catalog.tick(api)
-    gimmick_browser.tick(api)
-    people_menu.tick(api)
+    if tools.shown() then
+        spots.tick(api)
+        gimmick_catalog.tick(api)
+        gimmick_browser.tick(api)
+        people_menu.tick(api)
+        immune.tick(api)
+        record_body.tick(api)
+    end
     residents.tick(api)
     people.tick()
-    immune.tick(api)
-    record_body.tick(api)
     dye.tick(api)
     dresser.tick(api)
     scene.tick(api, dt)
@@ -99,6 +105,7 @@ function M.on_tick(api, dt)
     shield_side.tick(api)
     slow.tick(api, dt)
     trapped.tick(api, dt)
+    quiet_circles.tick(api)
     seat.tick(api, dt)
     peaceful.tick(api)
     lava_floor.tick(api, dt)
@@ -148,6 +155,7 @@ function M.on_stop(api)
     slow.stop(api)
     monolith.stop()
     trapped.stop(api)
+    quiet_circles.stop()
     seat.stop(api)
     peaceful.stop()
     dresser.stop(api)

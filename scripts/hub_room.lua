@@ -96,7 +96,7 @@ end
 
 function M.start(api)
     pieces, settled, waits, arrived, door, stood = {}, 0, {}, {}, false, {}
-    api.markers.hide(DOOR)
+    common.hide_circle(api, DOOR)
     for _, tag in ipairs(TAGS) do
         common.despawn_all(api.gimmicks, tag)
     end
@@ -167,12 +167,12 @@ function M.tick(api, dt, between_fights)
     if between_fights ~= door then
         door = between_fights
         if door then
-            api.markers.show(DOOR, ROOM.DOOR)
+            common.show_circle(api, DOOR, ROOM.DOOR, false)
             for _, player in ipairs(api.players.all()) do
                 stood[player.pid] = at_door(player) or nil
             end
         else
-            api.markers.hide(DOOR)
+            common.hide_circle(api, DOOR)
         end
     end
     bring_new(api, between_fights)

@@ -29,6 +29,7 @@ local speech = require("scene_speech")
 local trophies = require("prog_trophies")
 local skip = require("dev_skip")    -- F6, for testing
 local circles_test = require("dev_circles_test")    -- F5, for testing
+local tools = require("dev_tools")    -- whether those keys work
 local to_ring = require("dev_to_ring")    -- F11, with client/scripts/dev_gimmick_browser.lua
 local room = require("hub_room")
 local seats = require("hub_seats")
@@ -182,7 +183,7 @@ local function wait_in_circle(api, won)
     level_sync.stop(api)
     api.players.revive("all")
     api.players.heal("all")
-    api.markers.show("start", settings.ROOM.START)
+    common.show_circle(api, "start", settings.ROOM.START, true)
     skills.open(api)
     if not won then
         end_victory(api)
@@ -342,8 +343,10 @@ function M.on_tick(api, dt)
     classes.tick(api, dt)
     chest.tick(api)
     trophies.tick(api)
-    circles_test.tick(api)
-    to_ring.tick(api)
+    if tools.shown() then
+        circles_test.tick(api)
+        to_ring.tick(api)
+    end
     room.tick(api, dt, run.phase == "circle")
     seats.tick(api)
     if run.phase == "circle" then
@@ -353,7 +356,7 @@ function M.on_tick(api, dt)
         local inside = #api.markers.inside("start")
         if inside > 0 and inside == api.players.count() then
             end_victory(api)
-            api.markers.hide("start")
+            common.hide_circle(api, "start")
             close_picker(api)
             skills.close(api)
             chest.clear(api)
@@ -383,7 +386,9 @@ function M.on_tick(api, dt)
         if api.enemies.count(common.BOSS_TAG, "alive") == 0 then
             win(api)
         else
-            skip.tick(api, run.boss.settings.PHASES)
+            if tools.shown() then
+                skip.tick(api, run.boss.settings.PHASES)
+            end
             enmity.tick(api, dt)
             run.boss.tick(api, dt)
             arena.tick(api, dt)

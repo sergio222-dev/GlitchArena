@@ -25,7 +25,10 @@ end
 -- is what F9 does in a mode. In the Forge Studio F9 calls read_rekka, whatever the vocation.
 function M.on_start()
     read_rekka()
-    packages.script_loader(package_files.client_root(PACKAGE))("dev_studio_reload").with_scripts(read_rekka)
+    local script = packages.script_loader(package_files.client_root(PACKAGE))
+    if script("dev_tools").shown() then
+        script("dev_studio_reload").with_scripts(read_rekka)
+    end
 end
 
 function M.on_tick(api, dt)

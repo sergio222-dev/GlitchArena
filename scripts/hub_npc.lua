@@ -1,13 +1,12 @@
--- The figures of the room: the person at the skill trainer and the small boss at the bench
--- where bosses are chosen. DD2gether has no friendly characters, so they are enemies with
--- their AI off; client/scripts/hub_peaceful.lua makes them friends.
+-- The figures of the room that are not people (those are in client/scripts/hub_people.lua): the
+-- small boss at the bench where bosses are chosen. It is an enemy with its AI off;
+-- client/scripts/hub_peaceful.lua makes it a friend and keeps it quiet.
 -- To take one out, delete its NPC in core_settings.lua, its enemies/ file and its name in
 -- hub_peaceful.lua.
 
 local bodies = require("coop/modes/unit_bodies")
 local common = require("core_common")
 local frame_queue = require("coop/core/frame_queue")
-local move_runner = require("coop/forge/move_runner")
 local room = require("hub_room")
 local safe_state = require("coop/core/safe_state")
 local settings = require("core_settings")
@@ -15,15 +14,12 @@ local settings = require("core_settings")
 local M = {}
 
 local TAG = "room_figure"
-local STANDING = "NormalLocomotion"
-local EVERY = 1         -- seconds between two tries at the pose, when it isn't in it
-
 local FALLEN = 1.5      -- metres under its place that count as having fallen
 local NOWHERE = 50      -- metres; the game keeps it further down than this while it appears
 local TRIES = 3         -- times it is put back after falling
 
 -- Each one: npc, its settings; id, as api.enemies knows it; waiting, for the room's floor
--- before it appears; fallen; tries left; next_try at its pose; last, the last action logged.
+-- before it appears; fallen; tries left; last, the last action logged.
 local figures = {}
 
 function M.close(api)
@@ -33,8 +29,8 @@ end
 
 function M.open(api)
     M.close(api)
-    for _, npc in ipairs({ settings.TRAINER.NPC, settings.PICKER.NPC }) do
-        figures[#figures + 1] = { npc = npc, waiting = true, tries = TRIES, next_try = 0 }
+    for _, npc in ipairs({ settings.PICKER.NPC }) do
+        figures[#figures + 1] = { npc = npc, waiting = true, tries = TRIES }
     end
 end
 
@@ -69,12 +65,6 @@ local function keep_still(api, figure)
     if name ~= figure.last then
         api.log.info(npc.enemy .. ": " .. name)
         figure.last = name
-    end
-    -- it falls a little when it appears: the pose starts once it stands
-    if npc.pose and name == STANDING and not move_runner.in_move(body) and os.clock() >= figure.next_try then
-        figure.next_try = os.clock() + EVERY
-        api.log.info(npc.enemy .. ": takes its pose")
-        move_runner.editor(body, { kind = "play", move = npc.pose })
     end
 end
 

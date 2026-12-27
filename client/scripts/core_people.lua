@@ -26,6 +26,11 @@ local STRAY = 0.7           -- metres from its place that send it back there
 local BACK_SECONDS = 1      -- between two times it is sent back
 local DRESS_SECONDS = 1     -- before its parts are changed for the first time
 local CHANGE_SECONDS = 0.4  -- between two changes
+local POSE_SECONDS = 1      -- between two times it is asked for its pose
+local POSE_TRIES = 5        -- times in a row, before it is left alone
+local BACK_TO_STANDING = "DefaultCancelAction"
+-- What the game calls standing there: a pose that ended leaves it in one of these.
+local STANDING = { [""] = true, NormalLocomotion = true, Strafe = true, Wait = true }
 local DRESS_TRIES = 5       -- times the game may undo a change before it is left alone
 local PRIORITY = 99999999   -- the one DD2gether gives to those that must be there
 local REFUSED = 3           -- what tryExecuteGenerate answers for "not now", as in oxcart/physical.lua
@@ -42,6 +47,7 @@ local DESTROY = "requestDestroy(app.GenerateInfo.GenerateInfoContainer, System.B
 --   a name of coop/forge/human_fit.lua, "None" for nothing, and no style is its own
 local view = _G.__bossstrat_people or { people = {} }
 view.outfits = view.outfits or {}
+view.poses = view.poses or {}       -- the action each one is kept in, by id; none for just standing
 _G.__bossstrat_people = view
 
 -- What can be changed: names of coop/forge/human_fit.lua.
@@ -347,6 +353,35 @@ local function give_back(person, body)
     person.own = nil
 end
 
+-- ── how it stands ───────────────────────────────────────────────────────────
+-- DD2gether tells the other games the action of each person, so only the host's game does this.
+
+local function action_of(body)
+    local action = safe_state.item_at(body:call("get_ActionManager"):get_field("CurrentActionList"), 0)
+    return action and action:get_field("Name") or ""
+end
+
+local function pose(person, body)
+    local wanted = view.poses[person.id]
+    local new = person.posed ~= wanted
+    if not new and not (wanted and os.clock() >= person.pose_at) then
+        return
+    end
+    if new then
+        person.posed, person.pose_tries = wanted, 0
+    elseif not STANDING[action_of(body)] then
+        person.pose_tries = 0
+        return
+    elseif person.pose_tries >= POSE_TRIES then
+        return
+    end
+    person.pose_tries, person.pose_at = person.pose_tries + 1, os.clock() + POSE_SECONDS
+    body:call("get_ActionManager"):requestActionCore(0, wanted or BACK_TO_STANDING, 0)
+    if person.pose_tries == POSE_TRIES then
+        log.info("[bossstrat] people: " .. person.id .. " does not stay in " .. wanted)
+    end
+end
+
 local function settle(person)
     local body = body_of(person)
     if not body then
@@ -371,6 +406,9 @@ local function stay(person)
     end
     quiet(person, body)
     dress(person, body)
+    if safe_state.action_ready(body) then
+        pose(person, body)
+    end
     local at, spot = body:call("get_Transform"):call("get_UniversalPosition"), person.spot
     local away = (at.x - spot.x) ^ 2 + (at.y - spot.y) ^ 2 + (at.z - spot.z) ^ 2 > STRAY ^ 2
     if away and os.clock() - person.put_at > BACK_SECONDS then
@@ -548,6 +586,11 @@ function M.own_style(id, part)
     end
     local slot, own = human_fit.slot(part), person.own and person.own[part]
     return style_names(slot.enum).by_value[own and own[1] or meta:get_field(slot.field)] or human_fit.NONE
+end
+
+-- An action of the game's people (tree humannpc in coop/forge/action_catalog.lua), or nil.
+function M.set_pose(id, action)
+    view.poses[id] = action
 end
 
 function M.set_outfit(id, outfit)

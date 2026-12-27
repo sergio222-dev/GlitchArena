@@ -29,11 +29,9 @@ return {
 
     -- Where players choose the skills in their slots (scripts/prog_skills.lua).
     TRAINER = {
-        OBJECT = "Gm51_131",    -- a low table with a lantern: DD2gether has no friendly people
+        OBJECT = "Gm51_131",    -- a low table with a lantern
         pos = { x = 736.01, y = 79.89, z = 2052.92 },    -- in the room
         label = "Skill trainer",
-        -- the person beside it; yaw in radians, 0 towards +z
-        NPC = { enemy = "trainer_npc", pose = "stand", pos = { x = 737.91, y = 79.99, z = 2052.82 }, yaw = 0 },
         size = { w = 0.38, h = 0.5 },   -- of each of its two windows, as a share of the screen
     },
 

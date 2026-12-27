@@ -257,6 +257,19 @@ function M.show_area(api, id, pos, radius, color, label, chara)
     end
 end
 
+-- A circle for between fights. Its sign is not the marker's own, which is seen from anywhere:
+-- client/scripts/hub_seat.lua draws it for whoever is on its side, the room's or the arena's.
+-- def: as for api.markers.show.
+function M.show_circle(api, id, def, in_room)
+    api.markers.show(id, { pos = def.pos, radius = def.radius, color = def.color })
+    api.state.table("signs"):set(id, { pos = def.pos, label = def.label, color = def.color, in_room = in_room })
+end
+
+function M.hide_circle(api, id)
+    api.markers.hide(id)
+    api.state.table("signs"):remove(id)
+end
+
 local NEAR = 200     -- metres from the arena; the room is 60 away
 
 -- Whether a player is in the mode's place. A save loads where it was saved, and a message of

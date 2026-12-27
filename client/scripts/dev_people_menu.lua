@@ -1,4 +1,4 @@
--- F2, alone and between fights: the people of the room (hub_people.lua), to add others of the game,
+-- F2, where the mode is made, alone and between fights: the people of the room (hub_people.lua), to add others of the game,
 -- change what they wear, its colours and where they stand. The design is the board "People and their
 -- clothes" of the canvas in odd/tasks/roadmap.md. To take it out, delete this file,
 -- dev_people_camera.lua and its lines in init.lua.
@@ -40,7 +40,34 @@ local TABS = {
     { id = "backpack", label = "Bag", view = "body" },
     { id = "hair", label = "Hair", view = "head" },
     { id = "beard", label = "Beard", view = "head" },
-    { id = "place", label = "Place", view = "body" },
+    { id = "place", label = "Pose", view = "body" },
+}
+-- Actions the game's own people do for as long as they are left to; the names are ours.
+local POSES = {
+    { id = "IdleBiasRight01", label = "Weight on one leg" },
+    { id = "IdleCrossArms01", label = "Arms crossed" },
+    { id = "IdleThinking01", label = "Thinking" },
+    { id = "IdleThinking02", label = "Thinking, another way" },
+    { id = "LivIdleCounter04Loop", label = "At a counter" },
+    { id = "Guard01", label = "On guard" },
+    { id = "RolGuard", label = "On guard, second" },
+    { id = "RolGuard02Idle", label = "On guard, third" },
+    { id = "LivTiredIdle", label = "Tired" },
+    { id = "ScaredStanding", label = "Scared" },
+    { id = "RolSpeech", label = "Giving a speech" },
+    { id = "RolRitualing", label = "In a ritual" },
+    { id = "LivSitOnTheGround", label = "Sitting on the ground" },
+    { id = "SitOnChairLoop", label = "Sitting on a chair (not included)" },
+    { id = "RolBrothelPipe", label = "With a pipe" },
+    { id = "RolBrothelFan", label = "With a fan" },
+    { id = "RolBrush01", label = "Brushing" },
+    { id = "RolBrush02", label = "Brushing, another way" },
+    { id = "RolPlant", label = "With the plants" },
+    { id = "RolDancing0175Bpm", label = "Dancing, slow" },
+    { id = "RolDancing0275Bpm", label = "Dancing, slow, second" },
+    { id = "RolDancing0365Bpm", label = "Dancing, slow, third" },
+    { id = "RolDancing0465Bpm", label = "Dancing, slow, fourth" },
+    { id = "RolDancing05110Bpm", label = "Dancing, fast" },
 }
 local ZONES = { { id = "both", label = "Everything" }, { id = "metal", label = "Metal" }, { id = "cloth", label = "Cloth and leather" } }
 
@@ -55,7 +82,7 @@ local hover = {}                -- { value, since, done }: the row the player is
 local listed                    -- how many of the list were there at the last look
 local letter = 1
 local met                       -- the row of `names` that is out to be seen, while adding
-local edit                      -- { person, new, spot, draft, tab, front, colours, zone, all, sure, ... }: spot is
+local edit                      -- { person, new, spot, draft, pose, tab, front, colours, zone, all, sure, ... }: spot is
                                 -- where they were, front the way they faced
 
 local function say(text)
@@ -266,8 +293,11 @@ local function with(value)
     return draft
 end
 
--- The rows of the tab's list that the draft has, by id.
+-- The rows of the tab's list that the draft has, by id; on the last tab, the pose.
 local function worn_rows()
+    if edit.tab == "place" then
+        return { [edit.pose or OWN] = true }
+    end
     local choice = edit.draft[edit.tab] or {}
     if not edit.colours then
         return { [choice.style or OWN] = true }
@@ -362,14 +392,22 @@ local function edit_window(api)
     local tab = tab_of()
     local tabs = {}
     for index, each in ipairs(TABS) do
-        tabs[index] = { id = each.id, label = each.label .. (edit.draft[each.id] and " *" or "") }
+        tabs[index] = { id = each.id, label = each.label .. ((edit.draft[each.id] or each.id == "place" and edit.pose) and " *" or "") }
     end
     local window = {
         title = edit.person.name, anchor = "right", input = "hold", closable = true, size = EDIT_SIZE,
         { kind = "tabs", id = "tab", value = edit.tab, tabs = tabs },
     }
     if tab.id == "place" then
-        window[#window + 1] = { kind = "text", text = "Where they stand and which way they face." }
+        local worn, options = worn_rows(), { { id = OWN, label = "Just standing" } }
+        table.move(hub.copy(POSES), 1, #POSES, 2, options)
+        for _, option in ipairs(options) do
+            if worn[option.id] then
+                option.color, option.detail = api.hud.GREEN, "chosen"
+            end
+        end
+        window[#window + 1] = { kind = "list", id = "row", rows = "fill", options = options }
+        window[#window + 1] = { kind = "text", text = "Stopping on a pose tries it. Choose it to keep it." }
         window[#window + 1] = { kind = "row", button("bring", "Bring in front of me"), button("left", "Turn left"), button("right", "Turn right") }
         window[#window + 1] = { kind = "row", button("remove", edit.sure and "Yes, remove them" or "Remove from the room", false, api.hud.RED) }
     else
@@ -450,6 +488,8 @@ end
 
 -- The row of the tab to stop on: what is worn, or the player would try on the first one.
 local function focus_worn()
+    hub.show(edit.person.id, edit.draft)        -- without what was only being tried
+    hub.show_pose(edit.person.id, edit.pose or false)
     focus = OWN
     for id in pairs(worn_rows()) do
         focus = id
@@ -459,11 +499,9 @@ end
 
 local function start_edit(person, new)
     go("edit")
-    edit = { person = person, new = new, spot = hub.copy(person.spot), draft = hub.copy(person.outfit), tab = new and "place" or "tops",
+    edit = { person = person, new = new, spot = hub.copy(person.spot), draft = hub.copy(person.outfit), pose = person.pose, tab = new and "place" or "tops",
         front = person.spot.yaw, zone = "both" }
-    if not new then
-        focus_worn()
-    end
+    focus_worn()
 end
 
 -- Leaves things as they were.
@@ -473,6 +511,7 @@ local function cancel()
         hub.remove(person.id)
     else
         hub.show(person.id, nil)
+        hub.show_pose(person.id, nil)
         local spot, was = person.spot, edit.spot
         if spot.x ~= was.x or spot.y ~= was.y or spot.z ~= was.z or spot.yaw ~= was.yaw then
             hub.move(person.id, was)
@@ -483,14 +522,15 @@ end
 
 local function keep(api)
     local person = edit.person
-    person.outfit = edit.draft
+    person.outfit, person.pose = edit.draft, edit.pose
     hub.show(person.id, nil)
+    hub.show_pose(person.id, nil)
     local kept = hub.save()
     api.log.info("people menu: saved " .. person.id .. " " .. person.name)
     focus = person.id
     edit = nil
     go("list")
-    status = kept and "Saved." or "It could not be saved: see the log."
+    status = kept and "Saved in the mode." or "It could not be saved: see the log."
 end
 
 local function close(api)
@@ -517,7 +557,11 @@ local function on_edit(api, event)
     if element == "tab" then
         edit.tab, edit.colours = value, edit.colours and pick(TABS, value).dyed or false
         focus_worn()
-    elseif element == "row" and edit.tab ~= "place" then
+    elseif element == "row" and edit.tab == "place" then
+        edit.pose = value ~= OWN and value or nil
+        hub.show_pose(edit.person.id, edit.pose or false)
+        focus, changed = value, true
+    elseif element == "row" then
         edit.draft = with(value)
         hub.show(edit.person.id, edit.draft)
         focus, changed = value, true
@@ -641,7 +685,11 @@ local function tick_edit()
     local value, seconds = stopped_on()
     if not hover.done and (value == nil or seconds >= STOP_SECONDS) then
         hover.done = true
-        hub.show(edit.person.id, edit.tab ~= "place" and value and with(value) or edit.draft)
+        if edit.tab == "place" then
+            hub.show_pose(edit.person.id, (value or edit.pose or OWN) ~= OWN and (value or edit.pose))
+        else
+            hub.show(edit.person.id, value and with(value) or edit.draft)
+        end
     end
     local body = people.body(edit.person.id)
     if body then
@@ -669,6 +717,8 @@ function M.tick(api)
     if pressed and not down then
         if screen then
             close(api)
+        elseif not hub.can_edit() then
+            api.log.info("people menu: F2 only works where the mode is made")
         elseif allowed(api) then
             open(api)
         else
