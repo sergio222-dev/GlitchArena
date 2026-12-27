@@ -1,6 +1,6 @@
 # bossStrat
 
-A boss mode for [DD2gether](https://github.com/ButFrog/forge-documentation), the co-op mod of Dragon's
+A boss mode for [DD2gether](https://github.com/But-Frog/forge-documentation), the co-op mod of Dragon's
 Dogma 2. Up to 8 players get ready in a room, choose a boss and fight it in the arena.
 
 This repository is the package itself. It goes in
@@ -77,6 +77,10 @@ The converted files are not compressed, so their size depends on the length, the
 number of channels, not on the quality of the mp3.
 
 ## Where things are
+
+What each file takes from DD2gether and what straight from the game is in
+[docs/what-we-use.md](docs/what-we-use.md). What we would like its api to offer is in
+[docs/api-requests.md](docs/api-requests.md).
 
 `scripts/` has the rules, which run on the host's game. `client/scripts/` has what runs on every
 player's game. The start of each file's name tells what it is about:
