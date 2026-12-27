@@ -22,7 +22,7 @@ local RETRY = 1         -- seconds between two tries at the move that opens a ph
 -- due: whether the monoliths come once the opening is over
 -- step: which power of the rotation is next; wait: seconds until it
 -- busy: seconds something has waited for the end of what the wolf is doing
--- far: seconds the breath has waited for its target to be near
+-- far: seconds the breath has waited for its target to be near; held: for the end of a grab
 -- power, time, begun: the one it is using, for how long, and whether its move was seen
 -- prey: the player that power is after
 -- hit: what the warning on the floor stands for, or nil; marks: its circles; warned: seconds left
@@ -262,6 +262,18 @@ local function next_step(api)
     end
 end
 
+-- The breath never cuts a grab: its fire would only come out once the game lets the player
+-- go, seconds after its target was near. After a grab that never ends the next power goes.
+local function wait_for_grab(api, dt, doing)
+    run.busy = 0
+    run.held = run.held + dt
+    if run.held >= wolf.BUSY_SECONDS then
+        run.held = 0
+        api.log.info("wolf: no breath, it is still in " .. doing)
+        next_step(api)
+    end
+end
+
 -- Whether it can begin a move without cutting what it is doing. One that never ends, or has a
 -- name nobody knows, doesn't hold it for ever.
 local function can_begin(api, chara, dt)
@@ -269,6 +281,11 @@ local function can_begin(api, chara, dt)
         return false
     end
     local free, doing = common.is_free(chara)
+    if run.stage.rotation[run.step] == "breath" and doing:find("Catch") then
+        wait_for_grab(api, dt, doing)
+        return false
+    end
+    run.held = 0
     if not free then
         run.busy = run.busy + dt
         if run.busy < wolf.BUSY_SECONDS then
@@ -346,7 +363,7 @@ end
 
 function M.start(api, id)
     M.stop(api)
-    run = { id = id, wait = pause(), fury = 0, busy = 0, far = 0 }
+    run = { id = id, wait = pause(), fury = 0, busy = 0, far = 0, held = 0 }
 end
 
 -- `busy` while a howl or the stampede runs: no powers then.

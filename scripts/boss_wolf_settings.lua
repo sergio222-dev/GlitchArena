@@ -121,7 +121,8 @@ return {
             rotation = { "breath", "heat", "breath", "hunt", "breath", "spit", "crimson" } },
     },
     POWER_EVERY = { 9, 12 },    -- seconds between the end of a power and the next one
-    -- A power waits for the end of what the wolf is doing, this many seconds at most.
+    -- A power waits for the end of what the wolf is doing, this many seconds at most. The breath
+    -- never cuts a grab: after these seconds of one the next power goes instead.
     BUSY_SECONDS = 15,
     FAR = { spit = true, hunt = true },     -- these go for the farthest player, the rest for its target
     TURN_SPEED = 180,           -- degrees per second it turns to its target with
