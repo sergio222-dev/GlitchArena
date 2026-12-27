@@ -16,6 +16,11 @@ return {
     -- The bosses to choose from, each a file in scripts/ that returns its rules. The
     -- first one is chosen until a player picks another.
     BOSSES = { "wolf", "harpy", "golem" },
+    -- The music of each fight, by the boss's ENEMY: "<folder>/<file>" in sounds/, the same song
+    -- twice. The muffled one is heard until the fight begins. Both start again when they end.
+    MUSIC = {
+        alpha_wolf = { muffled = "music/guardian_muffled_Loop", full = "music/guardian_full_Loop" },
+    },
     -- The bench in the room where they are chosen, one of ROOM.FURNITURE.
     PICKER = {
         pos = { x = 733.51, y = 79.89, z = 2061.92 },
