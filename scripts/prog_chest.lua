@@ -28,7 +28,7 @@ local function remove(api)
 end
 
 -- Gives a player their part of the set, the potions and the right to choose a prize. Returns
--- how many potions they got, whether there is a prize and the name of the boss's colour if it is
+-- the potions they got (potions.reward), whether there is a prize and the name of the boss's colour if it is
 -- new to them, or nil when they can't have it yet.
 local function give(api, pid)
     local class = api.characters.ready(pid) and classes.of(api.characters.get(pid).job)
@@ -38,11 +38,16 @@ local function give(api, pid)
     waiting[pid] = nil
     local _, reached = rank.result()
     gear.award(api, pid, class, set.id, reached.without)
-    local got = potions.give(api, pid, reached.potions)
+    local got = potions.reward(api, pid, reached.potions)
     skills.give_tomes(api, pid, reached.tomes)
     local dye = reached.dye and dyes.earn(api, pid, boss_step) or nil
     local prize = skills.earn(api, pid, class, boss_step)
-    api.log.info(pid .. " got the " .. set.id .. " set of rank " .. reached.name .. ", " .. got .. " potion(s) and " .. (prize and "a prize" or "no prize"))
+    local counts = {}
+    for index, potion in ipairs(got) do
+        counts[index] = potion.name:lower() .. " +" .. potion.count
+    end
+    api.log.info(pid .. " got the " .. set.id .. " set of rank " .. reached.name .. ", " .. table.concat(counts, ", ")
+        .. " and " .. (prize and "a prize" or "no prize"))
     return got, prize, dye
 end
 
@@ -59,8 +64,10 @@ local function open(api, pid)
         input = "none", frame = false,      -- fits between the trainer's two windows
         { kind = "text", text = "Rank " .. reached.name .. ": you got " .. (reached.hint and "part of " or "") .. "the "
             .. set.name .. " set!" },
-        { kind = "text", text = "Potions: +" .. got },
     }
+    for _, potion in ipairs(got) do
+        window[#window + 1] = { kind = "text", text = potion.name .. ": +" .. potion.count }
+    end
     for _, tome in ipairs(settings.TOMES) do
         if reached.tomes[tome.id] then
             window[#window + 1] = { kind = "text", color = api.ui.GREEN, text = tome.name .. ": +" .. reached.tomes[tome.id]

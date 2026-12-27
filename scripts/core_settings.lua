@@ -47,7 +47,7 @@ return {
     -- health bar each, still make 100, and each one more takes LIFE_PERCENT.
     PERFECT_LIVES = 1,
     LIFE_PERCENT = 20,
-    -- Its rank: the first one whose `percent` it reaches. `potions` come with the boss's chest, and its
+    -- Its rank: the first one whose `percent` it reaches. `potions` of each kind come with the boss's chest, and its
     -- gear set but for the pieces in `without`; `hint` tells how to get those. S is to give a
     -- secret item too, still to be decided.
     RANKS = {
@@ -87,9 +87,16 @@ return {
         [55] = 3, [56] = 2, [57] = 2, [58] = 2, [59] = 2, [60] = 2, [61] = 2, [62] = 3, [63] = 3,
         [110] = 3, [111] = 2,
     },
-    -- The healing potions of each player: a class begins with START, a good rank gives more, up to MAX, and
-    -- whoever loses a fight with none left gets AFTER_DEFEAT. ITEM is the game's Fine Mincemeat Roborant.
-    POTIONS = { ITEM = 43, START = 3, MAX = 5, AFTER_DEFEAT = 1 },
+    -- The potions of each player, the same numbers for each kind: a class begins with START, a good rank
+    -- gives more, up to MAX, and whoever loses a fight with none left gets AFTER_DEFEAT. The items are the
+    -- game's Fine Mincemeat Roborant and Fine Harspud Roborant; `kept` is where what is left is saved.
+    POTIONS = {
+        START = 3, MAX = 5, AFTER_DEFEAT = 1,
+        KINDS = {
+            { name = "Health potions", item = 43, kept = "potions" },
+            { name = "Stamina potions", item = 57, kept = "stamina_potions" },
+        },
+    },
 
     FIGHT_MINUTES = 7,     -- how long a fight should last; the log tells the TOUGHNESS for it
     START_DISTANCE = 15,    -- metres from the boss at which a player starts the fight
