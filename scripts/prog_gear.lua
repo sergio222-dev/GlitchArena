@@ -8,7 +8,7 @@ local settings = require("core_settings")
 
 local M = {}
 
-local WINDOW = "gear_level"
+local PARTY = "party"          -- the table with each player's level and class (client/scripts/prog_party.lua)
 local BONUS = "gear_level"      -- the tag of the class's starting stats
 local CHECK_SECONDS = 0.5
 
@@ -269,10 +269,7 @@ local function apply(api, pid, class, level, own)
     -- from 1 again, so every level counts as gained in this class
     try(api, "level 1", api.characters.set_level(pid, 1))
     try(api, "level " .. level, api.characters.set_level(pid, level))
-    api.ui.show(pid, WINDOW, {
-        anchor = "left", input = "none", frame = false,
-        { kind = "text", text = "Level " .. level .. (own ~= level and " (synced from " .. own .. ")" or "") },
-    })
+    api.state.table(PARTY):set(pid, { class = class.name, level = level, own = own })
     api.log.info(pid .. " is a level " .. level .. " " .. class.name)
 end
 
@@ -301,8 +298,9 @@ function M.tick(api, dt)
     end
 end
 
-function M.leave(pid)
+function M.leave(api, pid)
     applied[pid] = nil
+    api.state.table(PARTY):remove(pid)
 end
 
 return M
