@@ -40,7 +40,6 @@ matter most to us, as every boss depends on them.
 | 16 | Choose which player an enemy goes for | `aggro`, for all the players | `api.enemies.target(id, pid)` | `client/scripts/mech_enmity.lua` |
 | 17 | An enemy that is a friend and does nothing, to use as a figure | Nothing | `friendly = true` and `still = true` when it spawns | `scripts/hub_npc.lua`, `client/scripts/hub_peaceful.lua` |
 | 18 | People of the game: place them, dress them, give them a pose, keep them quiet | Nothing | `api.npcs.spawn(type, pos, { yaw, clothes, pose, silent })` | `client/scripts/core_people.lua` |
-| 19 | Background music for each player, at the music volume, with a fade and with the game's own turned down | `api.sounds` plays from a place, at the effects volume | `api.music.play(name, { loop, fade })`, `stop({ fade })` | `client/scripts/scene_music.lua`, `scene_game_music.lua` |
 | 20 | A camera for a scene: from a place, looking at another, for some seconds | Nothing | `api.camera.look(from, at, seconds)`, `release()` in the client half | `client/scripts/scene_intro.lua` |
 | 21 | Objects that players use: sit down, open. Who did, and a way to keep one for a single player | Objects that stay put | `on_gimmick_used(api, id, pid)`, `api.gimmicks.lock(id, pid)` | `client/scripts/hub_seat.lua`, `dev_dresser.lua` |
 | 22 | The size of an object and the strength of its light | `yaw`, `tag`, `id`, `persist` | `scale` and `light` when it is placed | `client/scripts/hub_room.lua` |
@@ -55,7 +54,6 @@ matter most to us, as every boss depends on them.
 | 26 | A marker without its hum, or a `silent` option | Its circle is drawn with a spell whose sound never ends, which is tiring in a room where players wait. We mute it in `client/scripts/hub_quiet_circles.lua` |
 | 27 | A marker's `label` only up to some distance, or only for some players | It is seen from anywhere, so the signs of one place show in another. We draw our own with `api.hud.label` |
 | 28 | Text in `api.hud` with a size | We draw what a boss says with `imgui` and `gui/fonts`, in `client/scripts/scene_speech.lua` |
-| 29 | Compressed sounds from Convert | Two songs of 6 minutes, 15 MB as mp3, take well over 100 MB converted. Every player downloads that, and GitHub refuses files over 100 MB |
 | 30 | A warning when another launcher is already open | The new one cannot take port 9091. The game then talks to the old one and the mode does not load, with nothing on screen to say why |
 
 ## If only a few are possible

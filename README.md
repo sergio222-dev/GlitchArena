@@ -35,8 +35,6 @@ a player does.
 | Shift+F11 | Skips to the next folder of objects | As F11 |
 | Alt+F11 | Shows the objects of the page one at a time | As F11 |
 
-F9 is not enough after converting sounds: the game loads new sounds only when it starts.
-
 In the scene before a fight, holding Space or A (Cross) for a second votes to skip it. That is part of
 the mode and is always on.
 
@@ -63,18 +61,7 @@ grep bossstrat re2_framework_log.txt
 - **The mode does not load, and the log repeats `handshake sent`.** Check that only one DD2gether
   launcher is open. An old one keeps the connection, and the game talks to it instead.
 - **An error in a script after F9.** It is shown on screen, and the version that was running goes on.
-- **No music in a fight.** The log says `it has to be converted` when the sounds were not converted.
 - **How long a fight takes.** After each fight, the `meter:` line tells how fast the boss lost HP.
-
-## Music
-
-The songs are in `sounds/music/`, and `MUSIC` in `scripts/core_settings.lua` says which boss has which.
-Each song is two files with the same music: a muffled one, heard until the fight begins, and the full
-one. They have to be the same length and in time with each other.
-
-After changing a sound, press **Convert** on the launcher's **Sounds** card and start the game again.
-The converted files are not compressed, so their size depends on the length, the sample rate and the
-number of channels, not on the quality of the mp3.
 
 ## Where things are
 
@@ -93,5 +80,5 @@ player's game. The start of each file's name tells what it is about:
 | `hub_` | The room |
 | `mech_` | Mechanics of the fights |
 | `prog_` | Classes, gear, levels and rewards |
-| `scene_` | Scenes, speech and music |
+| `scene_` | Scenes and speech |
 | `skill_` | Skills |

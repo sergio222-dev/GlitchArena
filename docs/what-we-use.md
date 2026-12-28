@@ -13,7 +13,7 @@ In the lists below a file is in `client/scripts/` unless it says `scripts/`.
 
 | Part | What we use it for |
 |---|---|
-| `api.state` | What every game has to know: the phase of the fight, who sits where, which music plays |
+| `api.state` | What every game has to know: the phase of the fight, who sits where |
 | `api.mailbox` | What a player asks the host for: a seat, a dye, skipping the scene |
 | `api.players`, `api.characters` | Who is there, their health and place; class, gear, skills and level |
 | `api.enemies` | The bosses and what they call |
@@ -31,7 +31,7 @@ In the lists below a file is in `client/scripts/` unless it says `scripts/`.
 | What for | Modules of `coop/` | Used by |
 |---|---|---|
 | Watching or changing a function of the game. Always this, never `sdk.hook`, so that DD2gether and the mode do not get in each other's way | `core/hook_registry` | Everything in section 3 marked with (h) |
-| Doing something at a safe moment of the frame | `core/frame_queue`, `core/hook_lane`, `core/safe_state`, `core/game_clock` | Whatever writes to the game |
+| Doing something at a safe moment of the frame | `core/frame_queue`, `core/hook_lane`, `core/safe_state` | Whatever writes to the game |
 | Playing or stopping the moves of a boss or a player | `forge/move_runner`, `forge/turning`, `modes/skill_runner` | The bosses, `mech_*`, `skill_*`, both `scene_intro` |
 | Finding floor and walls | `core/raycast` | `hub_trophies`, `scripts/core_common`, `scripts/hub_room`, `dev_*` |
 | Finding the body of an enemy or a player | `forge/look`, `modes/unit_bodies`, `sync/enemies/lookup`, `sync/puppet_bodies/access` | `hub_peaceful`, `mech_enmity`, `mech_monolith`, `mech_shield_side`, `scene_intro`, `dev_dye`, `scripts/core_common`, `scripts/hub_npc`, `scripts/mech_enmity` |
@@ -41,7 +41,7 @@ In the lists below a file is in `client/scripts/` unless it says `scripts/`.
 | Moving a person of the game | `sync/copy_moves` | `core_people` |
 | Objects the api does not offer | `sync/gimmicks/shared`, `sync/enemies/spawner`, `modes/gimmick_catalog` | `dev_dresser`, `dev_gimmick_*` |
 | Hanging the trophies | `forge/forge_objects`, `forge/model_loader`, `forge/skin_rig`, `forge/weapon_models` | `hub_trophies` |
-| Sounds | `forge/sound_files`, `modes/sounds` | `scene_music`, `hub_peaceful` |
+| Sounds | `forge/sound_files` | `hub_peaceful` |
 | Windows, fonts and who has the keys | `modes/ui`, `gui/fonts`, `gui/input_owner` | `prog_party`, `dev_people_menu`, `scene_speech`, `scene_intro` |
 | Items, language, levels and skills | `modes/custom_items`, `modes/custom_items_service`, `modes/native_xp`, `modes/custom_skills_service` | `prog_level_sync`, `core_language`, `prog_quiet_levels`, `skill_rekka` |
 | Knowing when a trip ends | `sync/connect_warp` | `mech_arrival` |
@@ -58,7 +58,6 @@ In the lists below a file is in `client/scripts/` unless it says `scripts/`.
 | Colours of gear | It has none | `dev_dye` | `via.render.Mesh` |
 | The camera | It has none | `scene_intro`, `dev_dresser_camera`, `dev_people_camera`, `mech_arrival` | The main camera, `CameraManager` |
 | What the boss says, under its health bar | It cannot tell where the bar is | `scene_speech` | `GuiManager`, `via.gui.GUI` |
-| Our music, and the game's turned down (h) | `api.sounds` plays from a place, not in the background | `scene_music`, `scene_game_music` | `via.simplewwise.SendRequest`, `OptionManager` |
 | Quiet circles and a quiet small wolf (h) | It cannot mute | `hub_quiet_circles`, `hub_peaceful` | `SoundContainer`, `WwiseContainerApp`, `Shell` |
 | Damage: dealing it, changing it, stopping it (h) | It cannot hurt a player nor change a hit | `core_hurt`, `mech_shield`, `mech_shield_side`, `mech_debuff`, `mech_trapped`, `prog_lives`, `scripts/boss_golem_body` | `HitController`, `DamageRagdollBlow` |
 | Who the boss goes for (h) | It cannot choose | `mech_enmity` | `TargetController`, `HitController` |

@@ -21,7 +21,6 @@ local gear = require("prog_gear")
 local intro = require("scene_intro")
 local level_sync = require("prog_level_sync")
 local meter = require("dev_meter")
-local music = require("scene_music")
 local picker = require("hub_picker")
 local potions = require("prog_potions")
 local rank = require("prog_rank")
@@ -157,7 +156,6 @@ end
 
 -- `body_stays` leaves the boss where it fell, to finish its death.
 local function clear(api, body_stays)
-    music.stop(api)
     for _, boss in pairs(bosses) do
         boss.stop(api)
     end
@@ -254,7 +252,6 @@ end
 local function begin_fight(api, id)
     run.phase = "fight"
     run.used = {}
-    music.fight(api)
     if level_sync.active() then
         api.players.heal("all")     -- the change of level leaves the health short
     end
@@ -366,7 +363,6 @@ function M.on_tick(api, dt)
             room.everyone_to_arena(api)
             run.phase = "countdown"
             run.left = settings.COUNTDOWN
-            music.wait(api, run.boss.settings.ENEMY)
             level_sync.start(api, run.boss.settings.STEP)   -- now, so the stats are there when the boss comes
         end
     elseif run.phase == "countdown" then
