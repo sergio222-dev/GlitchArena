@@ -6,7 +6,9 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write    # to make the release
+
+concurrency: package
 
 jobs:
   zip:
@@ -28,9 +30,25 @@ jobs:
             ':(exclude)content.json' \
             | xargs -0 zip -qX "$RUNNER_TEMP/$file"
           echo "path=$RUNNER_TEMP/$file" >> "$GITHUB_OUTPUT"
+          echo "tag=v$(jq -er .version package.json)" >> "$GITHUB_OUTPUT"
 
       - uses: actions/upload-artifact@v7
         with:
           path: ${{ steps.build.outputs.path }}
           archive: false
           if-no-files-found: error
+
+      # A new version in package.json makes a release. The launcher's "Download from GitHub" looks
+      # for the tag v<version> with exactly one zip.
+      - name: Release a new version
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.build.outputs.tag }}
+          ZIP: ${{ steps.build.outputs.path }}
+        run: |
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            echo "::notice::$TAG is already released. Change the version in package.json to release again."
+          else
+            gh release create "$TAG" "$ZIP" --target "$GITHUB_SHA" --title "$TAG" --generate-notes
+          fi

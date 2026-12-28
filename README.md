@@ -63,6 +63,15 @@ grep bossstrat re2_framework_log.txt
 - **An error in a script after F9.** It is shown on screen, and the version that was running goes on.
 - **How long a fight takes.** After each fight, the `meter:` line tells how fast the boss lost HP.
 
+## Releasing a version
+
+Change `version` in `package.json` and push to `main`. The Package workflow makes the release
+`v<version>` with the package's zip, which is what the launcher's **Download from GitHub** button
+gets. A push with a version that is already released only leaves the zip in the workflow's run.
+
+Host with the released version: the launcher refuses the download when the host's `client/` is not the
+same as the release's.
+
 ## Where things are
 
 What each file takes from DD2gether and what straight from the game is in
