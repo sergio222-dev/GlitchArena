@@ -1,0 +1,36 @@
+name: Package
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  zip:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      # Same layout and name as the launcher's Export: package.json at the root of the zip.
+      # Outside client/ the launcher only accepts .json, .lua, .png and .jpg files, and it writes
+      # client.json and content.json itself.
+      - name: Build the zip
+        id: build
+        run: |
+          file="$(jq -er '"\(.id | sub("/"; "-"))-\(.version)"' package.json).zip"
+          git ls-files -z -- client '*.json' '*.lua' '*.png' '*.jpg' \
+            ':(exclude).github' \
+            ':(exclude)docs' \
+            ':(exclude)client.json' \
+            ':(exclude)content.json' \
+            | xargs -0 zip -qX "$RUNNER_TEMP/$file"
+          echo "path=$RUNNER_TEMP/$file" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          path: ${{ steps.build.outputs.path }}
+          archive: false
+          if-no-files-found: error
