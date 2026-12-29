@@ -4,6 +4,7 @@
 
 local common = require("core_common")
 local frame_queue = require("coop/core/frame_queue")
+local meter = require("dev_meter")
 
 local M = {}
 
@@ -33,6 +34,7 @@ local function lower(api, id, phases)
     end
     local info = sdk.create_instance("app.HitController.DamageInfo")
     info.Damage = damage
+    meter.skip(damage)
     info.IsDirectDamage = true
     info["<DamageHitController>k__BackingField"] = hit
     hit:call("updateDamageHp(app.HitController.DamageInfo, System.Single, System.Boolean)", info, damage, false)

@@ -6,10 +6,9 @@ local common = require("core_common")
 
 local M = {}
 
-local SKIPPED = 0.1     -- a drop of this share at once is F6, not the players
 local NOTE_SECONDS = 60
 
-local fight     -- { boss, seconds, damage, hp, note }, or nil outside a fight
+local fight     -- { boss, seconds, damage, hp, note, skipped }, or nil outside a fight
 
 local function note(api, when)
     if fight.seconds < 1 then
@@ -23,7 +22,14 @@ local function note(api, when)
 end
 
 function M.start(boss)
-    fight = { boss = boss, seconds = 0, damage = 0, note = NOTE_SECONDS }
+    fight = { boss = boss, seconds = 0, damage = 0, note = NOTE_SECONDS, skipped = 0 }
+end
+
+-- F6 (dev_skip.lua) is about to take this much, which the players didn't.
+function M.skip(damage)
+    if fight then
+        fight.skipped = fight.skipped + damage
+    end
 end
 
 function M.tick(api, dt)
@@ -37,8 +43,10 @@ function M.tick(api, dt)
             local hit = chara:call("get_Hit")
             local hp = hit:call("get_Hp")
             local lost = (fight.hp or hp) - hp
-            if lost > 0 and lost < hit:call("get_OriginalMaxHp") * SKIPPED then
-                fight.damage = fight.damage + lost
+            if lost > 0 then
+                local skipped = math.min(lost, fight.skipped)
+                fight.skipped = fight.skipped - skipped
+                fight.damage = fight.damage + lost - skipped
             end
             fight.hp = hp
         end
