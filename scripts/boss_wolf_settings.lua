@@ -169,17 +169,28 @@ return {
         seconds = 60, wake = 12, heal_seconds = 1.5, damage = 1, color = 0xFFC040FF,
     },
 
+    -- The stones that cover from its howls. They stand all through the fight and nothing breaks
+    -- them but a howl. With these angles the two that are left are between the ways of the
+    -- stampede's copies (CHARGE_ANGLES).
+    PILLARS = {
+        OBJECT = "Gm80_217",
+        ANGLES = { 354.3, 84.3, 174.3, 264.3 },     -- degrees around HOWL_SPOT
+        distance = 34,      -- metres from HOWL_SPOT; one stands nearer where there is a gap or a wall
+        scale = 1,          -- times its own size
+        cover = 2.5,        -- metres it covers to each side of its middle
+        clear = 5,          -- metres the wolf must be away after a hunt for them to stop it again
+    },
+
     -- The howls, by the signal their move in enemies/alpha_wolf.json sends.
-    --   stones  how many rise, spread evenly around HOWL_SPOT
+    --   breaks  which of the PILLARS it breaks when it lands; they still cover from it
     --   seconds the countdown: change it together with the "speed" of the move
     --   damage  share of a player's full HP that the howl takes without cover
     --   wolves  pack wolves that join when it ends, per player
     HOWLS = {
-        howl_signal = { stones = 4, seconds = 13, damage = 0.6, wolves = 0 },     -- below 75% HP
-        rage_signal = { stones = 2, seconds = 13, damage = 0.9, wolves = 0 },     -- below 25% HP
+        howl_signal = { breaks = { 2, 4 }, seconds = 13, damage = 0.6, wolves = 0 },     -- below 75% HP
+        rage_signal = { breaks = {}, seconds = 13, damage = 0.9, wolves = 0 },     -- below 25% HP
     },
     PACK_WOLF = "pack_wolf",
-    STONE_DISTANCE = 34,    -- metres from HOWL_SPOT; one stands nearer where there is a gap or a wall
 
     -- The stampede at 50% HP: the boss leaps out of sight and copies of it charge
     -- across the arena, one at a time. When each one charges, how far and how hard

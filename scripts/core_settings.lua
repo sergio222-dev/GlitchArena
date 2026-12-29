@@ -133,7 +133,7 @@ return {
 
     -- The arena's edge, closed while a fight lasts. Posts show it, and whoever goes
     -- past it is pushed back. It has to be wider than
-    -- the wolf's STONE_DISTANCE and CHARGE_DISTANCE.
+    -- the wolf's PILLARS.distance and CHARGE_DISTANCE.
     ARENA_RADIUS = 40,      -- metres from HOWL_SPOT
     ARENA_POST = "Gm51_565",    -- tall gravestone
     ARENA_POSTS = 30,       -- none where the arena has a wall of its own or no floor

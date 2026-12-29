@@ -259,6 +259,11 @@ function M.opened()
     run.opening = nil
 end
 
+-- Whether it runs after a player now.
+function M.hunting()
+    return run.hunt ~= nil
+end
+
 local function end_power(api)
     if run.hunt then
         enmity.force(nil)

@@ -1,13 +1,14 @@
 -- The Alpha Wolf. Its powers, its phases and the monoliths are in boss_wolf_powers.lua. This is
--- what opens the phases: at 75% and at 25% HP it dashes to the middle and howls: stones
--- rise, and whoever has none between them and the wolf when it ends is hurt. The
--- second howl leaves fewer stones. At 50% it leaps away and copies of it charge across
--- the arena, one by one. Runs on the host only.
+-- what opens the phases: at 75% and at 25% HP it dashes to the middle and howls, and whoever
+-- has no stone between them and the wolf when it ends is hurt. The stones stand from the
+-- start (mech_pillars.lua) and the first howl breaks two of the four. At 50% it leaps away and
+-- copies of it charge across the arena, one by one. Runs on the host only.
 
 local settings = require("core_settings")
 local wolf = require("boss_wolf_settings")
 local common = require("core_common")
 local howl = require("mech_howl")
+local pillars = require("mech_pillars")
 local powers = require("boss_wolf_powers")
 
 local M = { settings = wolf }
@@ -17,27 +18,11 @@ local CHARGE_TAG = "charge"
 -- stampede: seconds since the stampede began, nil outside it
 -- charging: whether the first copy has set off
 -- copies: where each copy started, by id
+-- raised: whether the stones were placed in this fight
 -- leaving: the copies that finished their charge: seconds until they go, by id
 local run = {}
 
 -- ── the howls ───────────────────────────────────────────────────────────────
-
-local function raise_stones(api, chara, kind)
-    for n = 1, kind.stones do
-        local angle = (n - 1) * 360 / kind.stones
-        local spot = common.floor_spot(chara, angle, wolf.STONE_DISTANCE)
-        local id, reason = nil, "no floor there"
-        if spot then
-            id, reason = api.gimmicks.spawn(settings.STONE, spot, { tag = common.STONE_TAG })
-        end
-        if id then
-            api.log.info(string.format("stone at %.1f, %.1f, %.1f", spot.x, spot.y, spot.z))
-        else
-            api.log.info("no stone at " .. angle .. " degrees: " .. tostring(reason))
-        end
-    end
-    howl.show_stones(api, settings.STONE_SCALE)
-end
 
 local function call_pack(api, wolves)
     local count = wolves * api.players.count()
@@ -60,14 +45,11 @@ local function call_pack(api, wolves)
 end
 
 local function start_howl(api, boss_id, kind)
-    local _, chara = common.boss_position(boss_id)
-    if not chara then
-        api.log.info("no howl: the boss's body was not found")
-        return
-    end
-    howl.stop(api)    -- the last howl's stones may still be up
-    raise_stones(api, chara, kind)
-    howl.start(api, boss_id, { damage = kind.damage, name = wolf.NAME, seconds = kind.seconds }, function()
+    howl.start(api, boss_id, {
+        damage = kind.damage, name = wolf.NAME, seconds = kind.seconds,
+        covers = pillars.standing(), cover = wolf.PILLARS.cover / settings.STONE_RADIUS,
+    }, function()
+        pillars.shatter(api, kind.breaks)
         call_pack(api, kind.wolves)
     end)
 end
@@ -124,7 +106,7 @@ local function end_stampede(api)
 end
 
 local function start_stampede(api, boss_id)
-    howl.stop(api)    -- the last howl's stones may still be up
+    howl.stop(api)    -- the last howl may still be on
     run.boss_id = boss_id
     run.stampede = 0
     run.charging = false
@@ -210,20 +192,42 @@ for signal, act in pairs(powers.on_signal) do
     M.on_signal[signal] = act
 end
 
+-- Nothing of ours stops the wolf nor its copies while they run a player over. After a hunt the
+-- stones wait for the wolf to be out of them.
+local function clear_way(api)
+    local through = run.stampede ~= nil or powers.hunting()
+    if not through and run.through then
+        local at = common.boss_position(run.id)
+        local clear = wolf.PILLARS.clear
+        through = at ~= nil and pillars.is_near(at, clear)
+    end
+    run.through = through
+    pillars.let_through(api, through)
+end
+
 function M.start(api, id)
-    run = { copies = {}, leaving = {} }
+    run = { id = id, copies = {}, leaving = {} }
     powers.start(api, id)
 end
 
 function M.tick(api, dt)
+    if not run.raised then
+        local _, chara = common.boss_position(run.id)
+        if chara then
+            run.raised = true
+            pillars.raise(api, chara, wolf.PILLARS)
+        end
+    end
     howl.tick(api, dt)
     stampede_tick(api, dt)
     powers.tick(api, dt, howl.running() or run.stampede ~= nil)
+    clear_way(api)
 end
 
 function M.stop(api)
     howl.stop(api)
     end_stampede(api)
+    pillars.stop(api)
     powers.stop(api)
 end
 

@@ -18,6 +18,7 @@ local lava_floor = require("mech_lava_floor")
 local level_sync = require("prog_level_sync")
 local lives = require("prog_lives")
 local monolith = require("mech_monolith")
+local objects = require("mech_objects")
 local party = require("prog_party")
 local people = require("core_people")
 local people_menu = require("dev_people_menu")    -- F2, for the people of the room
@@ -57,9 +58,12 @@ local function is_covered(api, howl)
     if not (me and me.pos) then
         return false
     end
-    local stones = {}
-    for _, stone in api.gimmicks.each("howl_stone") do
-        stones[#stones + 1] = stone.pos
+    local stones = howl.covers      -- the ones that stood when it began, as it breaks some
+    if not stones then
+        stones = {}
+        for _, stone in api.gimmicks.each("howl_stone") do
+            stones[#stones + 1] = stone.pos
+        end
     end
     return cover.behind(howl, me.pos, stones, howl.radius)
 end
@@ -104,6 +108,7 @@ function M.on_tick(api, dt)
     trophies.tick(api)
     shield.tick(api)
     monolith.tick(api)
+    objects.tick(api)
     shield_side.tick(api)
     slow.tick(api, dt)
     trapped.tick(api, dt)
@@ -156,6 +161,7 @@ function M.on_stop(api)
     debuff.stop(api)
     slow.stop(api)
     monolith.stop()
+    objects.stop()
     trapped.stop(api)
     quiet_circles.stop()
     seat.stop(api)

@@ -13,6 +13,7 @@ local M = {}
 --   step  "dash", "charge" and "blast"; left  seconds left in it
 --   kind  what this howl does: { damage, name }, and maybe
 --         cover   how much wider or narrower than usual a stone covers
+--         covers  where the stones that cover stand, when they aren't objects with STONE_TAG
 --         shield  the colour of the only shield that holds it back, instead of stones
 --         seconds the countdown, if it isn't HOWL_SECONDS
 --         text    what the countdown says
@@ -23,7 +24,7 @@ local function share(api, step)
     howl.step = step
     api.state.table("howl"):set("now", {
         step = step, x = howl.from.x, z = howl.from.z, radius = settings.STONE_RADIUS * (howl.kind.cover or 1),
-        damage = howl.kind.damage, shield = howl.kind.shield, launch = settings.LAUNCH_SPEED, lift = settings.LAUNCH_LIFT,
+        damage = howl.kind.damage, shield = howl.kind.shield, covers = howl.kind.covers, launch = settings.LAUNCH_SPEED, lift = settings.LAUNCH_LIFT,
     })
 end
 

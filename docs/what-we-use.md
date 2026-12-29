@@ -39,7 +39,7 @@ In the lists below a file is in `client/scripts/` unless it says `scripts/`.
 | Places in the world, and spells only to look at | `sync/shells/shared`, `sync/shells/cast` | `hub_seat`, `mech_blast`, `hub_quiet_circles`, `scripts/hub_room` |
 | Clothes and colours | `forge/human_fit`, `forge/material_params` | `core_people`, `dev_people_menu`, `dev_dye` |
 | Moving a person of the game | `sync/copy_moves` | `core_people` |
-| Objects the api does not offer | `sync/gimmicks/shared`, `sync/enemies/spawner`, `modes/gimmick_catalog` | `dev_dresser`, `dev_gimmick_*` |
+| Objects the api does not offer | `sync/gimmicks/shared`, `sync/enemies/spawner`, `modes/gimmick_catalog` | `dev_dresser`, `dev_gimmick_*`, `mech_objects` |
 | Hanging the trophies | `forge/forge_objects`, `forge/model_loader`, `forge/skin_rig`, `forge/weapon_models` | `hub_trophies` |
 | Sounds | `forge/sound_files` | `hub_peaceful` |
 | Windows, fonts and who has the keys | `modes/ui`, `gui/fonts`, `gui/input_owner` | `prog_party`, `dev_people_menu`, `scene_speech`, `scene_intro` |
@@ -70,7 +70,8 @@ In the lists below a file is in `client/scripts/` unless it says `scripts/`.
 | Skills with follow-ups, and the leap (h) | It does not read buttons | `skill_rekka`, `skill_landing_jump` | `PlayerInputProcessorDetail`, `via.hid.GamePad` |
 | Attack and defence in a fight of a lower level (h) | It can only add to them | `prog_level_sync` | `EquipParam` |
 | Finding a body near a place | It gives ids and places, not the body | `mech_blast`, `mech_monolith`, `scripts/hub_room`, `scripts/scene_intro` | `CharacterManager`, `EnemyManager` |
-| Picking up and breaking the objects of F11 (h) | It places them unbreakable | `dev_gimmick_browser` | `InteractiveObject`, `GimmickBase`, `ObjectCarry` |
+| Letting the wolf run through the objects of the fight | Its objects are always solid | `mech_solid` | `via.physics.Colliders`, `CompositeColliderSet` |
+| Objects that can be picked up and broken (h) | It places them unbreakable | `mech_objects`, `dev_gimmick_browser` | `InteractiveObject`, `GimmickBase`, `ObjectCarry` |
 | Test keys and their files | They are ours alone | `dev_*` | `reframework:is_key_down`, `json` |
 | Writing the list of the room's people | It writes no files of the package | `hub_people` | `fs` |
 

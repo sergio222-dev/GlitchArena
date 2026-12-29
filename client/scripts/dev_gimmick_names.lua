@@ -18,6 +18,7 @@ return {
     Gm80_089 = { name = "Ladder", folder = "Prefab" },
     Gm80_089_01 = { name = "Ladder", folder = "Prefab" },
     Gm80_097 = { name = "Chest", folder = "Prefab", note = "the closet's, see dev_dresser.lua" },
+    Gm80_217 = { name = "The wolf's cover", folder = "Breakable", note = "see scripts/mech_pillars.lua" },
     Gm81_103 = { name = "Violet column of light", folder = "Prefab",
         note = "looks good for a boss mechanic" },
     Gm83_128_30 = { name = "Dark orb with an aura", folder = "Prefab" },
