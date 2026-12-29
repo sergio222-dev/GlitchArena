@@ -145,9 +145,9 @@ return {
     -- takes everything. It ends at `radius`.
     HEAT = { share = 1, near = 5, full = 11, radius = 16 },
 
-    -- It lands where the farthest player stood, and its fire stays.
+    -- It lands where the `targets` farthest players stood, once on each, and its fire stays.
     SPIT = {
-        share = 0.15, alone = 0.6,
+        targets = 2, share = 0.15, alone = 0.6,
         fire = { radius = 4, seconds = 240, every = 0.5, share = 0.03 },
     },
 

@@ -25,10 +25,12 @@ local RETRY = 1         -- seconds between two tries at the move that opens a ph
 -- far: seconds the breath has waited for its target to be near; held: for the end of a grab
 -- power, time, begun: the one it is using, for how long, and whether its move was seen
 -- prey: the player that power is after
--- hit: what the warning on the floor stands for, or nil; marks: its circles; warned: seconds left
+-- hits: what the warning on the floor stands for, or nil; marks: its circles; warned: seconds left
 -- hunt: { trail, leapt } while it hunts, trail being the metres since its last fire
 -- rounds, fury: rotations finished in the last phase, and the stacks they gave
 local run = {}
+
+local spits = 0         -- how many it spat, never starting again, so each game can tell them apart
 
 -- ── warnings on the floor ───────────────────────────────────────────────────
 
@@ -38,12 +40,12 @@ local function clear_warning(api)
     end
     common.hide_area(api, "wolf_heat")
     common.hide_area(api, "wolf_safe")
-    run.hit, run.marks, run.warned = nil, nil, nil
+    run.hits, run.marks, run.warned = nil, nil, nil
 end
 
-local function begin_warning(api, hit)
+local function begin_warning(api, ...)
     clear_warning(api)
-    run.hit, run.marks, run.warned = hit, 0, wolf.WARNING_SECONDS
+    run.hits, run.marks, run.warned = { ... }, 0, wolf.WARNING_SECONDS
 end
 
 local function warn(api, pos, radius)
@@ -58,14 +60,16 @@ local function share_of(api, power)
     return power.share * (api.players.count() == 1 and power.alone or 1)
 end
 
--- What the warning stood for lands now.
+-- What the warning stood for lands now. Returns its hits.
 local function land(api)
-    local hit = run.hit
-    if hit then
-        hits.share(api, hit)
+    local landed = run.hits or {}
+    if #landed > 0 then
+        for _, hit in ipairs(landed) do
+            hits.share(api, hit)
+        end
         clear_warning(api)
     end
-    return hit
+    return landed
 end
 
 local function breathe(api, id)
@@ -97,26 +101,57 @@ local function lock_heat(api, id)
     common.show_area(api, "wolf_safe", pos, power.near, settings.SAFE_COLOR, "SAFE", chara)
 end
 
+-- Where the spit goes: its prey, which the wolf looks at, and then the farthest of the others
+-- still standing.
+local function spit_places(api, at)
+    local places, others = {}, {}
+    local prey = run.prey and api.players.get(run.prey)
+    if prey and prey.pos then
+        places[1] = prey.pos
+    end
+    for _, player in ipairs(common.standing_players(api)) do
+        if player.pid ~= run.prey then
+            others[#others + 1] = { pos = player.pos, far = (player.pos.x - at.x) ^ 2 + (player.pos.z - at.z) ^ 2 }
+        end
+    end
+    table.sort(others, function(a, b) return a.far > b.far end)
+    for _, other in ipairs(others) do
+        if #places >= wolf.SPIT.targets then
+            break
+        end
+        places[#places + 1] = other.pos
+    end
+    return places
+end
+
+-- All of its hits are one wave, so someone where two of them meet is hurt once.
 local function lock_spit(api, id)
-    local _, chara = common.boss_position(id)
-    local target = run.prey and api.players.get(run.prey)
-    if not (chara and target and target.pos) then
+    local at, chara = common.boss_position(id)
+    local places = at and spit_places(api, at) or {}
+    if #places == 0 then
         return
     end
-    local power, pos = wolf.SPIT, target.pos
-    begin_warning(api, {
-        name = "spit", share = share_of(api, power),
-        x = pos.x, y = pos.y, z = pos.z, dx = 0, dz = 1, length = power.fire.radius, half_angle = 180, blast = 2,
-    })
-    warn(api, { x = pos.x, y = common.floor_height(chara, pos.x, pos.z) or pos.y, z = pos.z },
-        power.fire.radius)
+    spits = spits + 1
+    local power, landing = wolf.SPIT, {}
+    for n, pos in ipairs(places) do
+        landing[n] = {
+            name = "spit", wave = "spit_" .. spits, share = share_of(api, power),
+            x = pos.x, y = pos.y, z = pos.z, dx = 0, dz = 1, length = power.fire.radius, half_angle = 180, blast = 2,
+        }
+    end
+    begin_warning(api, table.unpack(landing))
+    for _, pos in ipairs(places) do
+        warn(api, { x = pos.x, y = common.floor_height(chara, pos.x, pos.z) or pos.y, z = pos.z }, power.fire.radius)
+    end
 end
 
 local function land_spit(api, id)
-    local hit = land(api)
+    local landed = land(api)
     local _, chara = common.boss_position(id)
-    if hit and chara then
-        fires.light(api, chara, hit.x, hit.z, wolf.SPIT.fire)
+    if chara then
+        for _, hit in ipairs(landed) do
+            fires.light(api, chara, hit.x, hit.z, wolf.SPIT.fire)
+        end
     end
 end
 
