@@ -106,6 +106,16 @@ local function clear(api)
     rows, back, last = {}, {}, {}
 end
 
+-- What the objects take from this boss (client/scripts/mech_throws.lua). It goes by the HP it has
+-- for one player, so it doesn't grow with the group, who throw more.
+function M.set_damage(api, boss)
+    local hp = common.boss_hp(boss)
+    api.state.table("throws"):set("now", {
+        enemy = boss.ENEMY, factor = hp / settings.GAME_HP, hp = hp, stagger = PROPS.MOST_STAGGER,
+        hits = PROPS.HITS, group = common.hp_scale(api.players.count()),
+    })
+end
+
 -- `chara`: any body in the arena.
 function M.raise(api, chara)
     clear(api)
@@ -200,6 +210,7 @@ end
 
 function M.stop(api)
     clear(api)
+    api.state.table("throws"):remove("now")
 end
 
 return M

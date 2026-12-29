@@ -165,6 +165,17 @@ return {
                 { "Gm04_014", 2, 4.4 }, { "Gm04_014", 2.8, 5.6 },    -- the explosive barrels
             },
         },
+        -- What each kind takes from any boss in a hit: a share of the HP it has for one player, so
+        -- it doesn't grow with the group, and a share of what staggers it, for one player too.
+        HITS = {
+            gm80_009_01 = { damage = 0.05, stagger = 0.1 },     -- stone
+            gm50_000_11 = { damage = 0.03, stagger = 0.05 },    -- crates
+            gm50_000_99 = { damage = 0.03, stagger = 0.05 },
+            gm50_041_31 = { damage = 0.03, stagger = 0.05 },    -- jar
+            gm04_014 = { damage = 0.08, stagger = 0.15 },       -- explosive barrel
+        },
+        -- The most that any other object of the game fills of what staggers the boss.
+        MOST_STAGGER = 0.1,
         KEEP = 5,           -- metres free around where the players and the boss come in
         BACK_SECONDS = 60,  -- until one that was broken or lost is there again
         BACK_CLEAR = 3,     -- metres a player must be away for that

@@ -258,6 +258,7 @@ local function begin_fight(api, id)
         api.players.heal("all")     -- the change of level leaves the health short
     end
     meter.start(run.boss.settings)
+    props.set_damage(api, run.boss.settings)
     rank.start(api)
     enmity.start(api, id)
     common.status(api, run.boss.settings.NAME .. " is here!")

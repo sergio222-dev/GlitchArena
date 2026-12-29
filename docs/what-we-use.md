@@ -70,6 +70,7 @@ In the lists below a file is in `client/scripts/` unless it says `scripts/`.
 | Skills with follow-ups, and the leap (h) | It does not read buttons | `skill_rekka`, `skill_landing_jump` | `PlayerInputProcessorDetail`, `via.hid.GamePad` |
 | Attack and defence in a fight of a lower level (h) | It can only add to them | `prog_level_sync` | `EquipParam` |
 | Finding a body near a place | It gives ids and places, not the body | `mech_blast`, `mech_monolith`, `scripts/hub_room`, `scripts/scene_intro` | `CharacterManager`, `EnemyManager` |
+| What a thrown object takes from the boss (h) | It cannot change a hit | `mech_throws` | `HitController`, `GimmickBase` |
 | Letting the wolf run through the objects of the fight | Its objects are always solid | `mech_solid` | `via.physics.Colliders`, `CompositeColliderSet` |
 | Objects that can be picked up and broken (h) | It places them unbreakable | `mech_objects`, `dev_gimmick_browser` | `InteractiveObject`, `GimmickBase`, `ObjectCarry` |
 | Test keys and their files | They are ours alone | `dev_*` | `reframework:is_key_down`, `json` |
