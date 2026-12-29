@@ -19,6 +19,7 @@ local dyes = require("prog_dyes")
 local enmity = require("mech_enmity")
 local gear = require("prog_gear")
 local intro = require("scene_intro")
+local lantern = require("prog_lantern")
 local level_sync = require("prog_level_sync")
 local meter = require("dev_meter")
 local picker = require("hub_picker")
@@ -341,6 +342,7 @@ end
 
 function M.on_tick(api, dt)
     prepare_characters(api)
+    lantern.tick(api, dt, run.prepared, run.phase == "circle")
     gear.tick(api, dt)
     classes.tick(api, dt)
     chest.tick(api)
@@ -445,6 +447,7 @@ function M.on_player_leave(api, player)
     run.prepared[player.pid] = nil
     run.picking[player.pid] = nil
     classes.leave(player.pid)
+    lantern.leave(player.pid)
     skills.leave(player.pid)
     seats.leave(player.pid)
     room.leave(player.pid)

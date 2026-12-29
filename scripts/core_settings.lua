@@ -142,6 +142,9 @@ return {
     STRAY_DISTANCE = 25,    -- a player this far past the edge is brought to the circle
     STRAY_SECONDS = 10,     -- between two tries
 
+    -- The game's lantern: every player always has one, filled between fights (prog_lantern.lua).
+    LANTERN = { FULL = 86, USED = { 87, 88, 89 } },
+
     STONE = "Gm51_617",     -- standing stone in a ring of rocks
     STONE_SCALE = 4,        -- times its own size
     STONE_RADIUS = 2.5,     -- metres it covers to each side of its middle
