@@ -74,7 +74,7 @@ function M.act(api, flyer, dt, choose)
         flyer.reeling = flyer.reeling + dt
         return
     end
-    local prey, distance = enmity.prey(chara, common.standing_players(api), at)
+    local prey, distance = enmity.prey(api, chara, common.standing_players(api), at)
     local move = choose(chara, distance)
     if move_runner.editor(chara, { kind = "play", move = move }) then
         flyer.move, flyer.move_time, flyer.prey = move, 0, prey

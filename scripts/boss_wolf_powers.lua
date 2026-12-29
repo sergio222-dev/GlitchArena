@@ -338,7 +338,7 @@ local function too_far(api, at, chara, dt)
     if run.stage.rotation[run.step] ~= "breath" then
         return false
     end
-    local _, distance = enmity.prey(chara, common.standing_players(api), at)
+    local _, distance = enmity.prey(api, chara, common.standing_players(api), at)
     if not distance or distance <= rules.from then
         run.far = 0
         return false
@@ -364,7 +364,7 @@ local function begin_power(api, at, chara)
     if wolf.FAR[power] then
         run.prey = farthest(players, at)
     else
-        run.prey = enmity.prey(chara, players, at)
+        run.prey = enmity.prey(api, chara, players, at)
     end
     run.power, run.time, run.begun = power, 0, false
     if power == "hunt" then

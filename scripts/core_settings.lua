@@ -269,9 +269,9 @@ return {
         },
     },
 
-    -- Who the enemies go for (scripts/mech_enmity.lua). Each point of damage to an enemy
-    -- is a point of enmity with it, and the share FADE of it goes every second, also while they hit.
-    -- To take an enemy's attention, a player needs MARGIN times what the one it
-    -- is after has.
-    ENMITY = { FADE = 0.05, MARGIN = 1.3 },
+    -- Whom the boss goes for (scripts/mech_enmity.lua): the player the game has it hate most. Its
+    -- hate starts at 100, nearness adds about 100 less one a metre, damage a twentieth of itself
+    -- for some seconds, and Bellow about 400. To take the boss's attention, a player needs MARGIN
+    -- more than the one it is after.
+    ENMITY = { MARGIN = 10 },
 }

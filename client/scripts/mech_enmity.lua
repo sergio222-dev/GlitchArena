@@ -1,7 +1,6 @@
--- This game's half of the enmity (scripts/mech_enmity.lua): it tells the host how much
--- damage its own player does to each enemy, and makes the enemies it moves go for the
--- player the host chose for each. In a group most enemies are moved by the host's game, but a
--- helper can be moved by another player's.
+-- This game's half of the enmity (scripts/mech_enmity.lua): when it is the one that moves the
+-- boss, it makes the boss go for the player the host chose, and it shows every player who
+-- that is.
 
 local access = require("coop/sync/puppet_bodies/access")
 local frame_queue = require("coop/core/frame_queue")
@@ -10,14 +9,11 @@ local lookup = require("coop/sync/enemies/lookup")
 
 local M = {}
 
-local SEND_SECONDS = 0.5
 local WINDOW = "enmity"
-local DAMAGE_ORDER = 9      -- after the wolf's shield, before a guest's game sends the hit
 local TARGET_ORDER = 20     -- after DD2gether's own, which passes over the downed
 
-local now                   -- what the host shares: { fight, boss, targets }, or nil
-local damage, wait = {}, 0  -- done since the last report, by enemy key
-local bodies = {}           -- the chosen player's body in this game, by enemy key
+local now       -- what the host shares: { boss, target }, or nil
+local body      -- the chosen player's body in this game, or nil
 
 local function own_player()
     local characters = sdk.get_managed_singleton("app.CharacterManager")
@@ -34,34 +30,6 @@ end
 local function same(a, b)
     return a ~= nil and b ~= nil and a:get_address() == b:get_address()
 end
-
--- ── the damage ──────────────────────────────────────────────────────────────
-
-hooks.add("app.HitController", "calcDamageValue(app.HitController.DamageInfo)", {
-    name = "bossstrat_enmity_damage",
-    order = DAMAGE_ORDER,
-    pre = function(args, ctx)
-        ctx.hit, ctx.info = now and args[2] or nil, now and args[3] or nil
-    end,
-    post = function(retval, ctx)
-        local hit = ctx.hit and sdk.to_managed_object(ctx.hit)
-        local info = ctx.info and sdk.to_managed_object(ctx.info)
-        ctx.hit, ctx.info = nil, nil
-        if not (now and hit and info and info.Damage > 0) then
-            return retval
-        end
-        local player = own_player()
-        if not player or not same(player:call("get_GameObject"), info["<AttackOwnerObject>k__BackingField"]) then
-            return retval
-        end
-        local body = hit:get_field("<CachedCharacter>k__BackingField")
-        local key = body and key_of(body)
-        if key then
-            damage[key] = (damage[key] or 0) + info.Damage
-        end
-        return retval
-    end,
-})
 
 -- ── the target ──────────────────────────────────────────────────────────────
 
@@ -123,7 +91,7 @@ hooks.add("app.TargetController",
     name = "bossstrat_enmity_target",
     order = TARGET_ORDER,
     pre = function(args)
-        if not next(bodies) then
+        if not body then
             return
         end
         local control, object = sdk.to_managed_object(args[2]), sdk.to_managed_object(args[4])
@@ -131,9 +99,9 @@ hooks.add("app.TargetController",
         if not (object and owner and owner:get_field("EnemyCtrl")) then
             return
         end
-        local key = moved_here(owner) and key_of(owner)
-        local target = key and bodies[key]
-        if not (target and target:call("get_Valid") and is_player(object)) then
+        local target = body
+        if not (moved_here(owner) and key_of(owner) == now.boss and target:call("get_Valid")
+                and is_player(object)) then
             return
         end
         local wanted = target:call("get_GameObject")
@@ -151,7 +119,7 @@ hooks.add("app.TargetController",
 -- ── every frame ─────────────────────────────────────────────────────────────
 
 local function show(api)
-    local pid = now and now.boss and now.targets[now.boss]
+    local pid = now and now.target
     local player = pid and api.players.count() > 1 and api.players.get(pid)
     if not player then
         api.ui.hide(WINDOW)
@@ -164,26 +132,14 @@ local function show(api)
     })
 end
 
-function M.tick(api, dt)
-    local shared = api.state.table("enmity"):get("now")
-    if not (now and shared and now.fight == shared.fight) then
-        damage, wait = {}, 0
-    end
-    now = shared
-    bodies = {}
-    for key, pid in pairs(now and now.targets or {}) do
-        bodies[key] = body_of(api, pid)
-    end
+function M.tick(api)
+    now = api.state.table("enmity"):get("now")
+    body = now and body_of(api, now.target)
     show(api)
-    wait = wait - dt
-    if now and next(damage) and wait <= 0 then
-        api.mailbox.send(api.authority.pid(), "enmity", { fight = now.fight, damage = damage })
-        damage, wait = {}, SEND_SECONDS
-    end
 end
 
 function M.stop(api)
-    now, bodies, damage = nil, {}, {}
+    now, body = nil, nil
     api.ui.hide(WINDOW)
 end
 

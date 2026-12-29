@@ -60,7 +60,8 @@ In the lists below a file is in `client/scripts/` unless it says `scripts/`.
 | What the boss says, under its health bar | It cannot tell where the bar is | `scene_speech` | `GuiManager`, `via.gui.GUI` |
 | Quiet circles and a quiet small wolf (h) | It cannot mute | `hub_quiet_circles`, `hub_peaceful` | `SoundContainer`, `WwiseContainerApp`, `Shell` |
 | Damage: dealing it, changing it, stopping it (h) | It cannot hurt a player nor change a hit | `core_hurt`, `mech_shield`, `mech_shield_side`, `mech_debuff`, `mech_trapped`, `prog_lives`, `scripts/boss_golem_body` | `HitController`, `DamageRagdollBlow` |
-| Who the boss goes for (h) | It cannot choose | `mech_enmity` | `TargetController`, `HitController` |
+| Who the boss goes for (h) | It cannot choose | `mech_enmity` | `TargetController`, `CharacterManager` |
+| How much the boss hates each player | It does not tell | `scripts/mech_enmity` | `HateSystem`, `HateCalculator`, `CharacterManager` |
 | The small wolf as a friend (h) | Every enemy is hostile | `hub_peaceful` | `BattleManager`, `TargetController`, `HitController` |
 | Pushing, slowing or turning the player | It can only move them to a place | `mech_ring`, `mech_slow`, `mech_arrival` | `CharacterManager` |
 | Seats and the closet's chest (h) | It does not tell who uses an object | `hub_seat`, `dev_dresser` | `InteractiveObject` |

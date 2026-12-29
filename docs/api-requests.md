@@ -36,7 +36,7 @@ matter most to us, as every boss depends on them.
 |---|---|---|---|---|
 | 13 | Damage a player, with or without knocking them down | `heal` and `revive` | `api.players.hurt(pid, amount, opts)` | `client/scripts/core_hurt.lua` |
 | 14 | Change or stop a hit before it lands: shields, debuffs, a side that takes no damage | Rates for a whole enemy, when it spawns | A callback, `on_hit(api, hit)`, that can change `hit.damage` | `client/scripts/mech_shield.lua`, `mech_shield_side.lua`, `mech_debuff.lua` |
-| 15 | How much damage each player did to an enemy | Only who killed it | `player`, `enemy` and `damage` in that callback | `client/scripts/mech_enmity.lua` |
+| 15 | How much an enemy hates each player, with damage, nearness and taunts | Nothing | `api.enemies.hate(id)`, a number by player | `scripts/mech_enmity.lua` |
 | 16 | Choose which player an enemy goes for | `aggro`, for all the players | `api.enemies.target(id, pid)` | `client/scripts/mech_enmity.lua` |
 | 17 | An enemy that is a friend and does nothing, to use as a figure | Nothing | `friendly = true` and `still = true` when it spawns | `scripts/hub_npc.lua`, `client/scripts/hub_peaceful.lua` |
 | 18 | People of the game: place them, dress them, give them a pose, keep them quiet | Nothing | `api.npcs.spawn(type, pos, { yaw, clothes, pose, silent })` | `client/scripts/core_people.lua` |
@@ -59,7 +59,7 @@ matter most to us, as every boss depends on them.
 ## If only a few are possible
 
 1. Playing an enemy's moves and knowing where it is (1, 2, 3).
-2. A callback for hits, and hurting a player (13, 14, 15).
+2. A callback for hits, and hurting a player (13, 14).
 3. Hooks and safe moments as a stable part of the api (6). With that, a mode can do the rest by itself.
 
 The whole list of what we use, by file, is in [what-we-use.md](what-we-use.md).

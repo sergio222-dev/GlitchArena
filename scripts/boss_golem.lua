@@ -227,7 +227,7 @@ local function begin_power(api, at, chara)
     if power == "laser_triple" then
         run.targets = pick_players(players, golem.TRIPLE)
     else
-        run.targets = { (enmity.prey(chara, players, at)) }
+        run.targets = { (enmity.prey(api, chara, players, at)) }
     end
     run.prey = run.targets[1]
     run.power, run.power_time, run.begun = power, 0, false
