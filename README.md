@@ -23,6 +23,7 @@ a player does.
 | Key | What it does | When it works |
 |---|---|---|
 | F2 | Opens the menu of the room's people: add or remove them, change their clothes, colours, pose and place | Alone, between fights, and only where the package has its `.git` folder |
+| F3 | Shows how much hate the game has the boss hold against each player, and whom it is really after. Below, its stagger and knockdown by part of the body. It all goes to the log too | On the host, in a fight |
 | F4 | Records your character's looks, gear and pose, for the simulated player. Stand still with the weapon away | Any time |
 | F5 | Draws a lava pool on the floor, larger with each press, with green circles where its edge should be. The press after the last size removes it | Alone |
 | F6 | Lowers the boss's HP to where its next phase begins, and after the last phase to almost nothing | Alone, in a fight |

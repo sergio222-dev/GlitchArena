@@ -24,7 +24,7 @@ In the lists below a file is in `client/scripts/` unless it says `scripts/`.
 | `api.loot` | Clearing the floor after F9 |
 | `api.log`, `api.authority` | The log; who the host is |
 
-34 of the 96 files need nothing else.
+29 of the 95 files need nothing else.
 
 ## 2. DD2gether's own code
 
@@ -34,7 +34,7 @@ In the lists below a file is in `client/scripts/` unless it says `scripts/`.
 | Doing something at a safe moment of the frame | `core/frame_queue`, `core/hook_lane`, `core/safe_state` | Whatever writes to the game |
 | Playing or stopping the moves of a boss or a player | `forge/move_runner`, `forge/turning`, `modes/skill_runner` | The bosses, `mech_*`, `skill_*`, both `scene_intro` |
 | Finding floor and walls | `core/raycast` | `hub_trophies`, `scripts/core_common`, `scripts/hub_room`, `dev_*` |
-| Finding the body of an enemy or a player | `forge/look`, `modes/unit_bodies`, `sync/enemies/lookup`, `sync/puppet_bodies/access` | `hub_peaceful`, `mech_enmity`, `mech_monolith`, `mech_shield_side`, `scene_intro`, `dev_dye`, `scripts/core_common`, `scripts/hub_npc`, `scripts/mech_enmity` |
+| Finding the body of an enemy or a player | `forge/look`, `modes/unit_bodies`, `sync/enemies/lookup`, `sync/puppet_bodies/access` | `hub_peaceful`, `mech_enmity`, `mech_monolith`, `mech_shield_side`, `scene_intro`, `dev_dye`, `dev_hate`, `scripts/core_common`, `scripts/hub_npc`, `scripts/mech_enmity` |
 | The golem's body parts | `sync/enemies/unit_scales` | `scripts/boss_golem_body` |
 | Places in the world, and spells only to look at | `sync/shells/shared`, `sync/shells/cast` | `hub_seat`, `mech_blast`, `hub_quiet_circles`, `scripts/hub_room` |
 | Clothes and colours | `forge/human_fit`, `forge/material_params` | `core_people`, `dev_people_menu`, `dev_dye` |
@@ -61,7 +61,8 @@ In the lists below a file is in `client/scripts/` unless it says `scripts/`.
 | Quiet circles and a quiet small wolf (h) | It cannot mute | `hub_quiet_circles`, `hub_peaceful` | `SoundContainer`, `WwiseContainerApp`, `Shell` |
 | Damage: dealing it, changing it, stopping it (h) | It cannot hurt a player nor change a hit | `core_hurt`, `mech_shield`, `mech_shield_side`, `mech_debuff`, `mech_trapped`, `prog_lives`, `scripts/boss_golem_body` | `HitController`, `DamageRagdollBlow` |
 | Who the boss goes for (h) | It cannot choose | `mech_enmity` | `TargetController`, `CharacterManager` |
-| How much the boss hates each player | It does not tell | `scripts/mech_enmity` | `HateSystem`, `HateCalculator`, `CharacterManager` |
+| How near the boss is to staggering or falling (h) | It does not tell | `dev_stagger` | `HitController`, `ActionManager` |
+| How much the boss hates each player | It does not tell | `scripts/mech_enmity`, `dev_hate` | `HateSystem`, `HateCalculator`, `TargetController`, `CharacterManager` |
 | The small wolf as a friend (h) | Every enemy is hostile | `hub_peaceful` | `BattleManager`, `TargetController`, `HitController` |
 | Pushing, slowing or turning the player | It can only move them to a place | `mech_ring`, `mech_slow`, `mech_arrival` | `CharacterManager` |
 | Seats and the closet's chest (h) | It does not tell who uses an object | `hub_seat`, `dev_dresser` | `InteractiveObject` |

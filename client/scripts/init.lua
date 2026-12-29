@@ -11,6 +11,7 @@ local dye = require("dev_dye")
 local enmity = require("mech_enmity")
 local gimmick_browser = require("dev_gimmick_browser")    -- F11, lays out the objects F10 found
 local gimmick_catalog = require("dev_gimmick_catalog")    -- F10, for finding objects to build with
+local hate = require("dev_hate")    -- F3, for testing
 local hurt = require("core_hurt")
 local immune = require("dev_immune")    -- F7, for testing
 local lava_floor = require("mech_lava_floor")
@@ -85,6 +86,7 @@ function M.on_tick(api, dt)
         people_menu.tick(api)
         immune.tick(api)
         record_body.tick(api)
+        hate.tick(api)
     end
     residents.tick(api)
     people.tick()
@@ -167,6 +169,7 @@ function M.on_stop(api)
     residents.stop()
     people.stop()
     record_body.stop(api)
+    hate.stop(api)
     api.ui.hide(WINDOW)
 end
 

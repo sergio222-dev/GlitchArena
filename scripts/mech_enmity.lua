@@ -3,6 +3,8 @@
 -- the one that moves the boss, so its hate is read here, on the host only. Then the game that
 -- moves the boss makes it go for that player (client/scripts/mech_enmity.lua), so its plain
 -- attacks and its powers agree. Its helpers choose with the same hate, on their own.
+--
+-- F3 (client/scripts/dev_hate.lua) shows the numbers.
 
 local settings = require("core_settings")
 local common = require("core_common")
