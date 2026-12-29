@@ -6,7 +6,6 @@ return {
     ABOUT = "Only its medallions take damage. Mind the marks on the floor: its lasers and explosions land there.",    -- for the picker's window
     STEP = 3,           -- its level is nine times this, and it gives the gear set of this step
     TOUGHNESS = 0.51,   -- times the HP of its step (settings.BOSS_HP); the HP in its enemy file doesn't count
-    GAME_HP = 22000,   -- its body's HP in the game itself, for its stagger (common.flinch)
     PHASES = { 0.75, 0.5, 0.25 },   -- for F6 (dev_skip.lua)
 
     -- Between its plain attacks, which the game chooses, it uses the powers of the

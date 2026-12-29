@@ -7,7 +7,6 @@ local M = {
     ABOUT = "Dives, claws and blasts cones in front and behind. Keep its only stone whole: at 75% health it is your cover from a howl that kills.",    -- for the picker's window
     STEP = 2,           -- its level is nine times this, and it gives the gear set of this step
     TOUGHNESS = 1,   -- times the HP of its step (settings.BOSS_HP); the HP in its enemy file doesn't count
-    GAME_HP = 3000,   -- its body's HP in the game itself, for its stagger (common.flinch)
     WAIT_MOVE = "chase",    -- until a player comes close (mech_approach.lua): it hovers in place
 
     -- The fight is made for a group. With a single player there is nobody to share

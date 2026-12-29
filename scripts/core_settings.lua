@@ -10,6 +10,8 @@ return {
     -- The HP of a boss of step 1, for one player with the gear of the step before. Each
     -- boss_<boss>_settings.lua has its STEP, and TOUGHNESS for one easier or harder to reach.
     BOSS_HP = 15200,
+    -- The HP of the wolf's body in the game itself: what its stagger limits and its damage are made for.
+    GAME_HP = 35000,
     -- What the HP in a helper's enemy file is multiplied by, for one player.
     HELPER_HP = 0.7,
 

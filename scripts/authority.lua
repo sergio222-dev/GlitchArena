@@ -288,7 +288,7 @@ local function call_boss(api)
             spot, yaw = intro.entrance(api, script)
         end
         local hp = math.floor(base.hp * scale + 0.5)
-        local flinch = common.flinch(run.boss.settings, hp)
+        local flinch = common.flinch(api.players.count())
         id, reason = api.enemies.spawn(enemy, spot, {
             tag = common.BOSS_TAG,
             aggro = true,

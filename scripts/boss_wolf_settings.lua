@@ -7,7 +7,6 @@ return {
     DYE = { color = "red", finish = "chrome" },     -- what it gives for the gear; see DYES in core_settings.lua
     STEP = 1,           -- its level is nine times this, and it gives the gear set of this step
     TOUGHNESS = 1,   -- times the HP of its step (settings.BOSS_HP); the HP in its enemy file does not count
-    GAME_HP = 35000,   -- its body's HP in the game itself, for its stagger (common.flinch)
     PHASES = { 0.75, 0.5, 0.25 },   -- for F6 (dev_skip.lua)
     -- What hangs on the room's wall for whoever has beaten it (prog_trophies.lua): the shield it
     -- wears, Firebird Ensign. x and y of its middle from the middle of the room's floor, and its

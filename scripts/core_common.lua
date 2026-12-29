@@ -61,10 +61,12 @@ function M.boss_hp(boss)
     return settings.BOSS_HP * settings.STEP_RATE ^ (boss.STEP - 1) * boss.TOUGHNESS
 end
 
--- What multiplies the stagger and knockdown of every blow a boss takes. Its body has the game's
--- limits, made for the game's HP: with `hp` instead, this keeps them at the same share of it.
-function M.flinch(boss, hp)
-    return boss.GAME_HP / hp
+-- What multiplies the stagger and knockdown of every blow a boss takes: the same for every boss, so a
+-- weapon always staggers by the same amount. The game's limits are made for the HP of its own wolf;
+-- this makes up for ours having less. For a group the limits should grow as the HP does. They are
+-- left alone, as other bodies may share them: every blow counts for that much less instead.
+function M.flinch(players)
+    return settings.GAME_HP / settings.BOSS_HP / M.hp_scale(players)
 end
 
 -- The HP of a helper that has `hp` in its enemy file.
