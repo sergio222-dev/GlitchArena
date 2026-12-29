@@ -61,6 +61,12 @@ function M.boss_hp(boss)
     return settings.BOSS_HP * settings.STEP_RATE ^ (boss.STEP - 1) * boss.TOUGHNESS
 end
 
+-- What multiplies the stagger and knockdown of every blow a boss takes. Its body has the game's
+-- limits, made for the game's HP: with `hp` instead, this keeps them at the same share of it.
+function M.flinch(boss, hp)
+    return boss.GAME_HP / hp
+end
+
 -- The HP of a helper that has `hp` in its enemy file.
 function M.helper_hp(api, hp)
     return math.floor(hp * settings.HELPER_HP * M.hp_scale(api.players.count()) + 0.5)

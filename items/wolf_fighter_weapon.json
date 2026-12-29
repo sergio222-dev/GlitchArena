@@ -12,7 +12,7 @@
         "tar": 0,
         "physical": 67,
         "magic": 0,
-        "stagger": 110,
-        "knockdown": 110
+        "stagger": 83,
+        "knockdown": 83
     }
 }

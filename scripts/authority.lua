@@ -286,13 +286,15 @@ local function call_boss(api)
         if script then
             spot, yaw = intro.entrance(api, script)
         end
+        local hp = math.floor(base.hp * scale + 0.5)
+        local flinch = common.flinch(run.boss.settings, hp)
         id, reason = api.enemies.spawn(enemy, spot, {
             tag = common.BOSS_TAG,
             aggro = true,
             yaw = yaw,
             opening = script and script.walk or nil,
             on_authority = true,    -- its body stays on the host, which moves it for the howl
-            stats = { hp = math.floor(base.hp * scale + 0.5), body_parts = parts },
+            stats = { hp = hp, body_parts = parts, flinch = flinch, weak_flinch = flinch },
         })
     end
     if not id then
