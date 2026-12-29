@@ -12,10 +12,17 @@
 -- (coop/sync/gimmicks/shared.lua). That is not part of the api, so an update could
 -- break it.
 --
--- Nothing can be used while they are out and the player is among them: an object made
+-- The first folder, THROWABLE, is not the game's: it has the explosive barrel and the
+-- objects DD2gether treats as ones that move, such as barrels and jars. Only those can break;
+-- the rest can be picked up too, but are unbreakable. The log tells which one was picked up,
+-- what became of it and what its class has.
+--
+-- Nothing else can be used while the objects are out and the player is among them: one made
 -- away from its place (a camp's fire, a quest's door) lacks what the game expects, and
 -- using it crashed the game (app.Gm80_055.setState). This blocks every object's "can be
--- used", the way DD2gether blocks talking to players (coop/sync/puppet_bodies/field_party.lua). To take it out, delete this file and its three lines in init.lua.
+-- used", the way DD2gether blocks talking to players (coop/sync/puppet_bodies/field_party.lua).
+-- Ctrl+F11 lets the objects of the page on show be used and broken all the same, at that risk.
+-- To take it out, delete this file and its three lines in init.lua.
 
 local gimmick_shared = require("coop/sync/gimmicks/shared")
 local known = require("dev_gimmick_names")
@@ -29,6 +36,7 @@ local M = {}
 local F11 = 0x7A
 local SHIFT = 0x10
 local ALT = 0x12
+local CTRL = 0x11
 local WINDOW = "gimmick_browser"
 local FILE = "bossstrat_gimmicks.json"
 local MIDDLE = { x = 688.18, y = 73.92, z = 1997.67 }   -- HOWL_SPOT in scripts/core_settings.lua
@@ -43,6 +51,13 @@ local SHOW_SECONDS = 8
 local COLORS = { pending = 0xFF40D0FF, placed = 0xFF60FF60, failed = 0xFF6060FF }  -- ABGR
 local SHADOW = 0xFF000000
 local MARGIN = 8            -- metres around the rows where nothing can be used
+
+-- The explosive barrel (Gm04_014), and the kinds DD2gether follows while they move (MOVING_TYPES
+-- in coop/sync/gimmicks/send.lua).
+-- Each has variants: Gm80_009, Gm80_009_01...
+local THROWABLE = "THROWABLE"
+local THROWABLES = { "Gm04_014", "Gm05_057", "Gm05_061", "Gm05_062", "Gm50_000", "Gm50_040", "Gm50_041", "Gm80_009",
+    "Gm80_010", "Gm80_103", "Gm80_152", "Gm80_153", "Gm80_154", "Gm81_071", "Gm81_077", "Gm81_083" }
 
 -- Kept in _G, so F9 (which reads this file again) can still take away what the last
 -- version made.
@@ -90,6 +105,13 @@ local function player()
     local characters = sdk.get_managed_singleton("app.CharacterManager")
     local me = characters and characters:call("get_ManualPlayer")
     return me and me:call("get_Valid") and me or nil
+end
+
+-- What this player carries things with, while they carry one.
+local function carrying()
+    local me = player()
+    local carry = me and me:call("get_ObjectCarry")
+    return carry and carry:call("get_IsActive") and carry or nil
 end
 
 -- The difference between where the game draws things and where they are in the world,
@@ -172,13 +194,13 @@ pump = function(copy)
     end
     local gimmick = result:call("getComponent(System.Type)", sdk.typeof("app.GimmickBase"))
     if gimmick then
-        gimmick:call("set_IsUnbreakable", true)
+        gimmick:call("set_IsUnbreakable", not view.usable)
     end
-    copy.go, copy.state = result, "placed"
+    copy.go, copy.gimmick, copy.state = result, gimmick, "placed"
 end
 
 local function take_out(copy)
-    if copy.state == "placed" then
+    if copy.state == "placed" and copy.go:call("get_Valid") then
         destroy(copy, copy.go)
         copy.state = "removed"
     elseif copy.state == "pending" then
@@ -193,6 +215,10 @@ local function take_out(copy)
 end
 
 local function clear()
+    local carry = next(view.copies) and carrying()
+    if carry then
+        carry:call("dropObject")    -- the game must not hold something that is taken away
+    end
     for _, copy in pairs(view.copies) do
         take_out(copy)
     end
@@ -203,12 +229,21 @@ local function folder_of(path)
     return (path or ""):match("([^/]+)/[^/]+$") or "?"
 end
 
+local function is_throwable(name)
+    for _, kind in ipairs(THROWABLES) do
+        if name == kind or name:sub(1, #kind + 1) == kind .. "_" then
+            return true
+        end
+    end
+    return false
+end
+
 local function read_pages()
     local rows = json.load_file(FILE)
     if type(rows) ~= "table" or #rows == 0 then
         return nil
     end
-    local by_folder, folders = {}, {}
+    local by_folder, folders = { [THROWABLE] = {} }, {}
     for _, row in ipairs(rows) do
         local folder = folder_of(row.prefab)
         if not by_folder[folder] then
@@ -217,8 +252,12 @@ local function read_pages()
         end
         local list = by_folder[folder]
         list[#list + 1] = row
+        if is_throwable(row.name) then
+            table.insert(by_folder[THROWABLE], row)
+        end
     end
     table.sort(folders)
+    table.insert(folders, 1, THROWABLE)
     local result, size = {}, COLUMNS * ROWS
     for _, folder in ipairs(folders) do
         local list = by_folder[folder]
@@ -285,9 +324,11 @@ local function next_page(api, skip)
         show(api, "The objects were taken away. F11 starts again from the first folder")
         return
     end
+    view.usable = page.folder == THROWABLE
     lay_out(page)
     show(api, string.format("%s, page %d of %d (%d of %d in all): %d objects", page.folder, page.number, page.of,
-        view.page, #pages, #page.rows), "F11 next page, Shift+F11 next folder")
+        view.page, #pages, #page.rows), view.usable and "They can be picked up, thrown and broken"
+        or "F11 next page, Shift+F11 next folder, Ctrl+F11 use them")
 end
 
 -- The next object of the current page, alone in the middle of the arena.
@@ -303,6 +344,99 @@ local function next_single(api)
     add(row, MIDDLE.x, MIDDLE.z)
     show(api, string.format("%s, page %d of %d: object %d of %d, %s", page.folder, page.number, page.of,
         view.single, #page.rows, label_for(row)), "Alt+F11 next object, F11 back to the whole pages")
+end
+
+-- Lets the objects on show be used and broken, or not any more.
+local function switch_use(api)
+    if next(view.copies) == nil then
+        show(api, "Choose a page with F11 first: Ctrl+F11 lets its objects be used")
+        return
+    end
+    view.usable = not view.usable
+    for _, copy in pairs(view.copies) do
+        if copy.state == "placed" and copy.gimmick and copy.go:call("get_Valid") then
+            copy.gimmick:call("set_IsUnbreakable", not view.usable)
+        end
+    end
+    show(api, view.usable and "The objects can be used now. Some may crash the game" or "The objects can't be used")
+end
+
+-- What the class of an object can do, once for each class: to find out how it explodes.
+local described = {}
+local function describe(copy)
+    local class = copy.gimmick and copy.gimmick:get_type_definition()
+    local name = class and class:get_full_name()
+    if not name or described[name] then
+        return
+    end
+    described[name] = true
+    local depth = 0
+    while class and depth < 4 and class:get_full_name() ~= "app.GimmickBase" do
+        local found = {}
+        for _, method in ipairs(class:get_methods()) do
+            found[#found + 1] = method:get_name()
+        end
+        for _, field in ipairs(class:get_fields()) do
+            found[#found + 1] = "." .. field:get_name()
+        end
+        log.info("[bossstrat] browser: " .. class:get_full_name() .. " has " .. table.concat(found, " "))
+        class, depth = class:get_parent_type(), depth + 1
+    end
+end
+
+-- The state of an object that was picked up, in words.
+local function state_of(copy)
+    if not copy.go:call("get_Valid") then
+        return "gone"
+    end
+    local gimmick = copy.gimmick
+    return string.format("%s, %s, %s", copy.go:call("get_DrawSelf") and "drawn" or "not drawn",
+        gimmick and gimmick:call("get_IsBroken") and "broken" or "whole",
+        gimmick and gimmick:call("get_IsUnbreakable") and "unbreakable" or "breakable")
+end
+
+-- Tells every change in an object once it was picked up.
+local function report(copy)
+    local state = state_of(copy)
+    if state ~= copy.told then
+        copy.told = state
+        log.info(string.format("[bossstrat] browser: %s is %s, at %.1f, %.1f, %.1f", copy.label, state,
+            copy.pos.x, copy.pos.y, copy.pos.z))
+    end
+end
+
+-- Follows what happens to the objects: the names go with them, and the log tells which one was
+-- picked up or broke.
+local function follow()
+    local carry = carrying()
+    local object = carry and carry:get_field("Object")
+    local held = object and object:get_address()
+    for _, copy in pairs(view.copies) do
+        if copy.state == "placed" then
+            local valid = copy.go:call("get_Valid")
+            if not valid or copy.gimmick and copy.gimmick:call("get_IsBroken") then
+                if not copy.broken then
+                    copy.broken = true
+                    log.info("[bossstrat] browser: " .. copy.label .. " broke")
+                end
+            else
+                local world = copy.go:call("get_Transform"):call("get_UniversalPosition")
+                copy.pos = { x = world.x, y = world.y, z = world.z }
+                local mine = held == copy.go:get_address()
+                if mine and not copy.held then
+                    copy.watched = true
+                    log.info("[bossstrat] browser: " .. copy.label .. " picked up")
+                    describe(copy)
+                elseif copy.held and not mine then
+                    log.info("[bossstrat] browser: " .. copy.label .. " let go")
+                end
+                copy.held = mine
+            end
+            if copy.watched then
+                report(copy)
+            end
+        end
+    end
 end
 
 -- Starts a few at a time, once the player is in the arena; drops what is gone.
@@ -350,7 +484,9 @@ end
 function M.tick(api)
     local pressed = reframework:is_key_down(F11)
     if pressed and not down then
-        if reframework:is_key_down(ALT) then
+        if reframework:is_key_down(CTRL) then
+            switch_use(api)
+        elseif reframework:is_key_down(ALT) then
             next_single(api)
         else
             next_page(api, reframework:is_key_down(SHIFT))
@@ -358,7 +494,8 @@ function M.tick(api)
     end
     down = pressed
     advance()
-    view.blocking = among_objects()
+    follow()
+    view.blocking = not view.usable and among_objects()
     if shown_until and os.clock() > shown_until then
         shown_until = nil
         api.ui.hide(WINDOW)
@@ -369,7 +506,7 @@ function M.stop()
     clear()
     view.page = 0
     view.single = nil
-    view.blocking = false
+    view.blocking, view.usable = false, false
 end
 
 function M.draw()
@@ -381,7 +518,7 @@ function M.draw()
         return
     end
     for _, copy in pairs(view.copies) do
-        local color = COLORS[copy.state]
+        local color = not copy.broken and COLORS[copy.state]
         local dx, dz = copy.pos.x - world.x, copy.pos.z - world.z
         if color and dx * dx + dz * dz <= LABEL_DISTANCE * LABEL_DISTANCE then
             local at = draw.world_to_screen(Vector3f.new(copy.pos.x + shift.x, copy.pos.y + shift.y + LABEL_HEIGHT,

@@ -6,6 +6,8 @@
 -- folder: the folder of its file in the catalog (F10's list), to find its page again.
 
 return {
+    Gm04_014 = { name = "Explosive barrel", folder = "Prefab",
+        note = "explodes when thrown, unless made unbreakable. Gm04_014_30 does the same" },
     Gm51_296 = { name = "Chest", folder = "Prefab" },
     Gm80_001 = { name = "Treasure chest", folder = "Prefab" },
     Gm80_042_00_02 = { name = "Ox cart", folder = "Oxcart", note = "worth using" },

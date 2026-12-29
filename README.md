@@ -35,6 +35,7 @@ a player does.
 | F11 | Goes to the arena and shows the next page of objects from the F10 list, with their names. The press after the last page removes them | After F10 has been used once |
 | Shift+F11 | Skips to the next folder of objects | As F11 |
 | Alt+F11 | Shows the objects of the page one at a time | As F11 |
+| Ctrl+F11 | Lets the objects of the page be used and broken, or stops it. Some can crash the game. The first pages, of things to throw, always allow it | As F11 |
 
 In the scene before a fight, holding Space or A (Cross) for a second votes to skip it. That is part of
 the mode and is always on.
