@@ -1,5 +1,5 @@
 -- Makes the objects of a fight on this game, breaks them when the host says so and takes them away:
--- the stones of scripts/mech_pillars.lua.
+-- the stones of scripts/mech_pillars.lua and what scripts/mech_props.lua puts around the ring.
 -- api.gimmicks doesn't offer these objects, so they are made with DD2gether's own code
 -- (coop/sync/gimmicks/shared.lua), the way coop/modes/gimmicks_view.lua does it. That is not part
 -- of the api, so an update could break it.
@@ -16,8 +16,8 @@ local spawner = require("coop/sync/enemies/spawner")
 
 local M = {}
 
-local TABLES = { "pillars" }
-local OPTIONS = {}      -- of each table, by its name
+local TABLES = { "pillars", "props" }
+local OPTIONS = { props = { snapshot_seconds = 5 } }    -- as in scripts/mech_props.lua
 local PLACE_NUMBER = "SceneSetId"     -- key_for in coop/sync/gimmicks/shared.lua
 local AT_ONCE = 6               -- objects being made at the same time
 local BREAK_DAMAGE = 99999      -- what DD2gether breaks an object with
@@ -26,6 +26,7 @@ local BREAK_SECONDS = 2         -- one that isn't broken after these is taken aw
 local APART = 0.3               -- metres from where the host's lies that move ours there
 
 -- Kept in _G, so F9 (which reads this file again) can still take away what the last version made.
+-- scripts/mech_props.lua reads the host's.
 --   copies  by serial: { serial, name, key, row, state, handle, go, gimmick, use, since, soft, at }
 --           state is "waiting", "pending", "placed", "breaking", "broken", "failed" or "removed"
 --           soft: whether bodies go through it now; at: the last place the host told

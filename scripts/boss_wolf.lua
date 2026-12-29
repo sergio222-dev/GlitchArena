@@ -10,6 +10,7 @@ local common = require("core_common")
 local howl = require("mech_howl")
 local pillars = require("mech_pillars")
 local powers = require("boss_wolf_powers")
+local props = require("mech_props")
 
 local M = { settings = wolf }
 
@@ -193,13 +194,13 @@ for signal, act in pairs(powers.on_signal) do
 end
 
 -- Nothing of ours stops the wolf nor its copies while they run a player over. After a hunt the
--- stones wait for the wolf to be out of them.
+-- stones and tents wait for the wolf to be out of them.
 local function clear_way(api)
     local through = run.stampede ~= nil or powers.hunting()
     if not through and run.through then
         local at = common.boss_position(run.id)
         local clear = wolf.PILLARS.clear
-        through = at ~= nil and pillars.is_near(at, clear)
+        through = at ~= nil and (pillars.is_near(at, clear) or props.is_near(at, clear))
     end
     run.through = through
     pillars.let_through(api, through)

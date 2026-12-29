@@ -144,6 +144,32 @@ return {
     STRAY_DISTANCE = 25,    -- a player this far past the edge is brought to the circle
     STRAY_SECONDS = 10,     -- between two tries
 
+    -- What lies around the ring in every fight, for the players to pick up, throw and break. The
+    -- directions, in degrees around HOWL_SPOT, are the middles between the ways of the wolf's
+    -- stampede (its CHARGE_ANGLES), so it meets none of this unless somebody moved it.
+    PROPS = {
+        STONES = {
+            OBJECT = "Gm80_009_01",
+            ANGLES = { 20, 45.7, 71.4, 97.1, 122.9, 148.6, 200, 225.7, 251.4, 277.1, 302.9, 328.6 },
+            DISTANCES = { 17, 23, 30, 36 },     -- metres from HOWL_SPOT
+            STRAY = 1,      -- metres each one may lie away from there, so they don't look sown
+        },
+        -- Each camp takes the place of its direction's stones from `FROM` metres on. What is in it goes by
+        -- metres to the side and towards the middle, from the tent.
+        CAMPS = {
+            ANGLES = { 45.7, 122.9, 200, 328.6 }, DISTANCE = 33, FROM = 23,
+            TENT = "Gm83_139",
+            THINGS = {
+                { "Gm50_000_11", -2.8, 4 }, { "Gm50_000_99", -1.4, 4.6 }, { "Gm50_000_11", -2.4, 5.6 },
+                { "Gm50_041_31", 0.2, 5 }, { "Gm50_041_31", 0.2, 6.2 },
+                { "Gm04_014", 2, 4.4 }, { "Gm04_014", 2.8, 5.6 },    -- the explosive barrels
+            },
+        },
+        KEEP = 5,           -- metres free around where the players and the boss come in
+        BACK_SECONDS = 60,  -- until one that was broken or lost is there again
+        BACK_CLEAR = 3,     -- metres a player must be away for that
+    },
+
     -- The game's lantern: every player always has one, filled between fights (prog_lantern.lua).
     LANTERN = { FULL = 86, USED = { 87, 88, 89 } },
 

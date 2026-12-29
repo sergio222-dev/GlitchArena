@@ -9,7 +9,11 @@ return {
     Gm04_014 = { name = "Explosive barrel", folder = "Prefab",
         note = "explodes when thrown, unless made unbreakable. Gm04_014_30 does the same" },
     Gm51_296 = { name = "Chest", folder = "Prefab" },
+    Gm50_000_11 = { name = "Crate", folder = "Prefab" },
+    Gm50_000_99 = { name = "Crate", folder = "Prefab" },
+    Gm50_041_31 = { name = "Jar", folder = "BarTest" },
     Gm80_001 = { name = "Treasure chest", folder = "Prefab" },
+    Gm80_009_01 = { name = "Stone", folder = "Prefab", note = "can be picked up and thrown" },
     Gm80_042_00_02 = { name = "Ox cart", folder = "Oxcart", note = "worth using" },
     Gm80_076 = { name = "Ladder", folder = "Prefab",
         note = "does not work as expected: a floor appears halfway up the ladder" },
@@ -22,4 +26,5 @@ return {
     Gm81_103 = { name = "Violet column of light", folder = "Prefab",
         note = "looks good for a boss mechanic" },
     Gm83_128_30 = { name = "Dark orb with an aura", folder = "Prefab" },
+    Gm83_139 = { name = "Tent", folder = "Camp" },
 }

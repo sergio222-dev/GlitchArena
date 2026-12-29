@@ -4,6 +4,7 @@
 local settings = require("core_settings")
 local common = require("core_common")
 local move_runner = require("coop/forge/move_runner")
+local props = require("mech_props")
 
 local M = {}
 
@@ -17,6 +18,7 @@ function M.stop(api)
     up, strays = false, {}
     api.state.table("arena"):remove("now")
     common.despawn_all(api.gimmicks, POST_TAG)
+    props.stop(api)
 end
 
 function M.chest_spot()
@@ -41,11 +43,13 @@ local function raise(api, chara)
     api.state.table("arena"):set("now", {
         x = middle.x, z = middle.z, radius = settings.ARENA_RADIUS, scale = settings.ARENA_POST_SCALE,
     })
+    props.raise(api, chara)
     api.log.info(string.format("arena closed with %d of %d posts", placed, settings.ARENA_POSTS))
 end
 
 -- Holds the enemies, and brings back players who are too far away to be pushed.
 function M.tick(api, dt)
+    props.tick(api, dt)
     local middle = settings.HOWL_SPOT
     for _, tag in ipairs({ common.BOSS_TAG, common.MINION_TAG }) do
         for id in api.enemies.each(tag) do
