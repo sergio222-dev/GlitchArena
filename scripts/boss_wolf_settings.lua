@@ -146,7 +146,7 @@ return {
 
     -- Around it: nothing up to `near` metres, then more and more up to `full`, where it
     -- takes all its damage. It ends at `radius`.
-    HEAT = { damage = 1000, near = 5, full = 11, radius = 16 },
+    HEAT = { damage = 1000, near = 5, full = 9, radius = 12 },
 
     -- It lands where the `targets` farthest players stood, once on each, and its fire stays.
     SPIT = {
