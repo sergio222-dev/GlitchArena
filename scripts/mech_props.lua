@@ -20,6 +20,7 @@ local OUTSIDE = 6           -- metres past the arena's edge, too
 local rows = {}             -- what each one's row in the table holds, by its number
 local last = {}             -- where each one was at the last check, by its number
 local since = 0             -- seconds since the last check
+local kept = {}             -- places without loose things: { x, z, radius }
 
 local function shared(api)
     return api.state.table("props", OPTIONS)
@@ -45,9 +46,21 @@ local function change(api, n, values)
     shared(api):set(tostring(n), row)
 end
 
+local function is_kept(spot)
+    for _, free in ipairs(kept) do
+        if distance(spot, free) < free.radius then
+            return true
+        end
+    end
+    return false
+end
+
 local function add(api, chara, object, x, z, fixed)
     local y = common.floor_height(chara, x, z)
     local spot = { x = x, z = z }
+    if not fixed and is_kept(spot) then
+        return false
+    end
     if not y or distance(spot, place.now.landing) < PROPS.KEEP or distance(spot, place.now.boss) < PROPS.KEEP then
         return false
     end
@@ -118,9 +131,10 @@ function M.set_damage(api, boss)
     })
 end
 
--- `chara`: any body in the arena.
-function M.raise(api, chara)
+-- `chara`: any body in the arena. `free`: maybe places to leave without loose things, { x, z, radius } each.
+function M.raise(api, chara, free)
     clear(api)
+    kept = free or {}
     local stones, camps = add_stones(api, chara), add_camps(api, chara)
     api.log.info(string.format("props: %d stones and %d camps, %d objects", stones, camps, #rows))
 end

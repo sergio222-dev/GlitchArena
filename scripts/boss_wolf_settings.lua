@@ -189,6 +189,20 @@ return {
         clear = 5,          -- metres the wolf must be away after a hunt for them to stop it again
     },
 
+    -- The rock on a pillar that a player pushes onto the wolf. It stands from the start of the
+    -- fight, with one rock for all of it (mech_tower.lua). The game itself moves the rock. What its blow does is in settings.PROPS.HITS. Distances are metres from the pillar's middle, away from the ladder.
+    ROCK = {
+        PILLAR = "Gm62_100", OBJECT = "Gm80_019_01", LADDER = "Gm80_089",
+        SIZE = { low = -0.1, high = 4.1 },  -- the rock's, from the point it is placed by; measured again each time
+        -- Where the pillar stands in the wolf's arena, as core_arenas.lua measures, and the angle its rock
+        -- falls towards. `clear`: metres around it and around the blow without loose stones.
+        SPOT = { angle = 221, distance = 13, towards = 44, clear = 3.5 },
+        BACKS = { 1.2, 0.9, 0.6, 0.3, 0 },  -- where it is tried, in order, until it stays up by itself
+        lands = 4,          -- about where it comes down
+        radius = 2.5,       -- metres around there, for the circle on the floor
+        speed = 3,          -- metres per second it has to come down at to count as a blow
+    },
+
     -- The howls, by the signal their move in enemies/alpha_wolf.json sends.
     --   breaks  which of the PILLARS it breaks when it lands; they still cover from it
     --   seconds the countdown: change it together with the "speed" of the move

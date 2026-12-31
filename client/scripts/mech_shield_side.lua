@@ -18,6 +18,7 @@ local M = {}
 
 local ENEMY = "alpha_wolf"
 local SIDE = 1              -- 1 is its left, -1 its right: change it when the shield moves
+local ROCK = "gm80_019_01"  -- the one thing that no shield stops
 local HALF_ANGLE = 60       -- degrees it covers to each side of straight out from the flank
 
 local BOUNCE = "RepelledM"  -- also RepelledS and RepelledL: a shorter and a longer one
@@ -51,7 +52,16 @@ local function own_player()
     return player and player:call("get_Valid") and player or nil
 end
 
+-- The rock that falls off a pillar comes from above.
+local function is_rock(info)
+    local object = info["<AttackGameObject>k__BackingField"]
+    return object ~= nil and object:call("get_Valid") and string.lower(object:call("get_Name")) == ROCK
+end
+
 local function is_blocked(hit, info)
+    if is_rock(info) then
+        return false
+    end
     local body = hit:get_field("<CachedCharacter>k__BackingField")
     local definition = body and look.definition(body)
     if not definition then

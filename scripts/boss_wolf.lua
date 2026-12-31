@@ -12,6 +12,7 @@ local howl = require("mech_howl")
 local pillars = require("mech_pillars")
 local powers = require("boss_wolf_powers")
 local props = require("mech_props")
+local tower = require("mech_tower")
 
 local M = { settings = wolf }
 
@@ -81,6 +82,10 @@ local function clear_way(api)
     pillars.let_through(api, through)
 end
 
+function M.kept_free()
+    return tower.kept_free(wolf.ROCK)
+end
+
 function M.start(api, id)
     run = { id = id }
     powers.start(api, id)
@@ -92,16 +97,19 @@ function M.tick(api, dt)
         if chara then
             run.raised = true
             pillars.raise(api, chara, wolf.PILLARS)
+            tower.raise_at_spot(api, chara, wolf.ROCK)
         end
     end
     howl.tick(api, dt)
     powers.tick(api, dt, howl.running())
     clear_way(api)
+    tower.tick(api, dt, run.id, wolf)
 end
 
 function M.stop(api)
     howl.stop(api)
     pillars.stop(api)
+    tower.stop(api)
     powers.stop(api)
 end
 

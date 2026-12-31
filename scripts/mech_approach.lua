@@ -27,8 +27,8 @@ local function set_ai(chara, on)
     end
 end
 
--- Late in the frame, when the game's characters are done updating.
-local function set_ai_late(id, on)
+-- Turns an enemy's own mind on or off. Late in the frame, when the game's characters are done updating.
+function M.set_ai(id, on)
     frame_queue.post_late("bossstrat:approach", function()
         local _, chara = common.boss_position(id)
         if chara and safe_state.safe_to_write() then
@@ -56,7 +56,7 @@ local function finish(api, chara, why)
     if chara and run.boss.settings.WAIT_MOVE then
         move_runner.editor(chara, { kind = "stop" })
     elseif chara then
-        set_ai_late(run.id, true)
+        M.set_ai(run.id, true)
     end
     api.log.info("approach: the fight begins, " .. why)
     M.stop()
@@ -81,7 +81,7 @@ function M.tick(api, dt)
     end
     local move = run.boss.settings.WAIT_MOVE
     if not move then
-        set_ai_late(run.id, false)
+        M.set_ai(run.id, false)
     elseif not move_runner.in_move(chara) then
         move_runner.editor(chara, { kind = "play", move = move })
     end

@@ -33,7 +33,7 @@ In the lists below a file is in `client/scripts/` unless it says `scripts/`.
 | Watching or changing a function of the game. Always this, never `sdk.hook`, so that DD2gether and the mode do not get in each other's way | `core/hook_registry` | Everything in section 3 marked with (h) |
 | Doing something at a safe moment of the frame | `core/frame_queue`, `core/hook_lane`, `core/safe_state` | Whatever writes to the game |
 | Playing or stopping the moves of a boss or a player | `forge/move_runner`, `forge/turning`, `modes/skill_runner` | The bosses, `mech_*`, `skill_*`, both `scene_intro` |
-| Finding floor and walls | `core/raycast` | `hub_trophies`, `scene_intro`, `scripts/core_common`, `scripts/hub_room`, `dev_*` |
+| Finding floor and walls | `core/raycast` | `hub_trophies`, `scene_intro`, `scripts/core_common`, `scripts/hub_room`, `dev_*`, `scripts/dev_rock_test` |
 | Finding the body of an enemy or a player | `forge/look`, `modes/unit_bodies`, `sync/enemies/lookup`, `sync/puppet_bodies/access` | `hub_peaceful`, `mech_enmity`, `mech_monolith`, `mech_shield_side`, `scene_intro`, `dev_dye`, `dev_hate`, `scripts/core_common`, `scripts/hub_npc`, `scripts/mech_enmity` |
 | The golem's body parts | `sync/enemies/unit_scales` | `scripts/boss_golem_body` |
 | Places in the world, and spells only to look at | `sync/shells/shared`, `sync/shells/cast` | `hub_seat`, `mech_blast`, `hub_quiet_circles`, `scripts/hub_room` |
@@ -71,6 +71,8 @@ In the lists below a file is in `client/scripts/` unless it says `scripts/`.
 | Attack and defence in a fight of a lower level (h) | It can only add to them | `prog_level_sync` | `EquipParam` |
 | Finding a body near a place | It gives ids and places, not the body | `mech_blast`, `mech_monolith`, `scripts/hub_room`, `scripts/scene_intro` | `CharacterManager`, `EnemyManager` |
 | What a thrown object takes from the boss (h) | It cannot change a hit | `mech_throws` | `HitController`, `GimmickBase` |
+| The blow of a tower's rock when a guest pushed it | It cannot hurt an enemy nor ask for a reaction | `scripts/mech_rock` | `HitController`, `DmgReaction` |
+| Showing in every game the fall that one of them works out | It does not share where a loose object of ours is | `mech_rock_fall` | `via.dynamics.RigidBodySet`, `CharacterManager` |
 | Letting the wolf run through the objects of the fight | Its objects are always solid | `mech_solid` | `via.physics.Colliders`, `CompositeColliderSet` |
 | Objects that can be picked up and broken (h) | It places them unbreakable | `mech_objects`, `dev_gimmick_browser` | `InteractiveObject`, `GimmickBase`, `ObjectCarry` |
 | Test keys and their files | They are ours alone | `dev_*` | `reframework:is_key_down`, `json` |

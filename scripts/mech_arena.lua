@@ -26,7 +26,8 @@ function M.chest_spot()
     return chest_spot or place.now.middle
 end
 
-local function raise(api, chara)
+-- Closes the arena in use and puts out what lies in it. `chara`: any body there. `free`: as in mech_props.lua.
+function M.raise(api, chara, free)
     up = true
     chest_spot = common.floor_spot(chara, place.now.chest.angle, place.now.chest.distance)
     local middle, wanted = place.now.middle, place.now.radius + settings.ARENA_POST_GAP
@@ -44,12 +45,12 @@ local function raise(api, chara)
     api.state.table("arena"):set("now", {
         x = middle.x, z = middle.z, radius = place.now.radius, scale = settings.ARENA_POST_SCALE,
     })
-    props.raise(api, chara)
+    props.raise(api, chara, free)
     api.log.info(string.format("arena closed with %d of %d posts", placed, settings.ARENA_POSTS))
 end
 
--- Holds the enemies, and brings back players who are too far away to be pushed.
-function M.tick(api, dt)
+-- Holds the enemies, and brings back players who are too far away to be pushed. `free`: as in M.raise.
+function M.tick(api, dt, free)
     props.tick(api, dt)
     local middle = place.now.middle
     for _, tag in ipairs({ common.BOSS_TAG, common.MINION_TAG }) do
@@ -57,7 +58,7 @@ function M.tick(api, dt)
             local at, chara = common.boss_position(id)
             if at then
                 if not up then
-                    raise(api, chara)
+                    M.raise(api, chara, free)
                 end
                 local dx, dz = at.x - middle.x, at.z - middle.z
                 local distance = math.sqrt(dx * dx + dz * dz)

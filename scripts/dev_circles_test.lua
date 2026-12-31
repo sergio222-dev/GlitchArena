@@ -7,7 +7,7 @@ local common = require("core_common")
 
 local M = {}
 
-local F5 = 0x74
+local F5, SHIFT = 0x74, 0x10   -- Shift+F5 is dev_rock_test.lua's
 local SIZES = { 4, 6, 9, 12, 18, 25 }   -- metres
 local POSTS = 8                         -- green circles around the edge
 local COLOR, POST_COLOR = 0xFFFF6A00, 0xFF30FF30
@@ -38,7 +38,7 @@ end
 
 function M.tick(api)
     local pressed = reframework:is_key_down(F5)
-    if pressed and not down and api.players.count() == 1 then
+    if pressed and not down and not reframework:is_key_down(SHIFT) and api.players.count() == 1 then
         local me = api.players.all()[1]
         if step == #SIZES then
             M.stop(api)

@@ -5,6 +5,7 @@
 -- the big attacks, in client/scripts/.
 --
 -- A boss's file returns: settings, start(api, id), tick(api, dt), stop(api),
+-- kept_free() if some places are to be left without loose stones (mech_props.lua),
 -- wait(id, dt) if it needs something while it waits for the fight (mech_approach.lua),
 -- and what its moves' signals do: once (by signal, once in a fight) and
 -- on_signal.
@@ -33,6 +34,7 @@ local trophies = require("prog_trophies")
 local skip = require("dev_skip")    -- F6, for testing
 local circles_test = require("dev_circles_test")    -- F5, for testing
 local tools = require("dev_tools")    -- whether those keys work
+local rock_test = require("dev_rock_test")    -- Shift+F5, for the rock that falls from a pillar
 local places = require("dev_places")    -- Shift+F8, for finding a place for a fight
 local to_ring = require("dev_to_ring")    -- F11, with client/scripts/dev_gimmick_browser.lua
 local room = require("hub_room")
@@ -361,6 +363,7 @@ function M.on_tick(api, dt)
     trophies.tick(api)
     if tools.shown() then
         circles_test.tick(api)
+        rock_test.tick(api, dt, run.phase == "circle")
         to_ring.tick(api)
         places.tick(api, run.phase == "circle")
     end
@@ -412,7 +415,7 @@ function M.on_tick(api, dt)
             end
             enmity.tick(api, dt)
             run.boss.tick(api, dt)
-            arena.tick(api, dt)
+            arena.tick(api, dt, run.boss.kept_free and run.boss.kept_free())
             meter.tick(api, dt)
         end
     elseif run.phase == "result" then

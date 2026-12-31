@@ -164,6 +164,9 @@ return {
             gm50_000_99 = { damage = 0.03, stagger = 0.05 },
             gm50_041_31 = { damage = 0.03, stagger = 0.05 },    -- jar
             gm04_014 = { damage = 0.08, stagger = 0.15 },       -- explosive barrel
+            -- The big rock pushed off a pillar (ROCK in boss_wolf_settings.lua): one blow each, that always
+            -- knocks down and that no shield stops.
+            gm80_019_01 = { damage = 0.25, knockdown = true },
         },
         -- The most that any other object of the game fills of what staggers the boss.
         MOST_STAGGER = 0.1,

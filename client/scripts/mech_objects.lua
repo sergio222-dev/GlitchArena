@@ -4,8 +4,8 @@
 -- (coop/sync/gimmicks/shared.lua), the way coop/modes/gimmicks_view.lua does it. That is not part
 -- of the api, so an update could break it.
 --
--- A `fixed` object can't be broken nor used by anyone, and lets bodies through while the wolf runs
--- (table "passable"). The rest can be picked up, thrown and broken: DD2gether shares that for most
+-- A `fixed` object can't be broken, nor used by anyone unless it is `usable` too, and lets bodies through while the wolf runs
+-- (table "passable") unless it `stays`, as what holds something up. The rest can be picked up, thrown and broken: DD2gether shares that for most
 -- kinds, and here every game breaks its own once one of them did, and puts it where the host's lies.
 
 local frame_queue = require("coop/core/frame_queue")
@@ -23,6 +23,9 @@ local AT_ONCE = 6               -- objects being made at the same time
 local BREAK_DAMAGE = 99999      -- what DD2gether breaks an object with
 local CLEAR = 3                 -- metres this player must be away for one to be solid again
 local BREAK_SECONDS = 2         -- one that isn't broken after these is taken away
+local LADDER = "app.Gm80_076"
+local LENGTH_SECONDS = 1        -- for the game to put a ladder together
+local LENGTH_OFF = 0.5          -- metres its length may differ from what was asked
 local APART = 0.3               -- metres from where the host's lies that move ours there
 
 -- Kept in _G, so F9 (which reads this file again) can still take away what the last version made.
@@ -112,25 +115,78 @@ local function size_of(go, scale)
         (high.z - low.z) * scale)
 end
 
+-- A ladder of the game (app.Gm80_076) is a foot, a top with a landing and as many pieces between them
+-- as its length asks for, in metres. One made here comes 1 m long, and is told its length (`top`) as
+-- soon as it is there. The game puts a ladder together a moment after it is made; one that was
+-- already is put together again.
+local function ladder_of(copy)
+    return copy.go:call("getComponent(System.Type)", sdk.typeof(LADDER))
+end
+
+local function climb_height(ladder)
+    return ladder:get_field("<SurfaceTop>k__BackingField").y - ladder:get_field("<SurfaceBottom>k__BackingField").y
+end
+
+local function set_length(copy)
+    local ladder = ladder_of(copy)
+    if not ladder then
+        say(copy, "is not a ladder that can be made longer")
+        return
+    end
+    local ready = ladder:get_field("IsSetup")
+    ladder:call("set_Length(System.Int32)", copy.row.top)
+    copy.length_since = os.clock()
+    say(copy, string.format("is told to be %d m long, it was %s; length %s", copy.row.top,
+        ready and "put together already" or "not put together yet", tostring(ladder:call("get_Length"))))
+end
+
+-- Each step goes to the log before it is taken, so that a crash points at it.
+local function put_together(copy)
+    if copy.state ~= "placed" or not copy.go:call("get_Valid") then
+        return
+    end
+    local ladder = ladder_of(copy)
+    for _, step in ipairs({ "setupModel", "setInfo" }) do
+        say(copy, "calls " .. step)
+        ladder:call(step)
+    end
+    say(copy, string.format("can be climbed for %.2f m after that", climb_height(ladder)))
+end
+
+local function check_length(copy)
+    if not copy.length_since or os.clock() - copy.length_since < LENGTH_SECONDS then
+        return
+    end
+    copy.length_since = nil
+    local height = climb_height(ladder_of(copy))
+    say(copy, string.format("can be climbed for %.2f m of %d", height, copy.row.top))
+    if math.abs(height - copy.row.top) > LENGTH_OFF then
+        frame_queue.post_spawn_pre(label_of(copy) .. ":length", function() put_together(copy) end)
+    end
+end
+
 local function finish(copy, go)
     local scale = copy.row.scale
     copy.go, copy.state = go, "placed"
     copy.gimmick = go:call("getComponent(System.Type)", sdk.typeof("app.GimmickBase"))
     if copy.gimmick then
-        copy.gimmick:call("set_IsUnbreakable", copy.row.fixed == true)
+        copy.gimmick:call("set_IsUnbreakable", copy.row.fixed == true and not copy.row.natural)
         -- Every crate and jar comes with the same number, by which DD2gether would take one for
         -- another in the other games. Without it, it tells them apart by their place.
         if copy.gimmick:get_field(PLACE_NUMBER) ~= 0 then
             copy.gimmick:set_field(PLACE_NUMBER, 0)
         end
     end
-    local use = copy.row.fixed and go:call("getComponent(System.Type)", sdk.typeof("app.InteractiveObject"))
+    local use = copy.row.fixed and not (copy.row.usable or copy.row.natural) and go:call("getComponent(System.Type)", sdk.typeof("app.InteractiveObject"))
     if use then
         copy.use = use:get_address()
         view.uses[copy.use] = true
     end
     if scale ~= 1 then
         go:call("get_Transform"):call("set_LocalScale", Vector3f.new(scale, scale, scale))
+    end
+    if copy.row.top then
+        set_length(copy)
     end
     say(copy, "stands, " .. size_of(go, scale) .. (copy.gimmick and "" or ", not a gimmick"))
 end
@@ -235,6 +291,16 @@ local function set_soft(api, copy, soft)
     say(copy, string.format("%s (%d parts)", soft and "lets bodies through" or "is solid again", parts))
 end
 
+-- One whose row says `natural` is left to the game: its weight, what pushes it and what breaks it.
+local function follow_natural(copy)
+    if is_broken(copy) then
+        copy.state = "broken"
+        say(copy, "broke by itself")
+    elseif copy.row.broken then
+        start_breaking(copy)
+    end
+end
+
 local function follow_fixed(api, copy, soft)
     if not copy.go:call("get_Valid") then
         say(copy, "went with the area")
@@ -242,7 +308,8 @@ local function follow_fixed(api, copy, soft)
     elseif copy.row.broken then
         start_breaking(copy)
     else
-        set_soft(api, copy, soft)
+        check_length(copy)
+        set_soft(api, copy, soft and not copy.row.stays)
     end
 end
 
@@ -284,6 +351,8 @@ end
 local function follow(api, copy, soft)
     if copy.state == "breaking" then
         check_broken(copy)
+    elseif copy.state == "placed" and copy.row.natural then
+        follow_natural(copy)
     elseif copy.state == "placed" and copy.row.fixed then
         follow_fixed(api, copy, soft)
     elseif copy.state == "placed" then

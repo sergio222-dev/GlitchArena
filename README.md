@@ -26,6 +26,8 @@ a player does.
 | F3 | Shows how much hate the game has the boss hold against each player, and whom it is really after. Below, its stagger and knockdown by part of the body. It all goes to the log too | On the host, in a fight |
 | F4 | Records your character's looks, gear and pose, for the simulated player. Stand still with the weapon away | Any time |
 | F5 | Draws a lava pool on the floor, larger with each press, with green circles where its edge should be. The press after the last size removes it | Alone |
+| Shift+F5 | Tests the rock that falls on the wolf. In the wolf's ring it puts up the ring of the fight, the tower at its place with the rock on top, and a wolf that stands still. Climb up and push the rock: the game moves it, and the screen tells the HP the wolf lost and whether it fell. The next press clears it, to start over. Leaving the arena takes the ring away | Alone, between fights |
+| Ctrl+Shift+F5 | Chooses another place for that tower: circles show where it would go, ahead of you, in red where it does not fit. Shift+F5 builds it there | As Shift+F5 |
 | F6 | Lowers the boss's HP to where its next phase begins, and after the last phase to almost nothing | Alone, in a fight |
 | F7 | Makes you immune, or ends it. The screen shows the damage each hit would have done | Alone |
 | F8 | Notes where you stand and how much open floor there is around you | Any time |
