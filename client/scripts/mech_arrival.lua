@@ -8,11 +8,13 @@ local landing_jump = require("skill_landing_jump")
 local M = {}
 
 local ARRIVED = 5       -- metres from the trip's end that count as being there
+local STOOD = 0.5       -- metres; whoever moved more than this since they were turned looks where they want
 -- app.CameraManager's ResetOption: ImmediateTerrainCorrection (2) and ForceApply (4)
 local CAMERA_RESET = 6
 
 local handled = 0       -- the last trip that needs nothing more
 local turning           -- the trip whose player is being turned, or nil
+local left              -- once turned, until the game is done with the trip: { id, x, z }, where they stood
 local camera_works = true
 
 local function is_near(a_x, a_z, b_x, b_z, metres)
@@ -23,7 +25,13 @@ local function is_over(trip)
     return trip.state ~= "queued" and trip.state ~= "running"
 end
 
-local function camera_behind(api)
+local function own_player()
+    local characters = sdk.get_managed_singleton("app.CharacterManager")
+    local player = characters and characters:call("get_ManualPlayer")
+    return player and player:call("get_Valid") and player or nil
+end
+
+function M.camera_behind(api)
     if not camera_works then
         return
     end
@@ -38,9 +46,8 @@ end
 
 -- Whether the player is there and was turned.
 local function turn(trip, ring)
-    local characters = sdk.get_managed_singleton("app.CharacterManager")
-    local player = characters and characters:call("get_ManualPlayer")
-    if not (player and player:call("get_Valid")) then
+    local player = own_player()
+    if not player then
         return false
     end
     local at = player:call("get_Transform"):call("get_UniversalPosition")
@@ -51,14 +58,43 @@ local function turn(trip, ring)
     return true
 end
 
+-- Turns this game's own player towards a place of the world.
+function M.look_at(x, z)
+    local player = own_player()
+    if player then
+        local at = player:call("get_Transform"):call("get_UniversalPosition")
+        landing_jump.face(player, math.deg(math.atan(x - at.x, z - at.z)))
+    end
+end
+
+-- The game ends the trip some 2 seconds after it lets go of the player, and can turn them back then.
+local function turn_again(api, trip, ring)
+    if not left or trip.id == left.id and not is_over(trip) then
+        return
+    end
+    local stood, player = left, own_player()
+    left = nil
+    if trip.id == stood.id and ring and player then
+        local at = player:call("get_Transform"):call("get_UniversalPosition")
+        if is_near(at.x, at.z, stood.x, stood.z, STOOD) then
+            M.look_at(ring.x, ring.z)
+            M.camera_behind(api)
+            api.log.info("arrival: still facing the ring once the trip is over")
+        end
+    end
+end
+
 -- The player is held turned from the moment they are there until the game's trip ends,
 -- because the trip can still turn them back.
 function M.tick(api)
     local trip = connect_warp.status()
+    local ring = api.state.table("place"):get("now")    -- scripts/core_place.lua
+    if trip then
+        turn_again(api, trip, ring)
+    end
     if not trip or trip.id <= handled then
         return
     end
-    local ring = api.state.table("place"):get("now")    -- scripts/core_place.lua
     if not ring or trip.owner ~= "mode" or not is_near(trip.p[1], trip.p[3], ring.x, ring.z, ring.radius) then
         handled = trip.id
         return
@@ -67,10 +103,15 @@ function M.tick(api)
     local last = turned and trip.ended or is_over(trip)
     if turned and (last or turning ~= trip.id) then
         turning = trip.id
-        camera_behind(api)
+        M.camera_behind(api)
     end
     if last then
         handled = trip.id
+        local player = turned and not is_over(trip) and own_player()
+        if player then
+            local at = player:call("get_Transform"):call("get_UniversalPosition")
+            left = { id = trip.id, x = at.x, z = at.z }
+        end
         api.log.info("arrival: " .. (turned and "facing the ring" or "not turned, the trip " .. trip.state))
     end
 end

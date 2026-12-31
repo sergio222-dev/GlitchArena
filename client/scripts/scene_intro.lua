@@ -1,6 +1,7 @@
 -- Films the scene before a fight (scripts/scene_intro.lua) on this player's game: its camera, the
 -- subtitles in the language of this game, and no controls nor game interface until the
--- fight. Every game films it on its own, from the line the host says it is.
+-- fight. Meanwhile this player is turned to the boss, so that they have it in front when the scene ends.
+-- Every game films it on its own, from the line the host says it is.
 --
 -- The camera is only touched just before LockScene. Later in the frame (BeginRendering) the
 -- game marks it as changed but never updates it again: the view freezes, even after the scene
@@ -10,6 +11,7 @@ local language = require("core_language")
 local look = require("coop/forge/look")
 local owner = require("coop/gui/input_owner")
 local raycast = require("coop/core/raycast")
+local arrival = require("mech_arrival")
 local landing_jump = require("skill_landing_jump")
 
 local M = {}
@@ -34,6 +36,9 @@ local ended         -- a film whose camera is still to be given back
 local failed        -- the error that ended this scene's film
 local pressed, asked = 0, false     -- seconds the button is held, and whether the host knows
 local hiding = false
+local boss_at       -- where the boss was last seen in the scene, { x, z }
+local look_left = 0 -- frames in which the player is still turned to it once the scene is over
+local LOOK_FRAMES = 3   -- the game's camera is given back in the first
 
 local function find_body(enemy)
     local manager = sdk.get_managed_singleton("app.EnemyManager")
@@ -214,7 +219,32 @@ local function read_skip(api, dt)
     end
 end
 
+local function look_at_boss()
+    local body = film and film.body or not boss_at and find_body(now.enemy)
+    if body and body:call("get_Valid") then
+        local at = body:call("get_Transform"):call("get_UniversalPosition")
+        boss_at = { x = at.x, z = at.z }
+    end
+    if boss_at then
+        arrival.look_at(boss_at.x, boss_at.z)
+    end
+end
+
+-- With the camera behind the player.
+local function look_after(api)
+    if look_left > 0 and boss_at then
+        look_left = look_left - 1
+        arrival.look_at(boss_at.x, boss_at.z)
+        if look_left == 0 then
+            arrival.camera_behind(api)
+            boss_at = nil
+            api.log.info("scene: the player looks at the boss")
+        end
+    end
+end
+
 function M.stop(api)
+    look_left = 0
     now, failed, pressed, asked = nil, nil, 0, false
     release()
     if api then
@@ -228,7 +258,9 @@ function M.tick(api, dt)
     if not line then
         if now then
             M.stop(api)
+            look_left = LOOK_FRAMES
         end
+        look_after(api)
         return
     end
     if not now or now.scene ~= line.scene then
@@ -241,6 +273,7 @@ function M.tick(api, dt)
         close_film()
     end
     prepare(api)
+    look_at_boss()
     hiding = true
     owner.claim(CLAIM, { camera = true, menu = true, character = "hold" })
     show_hint(api)

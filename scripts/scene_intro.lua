@@ -126,6 +126,17 @@ local function go_to(api, n)
     run.n, run.left = n, run.script.lines[n].seconds
 end
 
+-- Turns it to the players, once it stands. Also for the wait after the scene (mech_approach.lua).
+function M.face_players(api, chara, at, dt)
+    local players = common.standing_players(api)
+    local pid = common.nearest_player(players, at)
+    for _, player in ipairs(players) do
+        if player.pid == pid then
+            common.turn_to(chara, at, player.pos, TURN_SPEED * dt)
+        end
+    end
+end
+
 -- Walks it towards the middle, up to the arena's `halt`, and then keeps it there: a body in a move doesn't act on its own.
 local function act(api, chara, at, dt)
     local dx, dz = place.now.middle.x - at.x, place.now.middle.z - at.z
@@ -143,6 +154,8 @@ local function act(api, chara, at, dt)
     if run.walking then
         move_runner.push_root(chara, dx / away * step, dz / away * step, 0)
         common.turn_to(chara, at, place.now.middle, TURN_SPEED * dt)
+    else
+        M.face_players(api, chara, at, dt)
     end
 end
 

@@ -9,6 +9,7 @@ local common = require("core_common")
 local body = require("boss_golem_body")
 local frame_queue = require("coop/core/frame_queue")
 local move_runner = require("coop/forge/move_runner")
+local intro = require("scene_intro")
 local safe_state = require("coop/core/safe_state")
 
 local M = {}
@@ -84,6 +85,9 @@ function M.tick(api, dt)
         M.set_ai(run.id, false)
     elseif not move_runner.in_move(chara) then
         move_runner.editor(chara, { kind = "play", move = move })
+    end
+    if run.boss.settings.INTRO then
+        intro.face_players(api, chara, at, dt)
     end
     if run.boss.wait then
         run.boss.wait(run.id, dt)
