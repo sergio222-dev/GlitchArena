@@ -24,7 +24,7 @@ function M.raise(api, chara, rules)
             pillars[n] = {
                 object = rules.OBJECT, scale = rules.scale, x = spot.x, y = spot.y, z = spot.z,
                 yaw = math.atan(middle.x - spot.x, middle.z - spot.z), broken = false,
-                fixed = true, gen = 1,
+                fixed = true,
             }
             rows(api):set(tostring(n), pillars[n])
             api.log.info(string.format("pillar %d at %.1f, %.1f, %.1f", n, spot.x, spot.y, spot.z))

@@ -270,7 +270,7 @@ local function follow_loose(api, copy)
         copy.state = "broken"
         say(copy, "broke here")
         if not is_host and not copy.row.broken then
-            api.mailbox.send(host, "prop_broke", { key = copy.key, gen = copy.row.gen })
+            api.mailbox.send(host, "prop_broke", { key = copy.key })
         end
     elseif not carrying(copy) then
         if copy.row.broken then
@@ -293,7 +293,7 @@ end
 
 -- Whether what was made for `old` no longer serves for `row`: another fight's, or one put back.
 local function is_other(old, row)
-    return row == nil or row.gen ~= old.gen or row.x ~= old.x or row.z ~= old.z or old.broken and not row.broken
+    return row == nil or row.x ~= old.x or row.z ~= old.z or old.broken and not row.broken
 end
 
 -- Starts a few at a time, in the order they were asked for.

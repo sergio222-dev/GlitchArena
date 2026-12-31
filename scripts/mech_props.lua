@@ -1,7 +1,7 @@
 -- What lies around the ring in every fight (settings.PROPS): stones all over it, and camps with a
--- tent, crates, jars and explosive barrels. What gets broken or lost comes back after a while. Each
--- game makes its own (client/scripts/mech_objects.lua); this says where they are and which are
--- broken, by looking at the host's. Runs on the host only.
+-- tent, crates, jars and explosive barrels. What gets broken or lost is gone until the next fight.
+-- Each game makes its own (client/scripts/mech_objects.lua); this says where they are and which
+-- are broken, by looking at the host's. Runs on the host only.
 
 local settings = require("core_settings")
 local common = require("core_common")
@@ -17,7 +17,6 @@ local FALLEN = 6            -- metres under its place that count as lost
 local OUTSIDE = 6           -- metres past the arena's edge, too
 
 local rows = {}             -- what each one's row in the table holds, by its number
-local back = {}             -- seconds until a broken one is there again, by its number
 local last = {}             -- where each one was at the last check, by its number
 local since = 0             -- seconds since the last check
 
@@ -54,7 +53,7 @@ local function add(api, chara, object, x, z, fixed)
     local n, middle = #rows + 1, settings.HOWL_SPOT
     rows[n] = {}
     change(api, n, {
-        object = object, scale = 1, gen = 1, broken = false, fixed = fixed or false,
+        object = object, scale = 1, broken = false, fixed = fixed or false,
         x = round(x), y = round(y), z = round(z),
         yaw = round(fixed and math.atan(middle.x - x, middle.z - z) or math.random() * 2 * math.pi),
     })
@@ -103,7 +102,7 @@ local function clear(api)
     for n in ipairs(rows) do
         shared(api):remove(tostring(n))
     end
-    rows, back, last = {}, {}, {}
+    rows, last = {}, {}
 end
 
 -- What the objects take from this boss (client/scripts/mech_throws.lua). It goes by the HP it has
@@ -136,16 +135,7 @@ end
 local function lose(api, n, how)
     api.log.info(string.format("prop %d (%s) %s", n, rows[n].object, how))
     change(api, n, { broken = true })
-    back[n], last[n] = PROPS.BACK_SECONDS, nil
-end
-
-local function is_free(api, row)
-    for _, player in ipairs(api.players.all()) do
-        if player.pos and distance(player.pos, row) < PROPS.BACK_CLEAR then
-            return false
-        end
-    end
-    return true
+    last[n] = nil
 end
 
 -- What became of the host's own: it broke, fell out of the ring or lies somewhere else.
@@ -175,7 +165,6 @@ function M.tick(api, dt)
     if since < CHECK_SECONDS then
         return
     end
-    local passed = since
     since = 0
     local mine = {}
     for _, copy in pairs((_G.__bossstrat_objects or { copies = {} }).copies) do
@@ -185,13 +174,7 @@ function M.tick(api, dt)
     end
     for n, row in ipairs(rows) do
         local copy = mine[tostring(n)]
-        if row.broken then
-            back[n] = back[n] - passed
-            if back[n] <= 0 and is_free(api, row) then
-                rows[n].at = nil
-                change(api, n, { broken = false, gen = row.gen + 1 })
-            end
-        elseif not row.fixed and copy and copy.row.gen == row.gen then
+        if copy and not row.fixed and not row.broken then
             look_at(api, n, copy)
         end
     end
@@ -202,7 +185,7 @@ function M.start(api)
     api.mailbox.on("prop_broke", function(data)
         local n = math.tointeger(tonumber(data.key))
         local row = n and rows[n]
-        if row and not row.fixed and not row.broken and row.gen == data.gen then
+        if row and not row.fixed and not row.broken then
             lose(api, n, "broke for another player")
         end
     end)

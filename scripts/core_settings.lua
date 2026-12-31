@@ -177,8 +177,6 @@ return {
         -- The most that any other object of the game fills of what staggers the boss.
         MOST_STAGGER = 0.1,
         KEEP = 5,           -- metres free around where the players and the boss come in
-        BACK_SECONDS = 60,  -- until one that was broken or lost is there again
-        BACK_CLEAR = 3,     -- metres a player must be away for that
     },
 
     -- The game's lantern: every player always has one, filled between fights (prog_lantern.lua).

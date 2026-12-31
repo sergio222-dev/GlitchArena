@@ -46,10 +46,11 @@ local function look_at(api, cone)
     end
     api.log.info(cone.name .. " hit")
     local push = cone.launch and { x = cone.dx * cone.launch, y = cone.lift, z = cone.dz * cone.launch }
-    if cone.share then
-        hurt.share(api, cone.share * strength * debuff.factor(), push)
+    local damage = cone.damage * strength * debuff.factor()
+    if cone.quiet then
+        hurt.burn(api, damage)
     else
-        hurt.amount(api, cone.damage * strength * debuff.factor(), push)
+        hurt.amount(api, damage, push)
     end
     if cone.slow then
         slow.add(cone.slow)

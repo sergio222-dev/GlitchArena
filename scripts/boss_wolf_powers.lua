@@ -27,7 +27,7 @@ local RETRY = 1         -- seconds between two tries at the move that opens a ph
 -- prey: the player that power is after
 -- hits: what the warning on the floor stands for, or nil; marks: its circles; warned: seconds left
 -- hunt: { trail, leapt } while it hunts, trail being the metres since its last fire
--- rounds, fury: rotations finished in the last phase, and the stacks they gave
+-- raging, fury: seconds the last phase has gone on since its opening, and the stacks they gave
 local run = {}
 
 local spits = 0         -- how many it spat, never starting again, so each game can tell them apart
@@ -55,9 +55,9 @@ end
 
 -- ── the powers ──────────────────────────────────────────────────────────────
 
--- What a power takes of a player's full HP.
-local function share_of(api, power)
-    return power.share * (api.players.count() == 1 and power.alone or 1)
+-- The HP a power takes.
+local function damage_of(api, power)
+    return power.damage * (api.players.count() == 1 and power.alone or 1)
 end
 
 -- What the warning stood for lands now. Returns its hits.
@@ -81,7 +81,7 @@ local function breathe(api, id)
     local power = wolf.BREATH
     api.log.info(string.format("wolf: breathes %.2f s after it began", run.time or 0))
     hits.share(api, {
-        name = "breath", share = share_of(api, power), slow = power.slow,
+        name = "breath", damage = damage_of(api, power), slow = power.slow, quiet = true,
         x = at.x, z = at.z, dx = dx, dz = dz, length = power.length, half_angle = power.half_angle,
     })
 end
@@ -93,7 +93,7 @@ local function lock_heat(api, id)
     end
     local power, y = wolf.HEAT, common.floor_height(chara, at.x, at.z) or settings.HOWL_SPOT.y
     begin_warning(api, {
-        name = "heat", share = share_of(api, power), near = power.near, full = power.full,
+        name = "heat", damage = damage_of(api, power), near = power.near, full = power.full,
         x = at.x, y = y, z = at.z, dx = 0, dz = 1, length = power.radius, half_angle = 180, blast = 4,
     })
     local pos = { x = at.x, y = y, z = at.z }
@@ -135,7 +135,7 @@ local function lock_spit(api, id)
     local power, landing = wolf.SPIT, {}
     for n, pos in ipairs(places) do
         landing[n] = {
-            name = "spit", wave = "spit_" .. spits, share = share_of(api, power),
+            name = "spit", wave = "spit_" .. spits, damage = damage_of(api, power),
             x = pos.x, y = pos.y, z = pos.z, dx = 0, dz = 1, length = power.fire.radius, half_angle = 180, blast = 2,
         }
     end
@@ -164,7 +164,7 @@ local function lock_crimson(api, id)
     local dx, dz = common.front(chara)
     local power = wolf.CRIMSON
     begin_warning(api, {
-        name = "crimson breath", share = share_of(api, power),
+        name = "crimson breath", damage = damage_of(api, power),
         x = at.x, y = common.floor_height(chara, at.x, at.z) or settings.HOWL_SPOT.y, z = at.z, dx = dx, dz = dz,
         length = 2 * settings.ARENA_RADIUS, half_angle = power.half_angle, blast = 3,
     })
@@ -246,7 +246,7 @@ local function enter_stage(api, chara)
     if stage == run.stage then
         return
     end
-    run.stage, run.step, run.rounds = stage, 1, 0
+    run.stage, run.step = stage, 1
     run.opening, run.retry, run.due = stage.opening, 0, stage.monoliths
     if not stage.monoliths then
         monoliths.stop(api)
@@ -283,23 +283,25 @@ local function farthest(players, at)
     return best
 end
 
--- The buff of the last phase: every few rotations everything it does hurts more.
-local function count_round(api)
+-- The buff of the last phase: as time goes by everything it does hurts more.
+local function grow_fury(api, dt)
     local fury = run.stage.fury
-    run.rounds = run.rounds + 1
-    if fury and run.rounds % fury.rounds == 0 then
-        run.fury = run.fury + 1
-        api.state.table("fury"):set("now", { factor = 1 + fury.more * run.fury })
-        common.status(api, string.format("Defeat %s (Fury x%d: +%.0f%% damage)", wolf.NAME, run.fury,
-            fury.more * run.fury * 100))
+    if not fury then
+        return
+    end
+    run.raging = run.raging + dt
+    local stacks = math.floor(run.raging / fury.seconds)
+    if stacks > run.fury then
+        run.fury = stacks
+        api.state.table("fury"):set("now", { factor = 1 + fury.more * stacks })
+        common.status(api, string.format("Defeat %s (Fury x%d: +%.0f%% damage)", wolf.NAME, stacks,
+            fury.more * stacks * 100))
+        api.log.info(string.format("wolf: fury x%d", stacks))
     end
 end
 
-local function next_step(api)
+local function next_step()
     run.step = run.step % #run.stage.rotation + 1
-    if run.step == 1 then
-        count_round(api)
-    end
 end
 
 -- The breath never cuts a grab: its fire would only come out once the game lets the player
@@ -310,7 +312,7 @@ local function wait_for_grab(api, dt, doing)
     if run.held >= wolf.BUSY_SECONDS then
         run.held = 0
         api.log.info("wolf: no breath, it is still in " .. doing)
-        next_step(api)
+        next_step()
     end
 end
 
@@ -352,7 +354,7 @@ local function too_far(api, at, chara, dt)
     if run.far >= rules.patience then
         run.far = 0
         api.log.info(string.format("wolf: no breath, its target is %.0f m away", distance))
-        next_step(api)
+        next_step()
     end
     return true
 end
@@ -377,7 +379,7 @@ local function begin_power(api, at, chara)
         enmity.force(run.prey)
     end
     api.log.info("wolf: " .. power .. " after " .. tostring(run.prey))
-    next_step(api)
+    next_step()
 end
 
 local function during_power(api, dt, at, chara)
@@ -403,7 +405,7 @@ end
 
 function M.start(api, id)
     M.stop(api)
-    run = { id = id, wait = pause(), fury = 0, busy = 0, far = 0, held = 0 }
+    run = { id = id, wait = pause(), raging = 0, fury = 0, busy = 0, far = 0, held = 0 }
 end
 
 -- `busy` while a howl or the stampede runs: no powers then.
@@ -428,6 +430,9 @@ function M.tick(api, dt, busy)
         end
         run.wait = math.max(run.wait, wolf.POWER_EVERY[1])
         return
+    end
+    if not run.opening then
+        grow_fury(api, dt)
     end
     if run.power then
         during_power(api, dt, at, chara)

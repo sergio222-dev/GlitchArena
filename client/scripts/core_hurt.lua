@@ -94,10 +94,10 @@ function M.amount(api, amount, push)
     end, push)
 end
 
--- Takes this many HP, or this share of the full HP, without stopping what the player is doing.
-function M.burn(api, amount, share)
-    player(api, function(full)
-        return share and full * share or amount
+-- Takes this many HP without stopping what the player is doing.
+function M.burn(api, amount)
+    player(api, function()
+        return amount
     end, nil, true)
 end
 

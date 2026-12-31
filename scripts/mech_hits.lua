@@ -1,10 +1,10 @@
 -- Tells every player's game that an attack landed. Each game then checks whether it
 -- reached its own player (client/scripts/mech_cone.lua). Runs on the host only.
 --
--- A hit is a shape of core_cone_shape.lua plus: name, damage in HP or share of a player's
--- full HP, and maybe
+-- A hit is a shape of core_cone_shape.lua plus: name, damage in HP, and maybe
 --   near, full    metres: it takes nothing up to `near`, more and more up to `full`, then all
 --   slow          how it slows whoever it hits, { first, most, seconds } (client/scripts/mech_slow.lua)
+--   quiet         whether it leaves what the player is doing alone, instead of making them flinch
 --   only          the id of the one player it can hurt
 --   launch, lift  metres per second it sends a player off with
 --   debuff        whether it leaves one more stack of the debuff (mech_debuff.lua)

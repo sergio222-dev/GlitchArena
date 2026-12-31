@@ -109,15 +109,16 @@ return {
 
     -- Between its plain attacks, which the game chooses, it uses the powers of the phase it
     -- is in, in this order, over and over. A phase begins below `hp`, a share of its HP, with
-    -- the move `opening`. With `monoliths` the MONOLITHS come after it. With `fury`,
-    -- every `rounds` rotations what it does hurts `more` of its damage more.
+    -- the move `opening`, if it has one. With `monoliths` the MONOLITHS come then. With `fury`,
+    -- every `seconds` after the opening everything it does hurts `more` of its damage more,
+    -- without end: the players race against it.
     STAGES = {
         { hp = 1, rotation = { "breath", "heat", "breath", "spit" } },
         { hp = 0.75, opening = "pack_howl",
             rotation = { "breath", "heat", "breath", "hunt", "breath", "spit", "crimson" } },
         { hp = 0.5, opening = "stampede", monoliths = true,
             rotation = { "breath", "heat", "breath", "hunt", "breath", "spit", "crimson" } },
-        { hp = 0.25, opening = "rage_howl", fury = { rounds = 2, more = 0.05 },
+        { hp = 0.25, opening = "rage_howl", fury = { seconds = 30, more = 0.1 },
             rotation = { "breath", "heat", "breath", "hunt", "breath", "spit", "crimson" } },
     },
     POWER_EVERY = { 9, 12 },    -- seconds between the end of a power and the next one
@@ -129,44 +130,51 @@ return {
     AIM_SECONDS = { breath = 0.6, spit = 0.6, crimson = 0.25 },     -- how long it keeps turning
     WARNING_SECONDS = 6,        -- a warning goes by itself when its power was cut short
 
-    -- In the powers `share` is the part of a player's full HP one takes, and `alone` what
-    -- multiplies it with a single player.
+    -- In the powers `damage` is the HP one takes, the same from everyone, so whoever has more of
+    -- it can survive more; `alone` multiplies it with a single player. At level 6 a Warrior has
+    -- about 1600, a Fighter 1350, a Ranger 1000, a Priest 850 and a Wizard 700.
 
     -- A small cone in front of it, at once. Each one that hits slows the player: `first` of
     -- their speed, twice as much with each more, up to `most`. Another starts the seconds again.
     -- It waits until its target is within `from` metres; after `patience` seconds the next power
     -- of the rotation goes instead.
     BREATH = {
-        from = 6, patience = 5, share = 0.02, length = 9, half_angle = 35,
-        slow = { first = 0.02, most = 0.64, seconds = 180 },
+        from = 6, patience = 5, damage = 20, length = 9, half_angle = 35,
+        slow = { first = 0.05, most = 0.64, seconds = 180 },
     },
 
     -- Around it: nothing up to `near` metres, then more and more up to `full`, where it
-    -- takes everything. It ends at `radius`.
-    HEAT = { share = 1, near = 5, full = 11, radius = 16 },
+    -- takes all its damage. It ends at `radius`.
+    HEAT = { damage = 1000, near = 5, full = 11, radius = 16 },
 
     -- It lands where the `targets` farthest players stood, once on each, and its fire stays.
     SPIT = {
-        targets = 2, share = 0.15, alone = 0.6,
-        fire = { radius = 4, seconds = 240, every = 0.5, share = 0.03 },
+        targets = 2, damage = 150, alone = 0.6,
+        fire = { radius = 4, seconds = 240, every = 0.5, damage = 30 },
     },
 
     -- It runs at the farthest player for `seconds` at most, and leaps from `leap_from`
     -- metres; `leap_aim` seconds into the leap it stops turning. What the leap takes is in its move.
     HUNT = {
         speed = 14, turn = 200, seconds = 6, leap_from = 9, leap_aim = 0.5, fire_every = 4,
-        fire = { radius = 2.5, seconds = 20, every = 0.5, share = 0.03 },
+        fire = { radius = 2.5, seconds = 20, every = 0.5, damage = 30 },
     },
 
     -- A cone over the whole arena, 3 seconds after it shows: the frames are in its move.
-    CRIMSON = { share = 0.8, alone = 0.75, half_angle = 35, step = 6 },
+    CRIMSON = { damage = 800, alone = 0.75, half_angle = 35, step = 6 },
 
-    -- `dogs` walk around each one, `circle` metres away, at `speed` metres per second. After `seconds` everyone is healed
-    -- and, `heal_seconds` later, the explosion takes `damage` times what is left of the monoliths' HP.
+    -- `dogs` walk around each one, `circle` metres away, at `speed` metres per second. After `seconds`
+    -- and `blast_seconds` more they explode. BLAST is the HP that takes, by what is left of all their HP
+    -- together, 1 being all of it. Between two of its points it grows by multiplying, so it gets
+    -- out of hand quickly: from 0.8 on nobody lives. Nobody is healed before it.
     MONOLITHS = {
         ENEMY = "monolith", DOG = "monolith_dog",
         ANGLES = { 0, 180 }, distance = 22, dogs = 3, circle = 2.8,
-        seconds = 60, wake = 12, heal_seconds = 1.5, damage = 1, color = 0xFFC040FF,
+        seconds = 60, wake = 12, blast_seconds = 1.5, color = 0xFFC040FF,
+        BLAST = {
+            { left = 0.1, damage = 70 }, { left = 0.25, damage = 350 }, { left = 0.5, damage = 650 },
+            { left = 0.8, damage = 4000 }, { left = 1, damage = 10000 },
+        },
     },
 
     -- The stones that cover from its howls. They stand all through the fight and nothing breaks
@@ -184,11 +192,11 @@ return {
     -- The howls, by the signal their move in enemies/alpha_wolf.json sends.
     --   breaks  which of the PILLARS it breaks when it lands; they still cover from it
     --   seconds the countdown: change it together with the "speed" of the move
-    --   damage  share of a player's full HP that the howl takes without cover
+    --   damage  the HP that the howl takes without cover
     --   wolves  pack wolves that join when it ends, per player
     HOWLS = {
-        howl_signal = { breaks = { 2, 4 }, seconds = 13, damage = 0.6, wolves = 0 },     -- below 75% HP
-        rage_signal = { breaks = {}, seconds = 13, damage = 0.9, wolves = 0 },     -- below 25% HP
+        howl_signal = { breaks = { 2, 4 }, seconds = 13, damage = 600, wolves = 0 },     -- below 75% HP
+        rage_signal = { breaks = {}, seconds = 13, damage = 900, wolves = 0 },     -- below 25% HP
     },
     PACK_WOLF = "pack_wolf",
 

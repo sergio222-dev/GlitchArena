@@ -64,7 +64,7 @@ local M = {
     ROCK_SIZE = 2,          -- metres around its middle that a cone can hit
     HOWL_SIGNAL = "storm_signal",
     HOWL_HP = 0.75,         -- share of its HP it howls at
-    HOWL_DAMAGE = 1,        -- share of a player's full HP
+    HOWL_SHARE = 1,         -- of a player's full HP: it kills
 
     -- At this share of its HP it calls two harpies. Each one drops an orb of its
     -- colour, and an orb gives a shield to whoever walks into it.

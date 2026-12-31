@@ -144,7 +144,12 @@ function M.on_tick(api, dt)
         api.log.info("howl verdict: " .. verdict)
         local me = api.players.me()
         if verdict == "EXPOSED" and me and me.alive and not me.downed then
-            hurt.share(api, howl.damage, away_from(howl, me.pos))
+            local push = away_from(howl, me.pos)
+            if howl.share then
+                hurt.share(api, howl.share, push)
+            else
+                hurt.amount(api, howl.damage, push)
+            end
         end
     end
     show(api, verdict == "COVERED" and "COVERED: you are safe" or "EXPOSED: the howl hit you",

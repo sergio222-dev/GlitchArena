@@ -102,7 +102,7 @@ end
 
 local function start_howl(api, id)
     local cover = run.rock and rock_scale(run.rock.hits) / settings.STONE_SCALE
-    howl.start(api, id, { damage = harpy.HOWL_DAMAGE, name = harpy.NAME, cover = cover }, function()
+    howl.start(api, id, { share = harpy.HOWL_SHARE, name = harpy.NAME, cover = cover }, function()
         run.rock = nil      -- the howl takes it away when it ends
     end)
 end
@@ -242,7 +242,7 @@ end
 -- whose harpy still lives, is not there to save anyone.
 local function start_last(api, id, color)
     howl.start(api, id, {
-        damage = harpy.HOWL_DAMAGE, name = harpy.NAME, shield = color, text = harpy.LAST_TEXT[color],
+        share = harpy.HOWL_SHARE, name = harpy.NAME, shield = color, text = harpy.LAST_TEXT[color],
     }, function()
         run.last.wait = harpy.LAST_GAP
     end)

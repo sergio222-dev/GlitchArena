@@ -17,6 +17,11 @@ function M.factor()
     return fury * (rules and 1 + rules.more * stacks or 1)
 end
 
+-- The part of it that is the wolf's fury, for its fires.
+function M.fury()
+    return fury
+end
+
 function M.add()
     if rules then
         stacks, left = stacks + 1, rules.seconds

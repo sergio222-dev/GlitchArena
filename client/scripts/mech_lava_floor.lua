@@ -1,6 +1,7 @@
 -- The pools of lava and the wolf's fires: hurts this game's own player every little while they stand in
 -- one. It doesn't make them flinch, so they can always walk out.
 
+local debuff = require("mech_debuff")
 local hurt = require("core_hurt")
 local trapped = require("mech_trapped")
 
@@ -18,7 +19,7 @@ function M.tick(api, dt)
         local dx, dz = me.pos.x - pool.x, me.pos.z - pool.z
         if dx * dx + dz * dz <= pool.radius * pool.radius then
             wait = pool.every
-            hurt.burn(api, pool.damage, pool.share)
+            hurt.burn(api, pool.damage * debuff.fury())
             return
         end
     end

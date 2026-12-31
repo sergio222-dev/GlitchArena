@@ -1,6 +1,6 @@
 -- The monoliths: the players have some seconds to destroy them, while dogs that nothing
 -- hurts stand around each one and stop what hits them (client/scripts/mech_monolith.lua). Then
--- everyone is healed, and what is left of the monoliths blows up. Runs on the host only.
+-- what is left of the monoliths blows up. Runs on the host only.
 
 local wolf = require("boss_wolf_settings")
 local common = require("core_common")
@@ -18,7 +18,7 @@ local BROKEN_HP = 1.5
 --   list   every monolith, { id, spot, dead, awake, dogs }, dogs being their ids
 --   age    seconds since they came
 --   left   seconds the players still have, nil until every monolith is awake
---   blast  { left, share }: seconds until the explosion and what it takes, once healed
+--   blast  { left, damage }: seconds until the explosion and what it takes
 local now
 
 local function hide_marks(api)
@@ -140,21 +140,37 @@ local function health()
     return #now.list > 0 and sum / #now.list or 0
 end
 
--- Everyone is healed first; the explosion comes a moment later, when that has arrived.
+-- The HP the explosion takes with this much of the monoliths left, from 0 to 1.
+local function blast_damage(left)
+    local before
+    for _, point in ipairs(wolf.MONOLITHS.BLAST) do
+        if left <= point.left then
+            if not before then
+                return point.damage * left / point.left
+            end
+            local along = (left - before.left) / (point.left - before.left)
+            return before.damage * (point.damage / before.damage) ^ along
+        end
+        before = point
+    end
+    return before.damage
+end
+
 local function settle(api)
-    local share = health() * wolf.MONOLITHS.damage
-    now.blast = { left = wolf.MONOLITHS.heal_seconds, share = share }
-    api.players.heal("all")
-    common.status(api, share > 0 and "The monoliths explode!" or "The monoliths are gone!")
-    api.log.info(string.format("the monoliths' explosion takes %.0f%%", share * 100))
+    local left = health()
+    local damage = blast_damage(left)
+    now.blast = { left = wolf.MONOLITHS.blast_seconds, damage = damage }
+    common.status(api, damage > 0 and string.format("The monoliths explode with %.0f%% health left!", left * 100)
+        or "The monoliths are gone!")
+    api.log.info(string.format("the monoliths' explosion takes %.0f HP, with %.0f%% of them left", damage, left * 100))
 end
 
 local function explode(api)
-    if now.blast.share > 0 then
+    if now.blast.damage > 0 then
         for _, monolith in ipairs(now.list) do
             if not monolith.dead then
                 hits.share(api, {
-                    name = "monoliths", wave = "monoliths_" .. tostring(now.list[1].id), share = now.blast.share,
+                    name = "monoliths", wave = "monoliths_" .. tostring(now.list[1].id), damage = now.blast.damage,
                     x = monolith.spot.x, y = monolith.spot.y, z = monolith.spot.z, dx = 0, dz = 1,
                     length = 200, half_angle = 180, blast = 5,
                 })
