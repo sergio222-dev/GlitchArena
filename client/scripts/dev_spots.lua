@@ -1,14 +1,14 @@
 -- For finding a place for the fight: F8 notes where the player stands and how much
 -- open floor there is around, on screen, in the log and in
 -- reframework/data/bossstrat_spots.json. The log also gets the game's names of the
--- objects nearby. To take it out, delete this file and its
+-- objects nearby. Shift+F8 is scripts/dev_places.lua, which travels. To take it out, delete this file and its
 -- two lines in init.lua.
 
 local raycast = require("coop/core/raycast")
 
 local M = {}
 
-local F8 = 0x77
+local F8, SHIFT = 0x77, 0x10
 local WINDOW = "spots"
 local FILE = "bossstrat_spots.json"
 local DIRECTIONS = 16
@@ -89,7 +89,7 @@ end
 
 function M.tick(api)
     local pressed = reframework:is_key_down(F8)
-    if pressed and not down then
+    if pressed and not down and not reframework:is_key_down(SHIFT) then
         note(api)
     end
     down = pressed

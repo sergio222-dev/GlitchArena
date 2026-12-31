@@ -96,8 +96,7 @@ return {
     },
 
     FIGHT_MINUTES = 7,     -- how long a fight should last; the log tells the TOUGHNESS for it
-    START_DISTANCE = 15,    -- metres from the boss at which a player starts the fight
-    BOSS_SPOT = { x = 704.23, y = 73.71, z = 1994.96 },
+    START_DISTANCE = 15,    -- metres from the boss at which a player starts the fight; an arena can have its own
 
     COUNTDOWN = 5,          -- seconds between the circle and the fight
     RESULT_SECONDS = 8,     -- how long the result stays before the next try
@@ -106,7 +105,6 @@ return {
     -- What a beaten boss leaves, with its gear set inside.
     CHEST = {
         OBJECT = "Gm51_127",    -- a wooden cabinet: DD2gether's list has no chest
-        ANGLE = 90, DISTANCE = 14,      -- from HOWL_SPOT, on the start circle's side
         RADIUS = 2.5,           -- how near a player has to be to open it
         COLOR = 0xFFFFC030,
     },
@@ -121,8 +119,7 @@ return {
     SIGNAL_GRACE = 6,       -- seconds to wait for a late signal before going on without it
     HOWL_SECONDS = 9,       -- the time to reach cover
     HOWL_RESULT_SECONDS = 4,
-    -- the middle of the arena, where the boss dashes to before it howls
-    HOWL_SPOT = { x = 688.18, y = 73.92, z = 1997.67 },
+    -- the boss dashes to the middle of the arena before it howls
     DASH_SECONDS = 0.5,
     DASH_HEIGHT = 1.5,      -- metres it rises on the way, over gaps in the floor
 
@@ -132,9 +129,7 @@ return {
     SAFE_COLOR = 0xFF30FF30,        -- green: it does not reach here
 
     -- The arena's edge, closed while a fight lasts. Posts show it, and whoever goes
-    -- past it is pushed back. It has to be wider than
-    -- the wolf's PILLARS.distance and CHARGE_DISTANCE.
-    ARENA_RADIUS = 40,      -- metres from HOWL_SPOT
+    -- past it is pushed back. Where it is, and all that each arena has of its own: core_arenas.lua.
     ARENA_POST = "Gm51_565",    -- tall gravestone
     ARENA_POSTS = 30,       -- none where the arena has a wall of its own or no floor
     ARENA_POST_SCALE = 4,
@@ -142,22 +137,18 @@ return {
     ARENA_PULL = 20,        -- metres per second an enemy is pushed back at, at most
     WALL_GAP = 4,           -- metres kept free in front of a wall
     STRAY_DISTANCE = 25,    -- a player this far past the edge is brought to the circle
-    STRAY_SECONDS = 10,     -- between two tries
+    STRAY_SECONDS = 30,     -- between two tries: a trip from far away takes some 12
+    TRAVEL_SECONDS = 90,    -- how long the players may take to get to the arena
 
-    -- What lies around the ring in every fight, for the players to pick up, throw and break. The
-    -- directions, in degrees around HOWL_SPOT, are the middles between the ways of the wolf's
-    -- stampede (its CHARGE_ANGLES), so it meets none of this unless somebody moved it.
+    -- What lies around the ring in every fight, for the players to pick up, throw and break.
+    -- What they use is gone until the next fight. Where: core_arenas.lua.
     PROPS = {
         STONES = {
             OBJECT = "Gm80_009_01",
-            ANGLES = { 20, 45.7, 71.4, 97.1, 122.9, 148.6, 200, 225.7, 251.4, 277.1, 302.9, 328.6 },
-            DISTANCES = { 17, 23, 30, 36 },     -- metres from HOWL_SPOT
             STRAY = 1,      -- metres each one may lie away from there, so they don't look sown
         },
-        -- Each camp takes the place of its direction's stones from `FROM` metres on. What is in it goes by
-        -- metres to the side and towards the middle, from the tent.
+        -- What is in a camp goes by metres to the side and towards the middle, from the tent.
         CAMPS = {
-            ANGLES = { 45.7, 122.9, 200, 328.6 }, DISTANCE = 33, FROM = 23,
             TENT = "Gm83_139",
             THINGS = {
                 { "Gm50_000_11", -2.8, 4 }, { "Gm50_000_99", -1.4, 4.6 }, { "Gm50_000_11", -2.4, 5.6 },
@@ -250,8 +241,6 @@ return {
     },
 
     -- Where players arrive for the fight, inside the arena's ring.
-    CIRCLE = { pos = { x = 688.18, y = 73.70, z = 2023.67 } },
-
     -- Where players get ready between fights (scripts/hub_room.lua). To move it, change every
     -- position in here, in PICKER and in TRAINER by the same distance.
     ROOM = {
@@ -260,9 +249,7 @@ return {
         FROM = { x = -12, z = -6.6 },
         TO = { x = 7, z = 6.6 },
         LAND = { x = 738.51, y = 79.99, z = 2056.12 },  -- where players arrive
-        DOOR = {        -- in the arena
-            pos = { x = 688.18, y = 73.70, z = 2023.67 }, radius = 2.5, color = 0xFF40FFA0, label = "To the room",
-        },
+        DOOR = { radius = 2.5, color = 0xFF40FFA0, label = "To the room" },     -- at the arena's door (core_arenas.lua)
         START = {       -- the fight begins when everyone is in here
             pos = { x = 739.81, y = 79.89, z = 2061.12 }, radius = 2.5, color = 0xFFA040FF, label = "To the fight",
         },

@@ -4,6 +4,7 @@
 -- lights on every player's game. An object's solid part stays where it was created and
 -- grows evenly, so each piece is created with its top where it is needed. Runs on the host only.
 
+local place = require("core_place")
 local settings = require("core_settings")
 local common = require("core_common")
 local raycast = require("coop/core/raycast")
@@ -16,6 +17,9 @@ local TAGS = { "room_table", "room_slab", "room_flame", "room_bench", "room_clos
 local DOOR = "room_door"    -- the arena's circle that takes players to the room
 local SETTLE = 2            -- seconds for the objects to get their size
 local TRIP_WAIT = 8         -- seconds before the same player can be moved again
+local FAR_TRIP_WAIT = 30    -- the same, between two arenas: the game loads the other place
+local LANDED_WAIT = 2       -- the same, once they are in the room from another arena: the floor may fail them
+local FLOOR_WAIT = 12       -- seconds for the room to be there again, if the game took it away meanwhile
 local FALLEN = 1.5          -- metres under the floor that count as having fallen through
 local UP = 2.5              -- metres over the floor its height is looked for from, under the walls' tops
 local BUMP = 0.2            -- metres; anything further from the floor's height is not the floor
@@ -26,16 +30,22 @@ local settled = 0           -- seconds since every piece is placed
 local waits = {}            -- seconds until each player can be moved again, by player id
 local arrived = {}          -- the players who already started in the room, by player id
 local door = false          -- whether the door is shown
+local door_at               -- the arena it is shown in
+local door_pos              -- where it is
+-- whoever comes back from another arena: seconds since they landed by the room, by player id
+local homeward = {}
+local straight = {}         -- who is on the way from another arena straight to the room, by player id
+local lost = false          -- whether F9 may have left the host in another arena
 local stood = {}            -- who was already there when the door came: it takes them once they step out and in
 
-local function warp(api, pid, to)
+local function warp(api, pid, to, wait)
     local angle = 0
     for n, player in ipairs(api.players.all()) do
         if player.pid == pid then
             angle = n * math.pi / 2
         end
     end
-    waits[pid] = TRIP_WAIT
+    waits[pid] = wait or TRIP_WAIT
     api.players.warp(pid, { x = to.x + math.cos(angle) * SPREAD, y = to.y, z = to.z + math.sin(angle) * SPREAD })
 end
 
@@ -94,8 +104,10 @@ local function spawn(api, part, y)
     return id
 end
 
-function M.start(api)
+-- `again`: F9 started the mode again, wherever the host was.
+function M.start(api, again)
     pieces, settled, waits, arrived, door, stood = {}, 0, {}, {}, false, {}
+    homeward, straight, lost = {}, {}, again
     common.hide_circle(api, DOOR)
     for _, tag in ipairs(TAGS) do
         common.despawn_all(api.gimmicks, tag)
@@ -138,6 +150,9 @@ end
 local function rescue(api)
     for _, player in ipairs(api.players.all()) do
         local at = player.pos
+        if straight[player.pid] and at and is_over(at) then
+            straight[player.pid], waits[player.pid] = nil, LANDED_WAIT
+        end
         if at and (waits[player.pid] or 0) <= 0 and at.y < ROOM.pos.y - FALLEN and is_over(at) then
             api.log.info(string.format("room: %s fell through at %.1f, %.1f of the middle", player.pid,
                 at.x - ROOM.pos.x, at.z - ROOM.pos.z))
@@ -146,14 +161,88 @@ local function rescue(api)
     end
 end
 
+-- The way to the room. The game keeps it while the players are in another arena; if it did not,
+-- they go by the ground of the home one and wait there for the floor.
+local function to_room(api, pid)
+    if place.is_home() then
+        warp(api, pid, ROOM.LAND)
+    elseif all_placed() then
+        straight[pid] = true
+        warp(api, pid, ROOM.LAND, FAR_TRIP_WAIT)
+    else
+        homeward[pid] = 0
+        warp(api, pid, place.home.landing, FAR_TRIP_WAIT)
+    end
+end
+
+local function bring_home(api, dt)
+    for pid, waited in pairs(homeward) do
+        local player = api.players.get(pid)
+        if not player then
+            homeward[pid] = nil
+        elseif place.has_landed(player, place.home) then
+            homeward[pid] = waited + dt
+            if waited >= SETTLE and all_placed() or waited >= FLOOR_WAIT then
+                homeward[pid] = nil
+                warp(api, pid, ROOM.LAND)
+            end
+        elseif (waits[pid] or 0) <= 0 then
+            warp(api, pid, place.home.landing, FAR_TRIP_WAIT)
+        end
+    end
+end
+
+-- Once everyone is in the room, the arena by it is the one in use again.
+local function leave_arena(api)
+    if place.is_home() or next(homeward) then
+        return
+    end
+    for _, player in ipairs(api.players.all()) do
+        if not player.pos or not is_over(player.pos) then
+            return
+        end
+    end
+    place.enter(api)
+end
+
+-- Without this the room would wait for a host who is far away.
+local function find_host(api, dt)
+    local me = api.players.me()
+    if not (lost and me and api.characters.ready(me.pid)) then
+        return
+    end
+    waits[me.pid] = (waits[me.pid] or 0) - dt
+    if common.has_arrived(me) then
+        lost = false
+    elseif me.pos and waits[me.pid] <= 0 then
+        api.log.info("room: the host is brought back from far away")
+        warp(api, me.pid, place.home.landing, FAR_TRIP_WAIT)
+    end
+end
+
+-- The floor is measured with the host's body, which is there when a fight ends.
+local function find_door(api)
+    local wanted = place.now.door
+    if not wanted then
+        return place.now.landing
+    end
+    local characters = sdk.get_managed_singleton("app.CharacterManager")
+    local player = characters and characters:call("get_ManualPlayer")
+    local spot = player and player:call("get_Valid") and common.floor_spot(player, wanted.angle, wanted.distance)
+    api.log.info(spot and string.format("room: the way back is at %.1f, %.1f, %.1f", spot.x, spot.y, spot.z)
+        or "room: no floor for the way back, it goes where the players landed")
+    return spot or place.now.landing
+end
+
 local function at_door(player)
-    local at, pos = player.pos, ROOM.DOOR.pos
+    local at, pos = player.pos, door_pos
     return at ~= nil and (at.x - pos.x) ^ 2 + (at.z - pos.z) ^ 2 <= (ROOM.DOOR.radius + 0.5) ^ 2
 end
 
 -- between_fights: when the door is there.
 function M.tick(api, dt, between_fights)
     if not M.ready() then
+        find_host(api, dt)
         settled = all_placed() and host_arrived(api) and settled + dt or 0
         if M.ready() then
             api.log.info("room: ready")
@@ -164,10 +253,13 @@ function M.tick(api, dt, between_fights)
     for pid, wait in pairs(waits) do
         waits[pid] = wait - dt
     end
-    if between_fights ~= door then
-        door = between_fights
+    if between_fights ~= door or door and door_at ~= place.now then
+        door, door_at = between_fights, place.now
         if door then
-            common.show_circle(api, DOOR, ROOM.DOOR, false)
+            door_pos = find_door(api)
+            common.show_circle(api, DOOR, {
+                pos = door_pos, radius = ROOM.DOOR.radius, color = ROOM.DOOR.color, label = ROOM.DOOR.label,
+            }, false)
             for _, player in ipairs(api.players.all()) do
                 stood[player.pid] = at_door(player) or nil
             end
@@ -182,21 +274,38 @@ function M.tick(api, dt, between_fights)
         end
         for _, pid in ipairs(api.markers.inside(DOOR)) do
             if (waits[pid] or 0) <= 0 and not stood[pid] then
-                warp(api, pid, ROOM.LAND)
+                to_room(api, pid)
             end
         end
     end
     rescue(api)
-end
-
-function M.everyone_to_arena(api)
-    for _, player in ipairs(api.players.all()) do
-        warp(api, player.pid, settings.CIRCLE.pos)
+    bring_home(api, dt)
+    if between_fights then
+        leave_arena(api)
     end
 end
 
+-- Before a round: nobody has to wait for an earlier trip.
+function M.begin_trip()
+    waits, homeward, straight = {}, {}, {}
+end
+
+-- Takes whoever isn't there yet to the arena in use. Returns whether everyone is.
+function M.bring_to_arena(api)
+    local all = true
+    for _, player in ipairs(api.players.all()) do
+        if not place.has_landed(player, place.now) then
+            all = false
+            if (waits[player.pid] or 0) <= 0 then
+                warp(api, player.pid, place.now.landing, FAR_TRIP_WAIT)
+            end
+        end
+    end
+    return all
+end
+
 function M.leave(pid)
-    waits[pid], arrived[pid], stood[pid] = nil, nil, nil
+    waits[pid], arrived[pid], stood[pid], homeward[pid], straight[pid] = nil, nil, nil, nil, nil
 end
 
 return M

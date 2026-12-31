@@ -3,6 +3,7 @@
 -- line is filmed is INTRO in the boss's settings. This leads: it moves the boss and tells every
 -- player's game which line it is; client/scripts/scene_intro.lua films it. Runs on the host only.
 
+local place = require("core_place")
 local settings = require("core_settings")
 local common = require("core_common")
 local body = require("boss_golem_body")
@@ -41,10 +42,10 @@ end
 -- How far from the middle the floor goes on at `angle`, up to `wanted`.
 local function clear_way(chara, angle, wanted)
     local at, open = math.rad(angle), common.open_distance(chara, angle, wanted)
-    local last, reach = settings.HOWL_SPOT.y, 0
+    local last, reach = place.now.middle.y, 0
     for distance = STEP, open, STEP do
-        local height = common.floor_height(chara, settings.HOWL_SPOT.x + math.cos(at) * distance,
-            settings.HOWL_SPOT.z + math.sin(at) * distance)
+        local height = common.floor_height(chara, place.now.middle.x + math.cos(at) * distance,
+            place.now.middle.z + math.sin(at) * distance)
         if not height or math.abs(height - last) > MAX_RISE then
             break
         end
@@ -58,9 +59,9 @@ end
 function M.entrance(api, script)
     local characters = sdk.get_managed_singleton("app.CharacterManager")
     local player = characters and characters:call("get_ManualPlayer")
-    local middle, players = settings.HOWL_SPOT, settings.CIRCLE.pos
+    local middle, players = place.now.middle, place.now.landing
     if not (player and player:call("get_Valid")) then
-        return settings.BOSS_SPOT
+        return place.now.boss
     end
     local across = math.deg(math.atan(middle.z - players.z, middle.x - players.x))
     local best, angle, height = 0, nil, nil
@@ -76,7 +77,7 @@ function M.entrance(api, script)
     end
     if not angle then
         api.log.info("scene: no clear way to the middle")
-        return settings.BOSS_SPOT
+        return place.now.boss
     end
     api.log.info(string.format("scene: the boss comes from %.0f m at %.0f degrees", best, angle))
     local at = math.rad(angle)
@@ -125,11 +126,11 @@ local function go_to(api, n)
     run.n, run.left = n, run.script.lines[n].seconds
 end
 
--- Walks it to the middle and then keeps it there: a body in a move doesn't act on its own.
+-- Walks it towards the middle, up to the arena's `halt`, and then keeps it there: a body in a move doesn't act on its own.
 local function act(api, chara, at, dt)
-    local dx, dz = settings.HOWL_SPOT.x - at.x, settings.HOWL_SPOT.z - at.z
+    local dx, dz = place.now.middle.x - at.x, place.now.middle.z - at.z
     local away, step = math.sqrt(dx * dx + dz * dz), run.script.speed * dt
-    local arrived = away <= math.max(step, 0.2)
+    local arrived = away <= math.max(step, 0.2, place.now.halt or 0)
     if run.walking and (arrived or not run.script.lines[run.n].walk) then
         run.walking = false
         local layer = chara:get_Motion():getLayer(0)
@@ -141,7 +142,7 @@ local function act(api, chara, at, dt)
     end
     if run.walking then
         move_runner.push_root(chara, dx / away * step, dz / away * step, 0)
-        common.turn_to(chara, at, settings.HOWL_SPOT, TURN_SPEED * dt)
+        common.turn_to(chara, at, place.now.middle, TURN_SPEED * dt)
     end
 end
 

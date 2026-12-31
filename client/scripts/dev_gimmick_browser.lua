@@ -39,7 +39,7 @@ local ALT = 0x12
 local CTRL = 0x11
 local WINDOW = "gimmick_browser"
 local FILE = "bossstrat_gimmicks.json"
-local MIDDLE = { x = 688.18, y = 73.92, z = 1997.67 }   -- HOWL_SPOT in scripts/core_settings.lua
+local MIDDLE = { x = 688.18, y = 73.92, z = 1997.67 }   -- the home arena's in scripts/core_arenas.lua
 local COLUMNS, ROWS = 8, 6
 local GAP = 7               -- metres between two objects
 local NEAR = 60             -- metres from MIDDLE the player must be before anything is made

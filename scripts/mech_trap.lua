@@ -3,6 +3,7 @@
 -- game sees to it, client/scripts/mech_trapped.lua). A single player has nobody to free
 -- them, so for them the mini golem only hunts. Runs on the host only.
 
+local place = require("core_place")
 local settings = require("core_settings")
 local golem = require("boss_golem_settings")
 local common = require("core_common")
@@ -43,12 +44,12 @@ end
 -- with a floor and inside the arena; where the player stands when there is none.
 local function place_near(pos, distance, boss_id)
     local boss, chara = common.boss_position(boss_id)
-    local middle = settings.HOWL_SPOT
+    local middle = place.now.middle
     local best, most
     for angle = 0, 345, 15 do
         local x = pos.x + math.cos(math.rad(angle)) * distance
         local z = pos.z + math.sin(math.rad(angle)) * distance
-        local inside = (x - middle.x) ^ 2 + (z - middle.z) ^ 2 <= (settings.ARENA_RADIUS - 3) ^ 2
+        local inside = (x - middle.x) ^ 2 + (z - middle.z) ^ 2 <= (place.now.radius - 3) ^ 2
         local y = boss and inside and common.floor_height(chara, x, z)
         local away = y and (x - boss.x) ^ 2 + (z - boss.z) ^ 2
         if away and (not most or away > most) then

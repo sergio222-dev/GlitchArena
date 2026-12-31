@@ -33,7 +33,7 @@ In the lists below a file is in `client/scripts/` unless it says `scripts/`.
 | Watching or changing a function of the game. Always this, never `sdk.hook`, so that DD2gether and the mode do not get in each other's way | `core/hook_registry` | Everything in section 3 marked with (h) |
 | Doing something at a safe moment of the frame | `core/frame_queue`, `core/hook_lane`, `core/safe_state` | Whatever writes to the game |
 | Playing or stopping the moves of a boss or a player | `forge/move_runner`, `forge/turning`, `modes/skill_runner` | The bosses, `mech_*`, `skill_*`, both `scene_intro` |
-| Finding floor and walls | `core/raycast` | `hub_trophies`, `scripts/core_common`, `scripts/hub_room`, `dev_*` |
+| Finding floor and walls | `core/raycast` | `hub_trophies`, `scene_intro`, `scripts/core_common`, `scripts/hub_room`, `dev_*` |
 | Finding the body of an enemy or a player | `forge/look`, `modes/unit_bodies`, `sync/enemies/lookup`, `sync/puppet_bodies/access` | `hub_peaceful`, `mech_enmity`, `mech_monolith`, `mech_shield_side`, `scene_intro`, `dev_dye`, `dev_hate`, `scripts/core_common`, `scripts/hub_npc`, `scripts/mech_enmity` |
 | The golem's body parts | `sync/enemies/unit_scales` | `scripts/boss_golem_body` |
 | Places in the world, and spells only to look at | `sync/shells/shared`, `sync/shells/cast` | `hub_seat`, `mech_blast`, `hub_quiet_circles`, `scripts/hub_room` |

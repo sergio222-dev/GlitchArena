@@ -6,6 +6,7 @@
 -- At 25% it charges twice more, in the two colours. These rules choose every move
 -- of all three (boss_harpy_flyer.lua).
 
+local place = require("core_place")
 local settings = require("core_settings")
 local harpy = require("boss_harpy_settings")
 local common = require("core_common")
@@ -165,7 +166,7 @@ end
 local function call_flock(api)
     local n = 0
     for _, color in ipairs(harpy.COLORS) do
-        local enemy, spot = harpy.FLOCK[color], settings.HOWL_SPOT
+        local enemy, spot = harpy.FLOCK[color], place.now.middle
         local at = { x = spot.x, y = spot.y + 1, z = spot.z + (n == 0 and 1 or -1) * harpy.FLOCK_DISTANCE }
         n = n + 1
         local base, reason = api.enemies.stats(enemy)
@@ -194,10 +195,10 @@ end
 -- is no floor, it is outside the arena, or the other orb is too close.
 local function drop_orb(api, flyer)
     local _, chara = common.boss_position(run.flyer.id)
-    local middle, at = settings.HOWL_SPOT, flyer.at
+    local middle, at = place.now.middle, flyer.at
     local dx, dz = at.x - middle.x, at.z - middle.z
     local distance = math.sqrt(dx * dx + dz * dz)
-    local reach = math.min(distance, settings.ARENA_RADIUS - harpy.ORB_GAP)
+    local reach = math.min(distance, place.now.radius - harpy.ORB_GAP)
     for back = 0, reach, 1.5 do
         local share = distance > 0 and (reach - back) / distance or 0
         local x, z = middle.x + dx * share, middle.z + dz * share

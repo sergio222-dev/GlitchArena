@@ -5,6 +5,7 @@ return {
     NAME = "Alpha Wolf",
     ABOUT = "Calls its pack and howls: hide behind a stone, or the howl hits you. A shield covers its left side.",    -- for the picker's window
     DYE = { color = "red", finish = "chrome" },     -- what it gives for the gear; see DYES in core_settings.lua
+    ARENA = "hollow",   -- of core_arenas.lua; what stands at an angle and distance below was chosen for it
     STEP = 1,           -- its level is nine times this, and it gives the gear set of this step
     TOUGHNESS = 1,   -- times the HP of its step (settings.BOSS_HP); the HP in its enemy file does not count
     PHASES = { 0.75, 0.5, 0.25 },   -- for F6 (dev_skip.lua)
@@ -116,7 +117,7 @@ return {
         { hp = 1, rotation = { "breath", "heat", "breath", "spit" } },
         { hp = 0.75, opening = "pack_howl",
             rotation = { "breath", "heat", "breath", "hunt", "breath", "spit", "crimson" } },
-        { hp = 0.5, opening = "stampede", monoliths = true,
+        { hp = 0.5, monoliths = true,
             rotation = { "breath", "heat", "breath", "hunt", "breath", "spit", "crimson" } },
         { hp = 0.25, opening = "rage_howl", fury = { seconds = 30, more = 0.1 },
             rotation = { "breath", "heat", "breath", "hunt", "breath", "spit", "crimson" } },
@@ -169,7 +170,7 @@ return {
     -- out of hand quickly: from 0.8 on nobody lives. Nobody is healed before it.
     MONOLITHS = {
         ENEMY = "monolith", DOG = "monolith_dog",
-        ANGLES = { 0, 180 }, distance = 22, dogs = 3, circle = 2.8,
+        ANGLES = { 2, 130 }, distance = 14, dogs = 3, circle = 2.8,
         seconds = 60, wake = 12, blast_seconds = 1.5, color = 0xFFC040FF,
         BLAST = {
             { left = 0.1, damage = 70 }, { left = 0.25, damage = 350 }, { left = 0.5, damage = 650 },
@@ -178,12 +179,11 @@ return {
     },
 
     -- The stones that cover from its howls. They stand all through the fight and nothing breaks
-    -- them but a howl. With these angles the two that are left are between the ways of the
-    -- stampede's copies (CHARGE_ANGLES).
+    -- them but a howl. The two left for the last howl are on opposite sides, and it breaks them.
     PILLARS = {
         OBJECT = "Gm80_217",
-        ANGLES = { 354.3, 84.3, 174.3, 264.3 },     -- degrees around HOWL_SPOT
-        distance = 34,      -- metres from HOWL_SPOT; one stands nearer where there is a gap or a wall
+        ANGLES = { 160, 43, 335, 280 },     -- degrees around the arena's middle
+        distance = 15,      -- metres from there; one stands nearer where there is a gap or a wall
         scale = 1,          -- times its own size
         cover = 2.5,        -- metres it covers to each side of its middle
         clear = 5,          -- metres the wolf must be away after a hunt for them to stop it again
@@ -196,25 +196,7 @@ return {
     --   wolves  pack wolves that join when it ends, per player
     HOWLS = {
         howl_signal = { breaks = { 2, 4 }, seconds = 13, damage = 600, wolves = 0 },     -- below 75% HP
-        rage_signal = { breaks = {}, seconds = 13, damage = 900, wolves = 0 },     -- below 25% HP
+        rage_signal = { breaks = { 1, 3 }, seconds = 13, damage = 900, wolves = 0 },     -- below 25% HP
     },
     PACK_WOLF = "pack_wolf",
-
-    -- The stampede at 50% HP: the boss leaps out of sight and copies of it charge
-    -- across the arena, one at a time. When each one charges, how far and how hard
-    -- it hits are in enemies/charge_wolf.json (moves charge_1 to charge_7); how long
-    -- the boss stays away is in the stampede move of enemies/alpha_wolf.json.
-    STAMPEDE_SIGNAL = "stampede_signal",
-    CHARGE_WOLF = "charge_wolf",
-    CHARGE_START = "charge_start",
-    CHARGE_DONE = "charge_done",
-    BOSS_BACK = "boss_back",
-    -- where the copies wait, in degrees around HOWL_SPOT, in the order they charge.
-    -- They stand evenly all around. There has to be an odd number of them: then each
-    -- one looks, through the middle, at the gap between the two in front of it.
-    CHARGE_ANGLES = { 290, 84.3, 238.6, 32.9, 187.1, 341.4, 135.7 },
-    CHARGE_DISTANCE = 36,   -- metres from HOWL_SPOT, half of a charge; nearer where a wall is in the way
-    LEAP_SECONDS = 1.3,     -- before the copies appear
-    CHARGE_WAIT = 3,        -- the countdown on screen
-    STAMPEDE_SECONDS = 14.7,  -- about how long it lasts, until the boss is back
 }

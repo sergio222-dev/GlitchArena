@@ -9,6 +9,7 @@
 -- and what its moves' signals do: once (by signal, once in a fight) and
 -- on_signal.
 
+local place = require("core_place")
 local settings = require("core_settings")
 local common = require("core_common")
 local approach = require("mech_approach")
@@ -32,6 +33,7 @@ local trophies = require("prog_trophies")
 local skip = require("dev_skip")    -- F6, for testing
 local circles_test = require("dev_circles_test")    -- F5, for testing
 local tools = require("dev_tools")    -- whether those keys work
+local places = require("dev_places")    -- Shift+F8, for finding a place for a fight
 local to_ring = require("dev_to_ring")    -- F11, with client/scripts/dev_gimmick_browser.lua
 local room = require("hub_room")
 local seats = require("hub_seats")
@@ -266,6 +268,19 @@ local function begin_fight(api, id)
     speech.start(api, id, run.boss.settings.SPEECH)
 end
 
+-- The round waits for everyone to be in the arena. Whoever takes too long is brought during the fight.
+local function travel_tick(api, dt)
+    run.left = run.left - dt
+    local me = api.players.me()
+    if room.bring_to_arena(api) or run.left <= 0 and me and place.has_landed(me, place.now) then
+        run.phase = "countdown"
+        run.left = settings.COUNTDOWN
+    elseif run.left <= 0 then
+        api.log.info("the host never got to the arena")
+        wait_in_circle(api)
+    end
+end
+
 local function wait_for_players(api)
     run.phase = "approach"
     approach.start(api, run.id, run.boss)
@@ -279,25 +294,17 @@ local function call_boss(api)
     local base, reason = api.enemies.stats(enemy)
     local id
     if base then
-        -- the body parts keep their share of the boss's HP
-        local scale = common.hp_scale(api.players.count()) * common.boss_hp(run.boss.settings) / base.hp
-        local parts = {}
-        for key, part in pairs(base.body_parts or {}) do
-            parts[key] = { hp = math.floor(part.hp * scale + 0.5) }
-        end
-        local spot, yaw = settings.BOSS_SPOT, nil
+        local spot, yaw = place.now.boss, nil
         if script then
             spot, yaw = intro.entrance(api, script)
         end
-        local hp = math.floor(base.hp * scale + 0.5)
-        local flinch = common.flinch(api.players.count())
         id, reason = api.enemies.spawn(enemy, spot, {
             tag = common.BOSS_TAG,
             aggro = true,
             yaw = yaw,
             opening = script and script.walk or nil,
             on_authority = true,    -- its body stays on the host, which moves it for the howl
-            stats = { hp = hp, body_parts = parts, flinch = flinch, weak_flinch = flinch },
+            stats = common.boss_stats(api, base, run.boss.settings),
         })
     end
     if not id then
@@ -330,7 +337,8 @@ function M.on_start(api)
     classes.start(api)
     seats.start(api)
     skills.start(api)
-    room.start(api)
+    place.enter(api)
+    room.start(api, run.tidy)
     meter.stop(api, "stopped")
     gear.start()
     trophies.start(bosses)
@@ -339,6 +347,7 @@ function M.on_start(api)
     rank.init(api)
     enmity.init(api)
     props.start(api)
+    places.start(api)
     intro.init(api)
     wait_in_circle(api)
 end
@@ -353,6 +362,7 @@ function M.on_tick(api, dt)
     if tools.shown() then
         circles_test.tick(api)
         to_ring.tick(api)
+        places.tick(api, run.phase == "circle")
     end
     room.tick(api, dt, run.phase == "circle")
     seats.tick(api)
@@ -367,11 +377,15 @@ function M.on_tick(api, dt)
             close_picker(api)
             skills.close(api)
             chest.clear(api)
-            room.everyone_to_arena(api)
-            run.phase = "countdown"
-            run.left = settings.COUNTDOWN
+            place.enter(api, run.boss.settings.ARENA)
+            room.begin_trip()
+            run.phase = "travel"
+            run.left = settings.TRAVEL_SECONDS
+            common.status(api, "On the way to " .. run.boss.settings.NAME .. "...")
             level_sync.start(api, run.boss.settings.STEP)   -- now, so the stats are there when the boss comes
         end
+    elseif run.phase == "travel" then
+        travel_tick(api, dt)
     elseif run.phase == "countdown" then
         run.left = run.left - dt
         if run.left <= 0 then

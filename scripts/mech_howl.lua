@@ -3,6 +3,7 @@
 -- hurt. Each player's game checks its own cover and takes the damage, in
 -- client/scripts/init.lua. Runs on the host only.
 
+local place = require("core_place")
 local settings = require("core_settings")
 local common = require("core_common")
 local move_runner = require("coop/forge/move_runner")
@@ -48,7 +49,7 @@ end
 
 -- `on_land` is called when it explodes.
 function M.start(api, boss, kind, on_land)
-    howl = { left = settings.DASH_SECONDS, from = settings.HOWL_SPOT, boss = boss, kind = kind, on_land = on_land }
+    howl = { left = settings.DASH_SECONDS, from = place.now.middle, boss = boss, kind = kind, on_land = on_land }
     share(api, "dash")
 end
 

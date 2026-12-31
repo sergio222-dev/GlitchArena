@@ -537,152 +537,6 @@
                 }
             ]
         },
-        "stampede": {
-            "nodes": [
-                {
-                    "air": "fly",
-                    "clip": [
-                        0,
-                        0,
-                        422,
-                        0.0,
-                        12.0
-                    ],
-                    "effects": [
-                        {
-                            "duration": 1.0,
-                            "file": 8000,
-                            "follow": false,
-                            "frame": 40.0,
-                            "ids": [
-                                2,
-                                1,
-                                2
-                            ],
-                            "joint": "Chest_Scale",
-                            "size": 1.0
-                        }
-                    ],
-                    "ends_at": 76.0,
-                    "move": [
-                        {
-                            "distance": 35,
-                            "feel": "build",
-                            "from": 40.0,
-                            "to": 75.0,
-                            "toward": "up"
-                        }
-                    ],
-                    "off": [
-                        {
-                            "from": 0,
-                            "to": 76.0,
-                            "travel": true
-                        }
-                    ],
-                    "summons": [
-                        {
-                            "frame": 0,
-                            "name": "stampede_signal"
-                        }
-                    ],
-                    "super_armor": true,
-                    "taken": {
-                        "damage": 0,
-                        "reaction": 0
-                    }
-                },
-                {
-                    "air": "fly",
-                    "clip": [
-                        0,
-                        0,
-                        416,
-                        0.0,
-                        12.0
-                    ],
-                    "ends_at": 822.0,
-                    "move": [
-                        {
-                            "distance": 35,
-                            "feel": "build",
-                            "from": 797.0,
-                            "to": 821.0,
-                            "toward": "down"
-                        }
-                    ],
-                    "off": [
-                        {
-                            "from": 0,
-                            "to": 822.0,
-                            "travel": true
-                        }
-                    ],
-                    "super_armor": true,
-                    "taken": {
-                        "damage": 0,
-                        "reaction": 0
-                    }
-                },
-                {
-                    "air": "jump",
-                    "clip": [
-                        0,
-                        50,
-                        403,
-                        0.0,
-                        6.0
-                    ],
-                    "effects": [
-                        {
-                            "duration": 1.0,
-                            "file": 8000,
-                            "follow": false,
-                            "frame": 0,
-                            "ids": [
-                                2,
-                                1,
-                                2
-                            ],
-                            "joint": "Chest_Scale",
-                            "size": 1.0
-                        }
-                    ],
-                    "ends_at": 165.0,
-                    "shells": [
-                        {
-                            "cosmetic": true,
-                            "frame": 1.0,
-                            "id": 2,
-                            "path": "AppSystem/ch/ch254/UserData/ch254_MeteorFallSpellShellParamData.user",
-                            "size": 2.5
-                        },
-                        {
-                            "colors": {
-                                "color": [
-                                    1.0,
-                                    0.05,
-                                    0.05,
-                                    1.0
-                                ]
-                            },
-                            "cosmetic": true,
-                            "frame": 1.0,
-                            "id": 2,
-                            "path": "AppSystem/ch/ch228/002/60/UserData/ch228002_60ShellParamData.user",
-                            "size": 3
-                        }
-                    ],
-                    "summons": [
-                        {
-                            "frame": 0,
-                            "name": "boss_back"
-                        }
-                    ],
-                    "super_armor": true
-                }
-            ]
-        },
         "breath": {
             "nodes": [
                 {
@@ -1264,10 +1118,6 @@
         "hp_bars": 3
     },
     "summons": {
-        "boss_back": {
-            "at": "owner",
-            "enemy": "pack_wolf"
-        },
         "howl_impact": {
             "at": "owner",
             "enemy": "pack_wolf"
@@ -1277,10 +1127,6 @@
             "enemy": "pack_wolf"
         },
         "rage_signal": {
-            "at": "owner",
-            "enemy": "pack_wolf"
-        },
-        "stampede_signal": {
             "at": "owner",
             "enemy": "pack_wolf"
         },

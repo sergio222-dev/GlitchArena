@@ -1,8 +1,9 @@
 -- The wait before a fight: the boss stands in the arena and does nothing until a player comes
--- within START_DISTANCE of it, or hurts it from afar. It is kept still by its WAIT_MOVE, a move
+-- within the arena's `start` of it, or hurts it from afar. It is kept still by its WAIT_MOVE, a move
 -- of its enemy file played over and over, or without one by turning its AI off.
 -- Runs on the host only.
 
+local place = require("core_place")
 local settings = require("core_settings")
 local common = require("core_common")
 local body = require("boss_golem_body")
@@ -73,7 +74,7 @@ function M.tick(api, dt)
         return run.waited >= WAKE_SECONDS and finish(api, chara, "the boss never appeared")
     end
     local pid, distance = common.nearest_player(common.standing_players(api), at)
-    if pid and distance <= settings.START_DISTANCE then
+    if pid and distance <= (place.now.start or settings.START_DISTANCE) then
         return finish(api, chara, string.format("%s is %.1f m away", pid, distance))
     elseif chara:call("get_Hp") < chara:call("get_OriginalMaxHp") * HURT then
         return finish(api, chara, "the boss was hit")

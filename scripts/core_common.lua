@@ -1,6 +1,7 @@
 -- What every boss's rules share: the line of text on top, where bodies and the
 -- floor are, and moving a body. Runs on the host only.
 
+local place = require("core_place")
 local settings = require("core_settings")
 local bodies = require("coop/modes/unit_bodies")
 local move_runner = require("coop/forge/move_runner")
@@ -69,6 +70,19 @@ function M.flinch(players)
     return settings.GAME_HP / settings.BOSS_HP / M.hp_scale(players)
 end
 
+-- What a boss has in a fight with those who play now. `base`: api.enemies.stats of its enemy file.
+function M.boss_stats(api, base, boss)
+    local players = api.players.count()
+    -- the body parts keep their share of the boss's HP
+    local scale = M.hp_scale(players) * M.boss_hp(boss) / base.hp
+    local parts = {}
+    for key, part in pairs(base.body_parts or {}) do
+        parts[key] = { hp = math.floor(part.hp * scale + 0.5) }
+    end
+    local flinch = M.flinch(players)
+    return { hp = math.floor(base.hp * scale + 0.5), body_parts = parts, flinch = flinch, weak_flinch = flinch }
+end
+
 -- The HP of a helper that has `hp` in its enemy file.
 function M.helper_hp(api, hp)
     return math.floor(hp * settings.HELPER_HP * M.hp_scale(api.players.count()) + 0.5)
@@ -94,21 +108,50 @@ end
 
 -- The floor's height at x, z, or nil over a gap.
 function M.floor_height(chara, x, z)
-    local above = 3
-    local top = settings.HOWL_SPOT.y + above
+    local rise = place.now.rise
+    local above = rise + 1
+    local top = place.now.middle.y + above
     local depth = raycast.ground_distance(collision_point(chara, x, top, z))
-    if math.abs(depth - above) > 2 then
+    if math.abs(depth - above) > rise then
         return nil
     end
     return top - depth
 end
 
+local STEP, MAX_RISE = 3, 1.5   -- as F8 measures: a floor that changes more than this in a step ends there
+local LEDGE_GAP = 2             -- metres kept free before that end
+local walks, walked_at = {}, nil    -- how far the floor goes on at each angle, for one visit to an arena
+
+-- On uneven ground, how far one can walk from the middle at `angle`.
+local function walk_distance(chara, angle)
+    if walked_at ~= place.visit then
+        walks, walked_at = {}, place.visit
+    end
+    if not walks[angle] then
+        local middle, at = place.now.middle, math.rad(angle)
+        local last, reach, ends = M.floor_height(chara, middle.x, middle.z) or middle.y, 0, false
+        for distance = STEP, place.now.radius + STEP, STEP do
+            local y = M.floor_height(chara, middle.x + math.cos(at) * distance, middle.z + math.sin(at) * distance)
+            ends = not y or math.abs(y - last) > MAX_RISE
+            if ends then
+                break
+            end
+            last, reach = y, distance
+        end
+        walks[angle] = ends and math.max(0, reach - LEDGE_GAP) or math.huge
+    end
+    return walks[angle]
+end
+
 -- How far from the middle one can go at `angle` before a wall, up to `wanted`.
 function M.open_distance(chara, angle, wanted)
-    local middle, at = settings.HOWL_SPOT, math.rad(angle)
+    local middle, at = place.now.middle, math.rad(angle)
     local reach = wanted + settings.WALL_GAP
     local from = collision_point(chara, middle.x, middle.y + 3, middle.z)
     local to = collision_point(chara, middle.x + math.cos(at) * reach, middle.y + 3, middle.z + math.sin(at) * reach)
+    if place.now.uneven then
+        wanted = math.min(wanted, walk_distance(chara, angle))
+    end
     local wall = raycast.first_hit(from, to)
     if not wall then
         return wanted
@@ -123,8 +166,8 @@ function M.floor_spot(chara, angle, wanted)
         for _, turn in ipairs({ 0, 10, -10, 20, -20 }) do
             local at = math.rad(angle + turn)
             local distance = M.open_distance(chara, angle + turn, wanted) - nearer
-            local x = settings.HOWL_SPOT.x + math.cos(at) * distance
-            local z = settings.HOWL_SPOT.z + math.sin(at) * distance
+            local x = place.now.middle.x + math.cos(at) * distance
+            local z = place.now.middle.z + math.sin(at) * distance
             local y = M.floor_height(chara, x, z)
             if y then
                 return { x = x, y = y, z = z }
@@ -141,7 +184,7 @@ function M.push_to_middle(id, dt, left, lift)
         return
     end
     local share = math.min(1, dt / left)
-    move_runner.push_root(chara, (settings.HOWL_SPOT.x - at.x) * share, (settings.HOWL_SPOT.z - at.z) * share,
+    move_runner.push_root(chara, (place.now.middle.x - at.x) * share, (place.now.middle.z - at.z) * share,
         lift)
 end
 
@@ -187,9 +230,9 @@ end
 
 -- How far it is from `at` to the arena's edge along dx, dz (length 1).
 function M.to_edge(at, dx, dz)
-    local x, z = at.x - settings.HOWL_SPOT.x, at.z - settings.HOWL_SPOT.z
+    local x, z = at.x - place.now.middle.x, at.z - place.now.middle.z
     local along = x * dx + z * dz
-    local inside = settings.ARENA_RADIUS ^ 2 - (x * x + z * z) + along * along
+    local inside = place.now.radius ^ 2 - (x * x + z * z) + along * along
     return math.max(0, math.sqrt(math.max(0, inside)) - along)
 end
 
@@ -278,13 +321,13 @@ function M.hide_circle(api, id)
     api.state.table("signs"):remove(id)
 end
 
-local NEAR = 200     -- metres from the arena; the room is 60 away
+local NEAR = 200     -- metres from the home arena; the room is 60 away
 
 -- Whether a player is in the mode's place. A save loads where it was saved, and a message of
 -- the game can hold DD2gether's trip to the arena back until it is answered: a window of ours
 -- would take the keys that answer it. Of the messages, only the host's own can be seen here.
 function M.has_arrived(player)
-    local pos, arena = player.pos, settings.CIRCLE.pos
+    local pos, arena = player.pos, place.home.landing
     return pos ~= nil and (pos.x - arena.x) ^ 2 + (pos.z - arena.z) ^ 2 <= NEAR ^ 2
         and (not player.me or safe_state.safe_to_write() == true)
 end

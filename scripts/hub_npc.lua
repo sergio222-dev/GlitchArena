@@ -7,6 +7,7 @@
 local bodies = require("coop/modes/unit_bodies")
 local common = require("core_common")
 local frame_queue = require("coop/core/frame_queue")
+local place = require("core_place")
 local room = require("hub_room")
 local safe_state = require("coop/core/safe_state")
 local settings = require("core_settings")
@@ -75,7 +76,8 @@ function M.tick(api)
             figure.id, figure.last, figure.fallen = nil, nil, false
             figure.waiting, figure.tries = true, figure.tries - 1
         end
-        if figure.waiting and room.ready() then
+        -- not while the players are in a far arena: the room may not be loaded
+        if figure.waiting and room.ready() and place.is_home() then
             appear(api, figure)
         end
     end

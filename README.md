@@ -29,6 +29,7 @@ a player does.
 | F6 | Lowers the boss's HP to where its next phase begins, and after the last phase to almost nothing | Alone, in a fight |
 | F7 | Makes you immune, or ends it. The screen shows the damage each hit would have done | Alone |
 | F8 | Notes where you stand and how much open floor there is around you | Any time |
+| Shift+F8 | Opens a list of places of the game's map and of the spots saved with F8, and takes you to the one you choose, to the wolf's ring or back to the arena. It also turns night into day | Alone, between fights |
 | F9 | Reloads the package and restarts the mode from the room, without closing the game | Alone |
 | F9, in the Forge Studio | Reads the enemies, skills and skill scripts again. With unsaved changes it asks for a second press | In the studio |
 | F10 | Lists every object the game can create | Any time |

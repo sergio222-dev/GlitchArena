@@ -2,6 +2,7 @@
 -- they die. The pools stay until the fight ends, and each game hurts its own player
 -- in them (client/scripts/mech_lava_floor.lua). Runs on the host only.
 
+local place = require("core_place")
 local settings = require("core_settings")
 local golem = require("boss_golem_settings")
 local common = require("core_common")
@@ -63,7 +64,7 @@ end
 local function pour(api, at, boss_id)
     local rules = golem.LAVA
     local _, chara = common.boss_position(boss_id)
-    local y = chara and common.floor_height(chara, at.x, at.z) or settings.HOWL_SPOT.y
+    local y = chara and common.floor_height(chara, at.x, at.z) or place.now.middle.y
     pools = pools + 1
     api.state.table("lava"):set(tostring(pools), {
         x = at.x, z = at.z, radius = rules.radius, every = rules.every,

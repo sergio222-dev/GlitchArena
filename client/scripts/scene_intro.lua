@@ -9,6 +9,7 @@
 local language = require("core_language")
 local look = require("coop/forge/look")
 local owner = require("coop/gui/input_owner")
+local raycast = require("coop/core/raycast")
 local landing_jump = require("skill_landing_jump")
 
 local M = {}
@@ -19,6 +20,8 @@ local FOLLOW = 4            -- how fast the camera turns after the head; lower i
 -- Metres from the head. The wolf's materials fade from 3 m (CameraFade_Start) to nothing at
 -- 1 m (CameraFade_End), and its snout is nearer than the head's joint.
 local NEAREST = 4
+local TURNS = { 0, 20, -20, 40, -40, 65, -65, 90, -90, 130, -130, 180 }    -- degrees a shot turns to find room
+local WALL_GAP = 0.5        -- metres between the camera and what is behind it
 local SKIP_SECONDS = 1      -- how long the jump button is held to ask for the end
 local SKIP_TEXT = {
     en = "Hold Space or A to skip",
@@ -72,9 +75,54 @@ local function open_film()
     end
 end
 
+-- How far the camera can be from `centre` that way, up to `wanted`: the ground and the rocks of an
+-- arena would be between it and the boss, or around it.
+local function room_for(head, centre, away, wanted)
+    local to = centre + away * wanted
+    local wall = raycast.first_hit(head, to)
+    if not wall then
+        return wanted
+    end
+    return math.max(0, wanted * (wall - head):length() / (to - head):length() - WALL_GAP)
+end
+
+-- The turn, in degrees, that leaves this line's shot the most room, and how much that is.
+local function plan(line)
+    local at, front = film.head:call("get_Position"), film.root:call("get_AxisZ")
+    local head = Vector3f.new(at.x, at.y, at.z)
+    local centre = Vector3f.new(at.x, at.y + line.shot.height, at.z)
+    local best, most = 0, -1
+    for _, turn in ipairs(TURNS) do
+        local angle = math.atan(front.x, front.z) + math.rad(line.shot.angle + turn)
+        local room = room_for(head, centre, Vector3f.new(math.sin(angle), 0, math.cos(angle)), line.shot.distance)
+        if room > most then
+            best, most = turn, room
+        end
+        if room >= line.shot.distance then
+            break
+        end
+    end
+    return best, most
+end
+
+-- Looks for room before the cut, out of the moment the camera is moved in.
+local function prepare(api)
+    if not film or film.planned == now.n then
+        return
+    end
+    local ok, turn, room = pcall(plan, now)
+    film.turn, film.room = ok and turn or 0, ok and room or now.shot.distance
+    film.planned = now.n
+    if not ok then
+        api.log.info("scene: no look at the room for the camera: " .. tostring(turn))
+    elseif turn ~= 0 or room < now.shot.distance then
+        api.log.info(string.format("scene: line %d turns %d degrees, %.1f of %.1f m", now.n, turn, room, now.shot.distance))
+    end
+end
+
 local function cut()
     local shot, head, front = now.shot, film.head:call("get_Position"), film.root:call("get_AxisZ")
-    local angle = math.atan(front.x, front.z) + math.rad(shot.angle)
+    local angle = math.atan(front.x, front.z) + math.rad(shot.angle + film.turn)
     film.n, film.since, film.shot, film.seconds = now.n, 0, shot, now.seconds
     film.aim = Vector3f.new(head.x, head.y, head.z)
     film.centre = Vector3f.new(head.x, head.y + shot.height, head.z)
@@ -85,15 +133,17 @@ local function step()
     if not (film.body:call("get_Valid") and film.camera:call("get_Valid")) then
         error("the boss or the camera is gone")
     end
-    if film.n ~= now.n then
+    if film.n ~= now.n and film.planned == now.n then
         cut()
+    elseif not film.n then
+        return
     end
     local time = os.clock()
     local dt = time - film.last
     film.last, film.since = time, film.since + dt
     film.aim = film.aim + (film.head:call("get_Position") - film.aim) * math.min(1, FOLLOW * dt)
     local closer = (film.shot.closer or 0) * math.min(1, film.since / film.seconds)
-    local at = film.centre + film.away * math.max(NEAREST, film.shot.distance - closer)
+    local at = film.centre + film.away * math.max(NEAREST, math.min(film.room, film.shot.distance) - closer)
     film.camera:call("set_Position", at)
     film.camera:call("set_Rotation", facing(at, film.aim))
 end
@@ -190,6 +240,7 @@ function M.tick(api, dt)
         api.log.info("scene: the camera stays with the player: " .. failed)
         close_film()
     end
+    prepare(api)
     hiding = true
     owner.claim(CLAIM, { camera = true, menu = true, character = "hold" })
     show_hint(api)

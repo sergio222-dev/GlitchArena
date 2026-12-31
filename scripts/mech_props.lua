@@ -3,6 +3,7 @@
 -- Each game makes its own (client/scripts/mech_objects.lua); this says where they are and which
 -- are broken, by looking at the host's. Runs on the host only.
 
+local place = require("core_place")
 local settings = require("core_settings")
 local common = require("core_common")
 
@@ -47,10 +48,10 @@ end
 local function add(api, chara, object, x, z, fixed)
     local y = common.floor_height(chara, x, z)
     local spot = { x = x, z = z }
-    if not y or distance(spot, settings.CIRCLE.pos) < PROPS.KEEP or distance(spot, settings.BOSS_SPOT) < PROPS.KEEP then
+    if not y or distance(spot, place.now.landing) < PROPS.KEEP or distance(spot, place.now.boss) < PROPS.KEEP then
         return false
     end
-    local n, middle = #rows + 1, settings.HOWL_SPOT
+    local n, middle = #rows + 1, place.now.middle
     rows[n] = {}
     change(api, n, {
         object = object, scale = 1, broken = false, fixed = fixed or false,
@@ -62,17 +63,19 @@ end
 
 local function add_stones(api, chara)
     local stones, camps, placed = PROPS.STONES, {}, 0
-    for _, angle in ipairs(PROPS.CAMPS.ANGLES) do
+    for _, angle in ipairs(place.now.camps.angles) do
         camps[angle] = true
     end
-    for _, angle in ipairs(stones.ANGLES) do
-        for _, far in ipairs(stones.DISTANCES) do
-            local free = not camps[angle] or far < PROPS.CAMPS.FROM
-            if free and common.open_distance(chara, angle, far) >= far then
-                local at, way, off = math.rad(angle), math.random() * 2 * math.pi, math.random() * stones.STRAY
-                local x = settings.HOWL_SPOT.x + math.cos(at) * far + math.cos(way) * off
-                local z = settings.HOWL_SPOT.z + math.sin(at) * far + math.sin(way) * off
-                placed = placed + (add(api, chara, stones.OBJECT, x, z) and 1 or 0)
+    for _, group in ipairs(place.now.stones) do
+        for _, angle in ipairs(group.angles) do
+            for _, far in ipairs(group.distances) do
+                local free = not camps[angle] or far < place.now.camps.from
+                if free and common.open_distance(chara, angle, far) >= far then
+                    local at, way, off = math.rad(angle), math.random() * 2 * math.pi, math.random() * stones.STRAY
+                    local x = place.now.middle.x + math.cos(at) * far + math.cos(way) * off
+                    local z = place.now.middle.z + math.sin(at) * far + math.sin(way) * off
+                    placed = placed + (add(api, chara, stones.OBJECT, x, z) and 1 or 0)
+                end
             end
         end
     end
@@ -80,12 +83,12 @@ local function add_stones(api, chara)
 end
 
 local function add_camps(api, chara)
-    local camps, placed = PROPS.CAMPS, 0
-    for _, angle in ipairs(camps.ANGLES) do
-        local far = common.open_distance(chara, angle, camps.DISTANCE)
+    local camps, where, placed = PROPS.CAMPS, place.now.camps, 0
+    for _, angle in ipairs(where.angles) do
+        local far = common.open_distance(chara, angle, where.distance)
         local out_x, out_z = math.cos(math.rad(angle)), math.sin(math.rad(angle))
-        local x, z = settings.HOWL_SPOT.x + out_x * far, settings.HOWL_SPOT.z + out_z * far
-        if far >= camps.FROM and add(api, chara, camps.TENT, x, z, true) then
+        local x, z = place.now.middle.x + out_x * far, place.now.middle.z + out_z * far
+        if far >= where.from and add(api, chara, camps.TENT, x, z, true) then
             placed = placed + 1
             for _, thing in ipairs(camps.THINGS) do
                 local object, side, forward = thing[1], thing[2], thing[3]
@@ -149,7 +152,7 @@ local function look_at(api, n, copy)
     local row, pos = rows[n], copy.go:call("get_Transform"):call("get_UniversalPosition")
     local here, before = { x = pos.x, y = pos.y, z = pos.z }, last[n]
     last[n] = here
-    if here.y < row.y - FALLEN or distance(here, settings.HOWL_SPOT) > settings.ARENA_RADIUS + OUTSIDE then
+    if here.y < row.y - FALLEN or distance(here, place.now.middle) > place.now.radius + OUTSIDE then
         lose(api, n, "is out of the ring")
         return
     end

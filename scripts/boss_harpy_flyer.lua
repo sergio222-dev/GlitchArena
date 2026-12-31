@@ -5,7 +5,7 @@
 -- has none, and a move towards nobody flies straight on.
 
 local harpy = require("boss_harpy_settings")
-local settings = require("core_settings")
+local place = require("core_place")
 local common = require("core_common")
 local enmity = require("mech_enmity")
 local move_runner = require("coop/forge/move_runner")
@@ -27,7 +27,7 @@ function M.keep_height(flyer, dt)
         return
     end
     local height = chara:call("get_Transform"):call("get_UniversalPosition").y
-        - (common.floor_height(chara, at.x, at.z) or settings.HOWL_SPOT.y)
+        - (common.floor_height(chara, at.x, at.z) or place.now.middle.y)
     local off = math.max(harpy.MIN_HEIGHT, math.min(harpy.MAX_HEIGHT, height)) - height
     if off ~= 0 then
         local most = harpy.SINK_SPEED * dt

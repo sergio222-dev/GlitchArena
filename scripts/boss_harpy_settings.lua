@@ -56,8 +56,8 @@ local M = {
     -- The stone that stands from the start. Every cone that hits it makes it
     -- smaller, down to ROCK_LEAST, and the last one breaks it. It is the only cover
     -- from the howl at 75% HP, which kills.
-    ROCK_ANGLE = 180,       -- degrees around HOWL_SPOT
-    ROCK_DISTANCE = 14,     -- metres from HOWL_SPOT
+    ROCK_ANGLE = 180,       -- degrees around the arena's middle
+    ROCK_DISTANCE = 14,     -- metres from the arena's middle
     ROCK_HITS = 5,
     ROCK_SCALE = 6,         -- times its own size
     ROCK_LEAST = 2.5,
@@ -71,7 +71,7 @@ local M = {
     FLOCK_HP = 0.5,
     FLOCK_SIGNAL = "storm_call",
     FLOCK = { red = "red_harpy", purple = "purple_harpy" },   -- enemies/<name>.json
-    FLOCK_DISTANCE = 8,     -- metres from HOWL_SPOT they appear at, on opposite sides
+    FLOCK_DISTANCE = 8,     -- metres from the arena's middle they appear at, on opposite sides
     TALON_EVERY = { 3, 5 }, -- seconds between a small harpy's attacks
     COLORS = { "red", "purple" },
     ORB_COLORS = { red = 0xFFFF0000, purple = 0xFF7A00FF },

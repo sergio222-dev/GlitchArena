@@ -3,6 +3,7 @@
 -- power's move (enemies/alpha_wolf.json) sends one signal when its aim is set, which shows
 -- where it will land, and another when it lands. Runs on the host only.
 
+local place = require("core_place")
 local settings = require("core_settings")
 local wolf = require("boss_wolf_settings")
 local common = require("core_common")
@@ -91,7 +92,7 @@ local function lock_heat(api, id)
     if not at then
         return
     end
-    local power, y = wolf.HEAT, common.floor_height(chara, at.x, at.z) or settings.HOWL_SPOT.y
+    local power, y = wolf.HEAT, common.floor_height(chara, at.x, at.z) or place.now.middle.y
     begin_warning(api, {
         name = "heat", damage = damage_of(api, power), near = power.near, full = power.full,
         x = at.x, y = y, z = at.z, dx = 0, dz = 1, length = power.radius, half_angle = 180, blast = 4,
@@ -165,11 +166,11 @@ local function lock_crimson(api, id)
     local power = wolf.CRIMSON
     begin_warning(api, {
         name = "crimson breath", damage = damage_of(api, power),
-        x = at.x, y = common.floor_height(chara, at.x, at.z) or settings.HOWL_SPOT.y, z = at.z, dx = dx, dz = dz,
-        length = 2 * settings.ARENA_RADIUS, half_angle = power.half_angle, blast = 3,
+        x = at.x, y = common.floor_height(chara, at.x, at.z) or place.now.middle.y, z = at.z, dx = dx, dz = dz,
+        length = 2 * place.now.radius, half_angle = power.half_angle, blast = 3,
     })
     local aim, half = math.atan(dz, dx), math.rad(power.half_angle)
-    for along = power.step, 2 * settings.ARENA_RADIUS, power.step do
+    for along = power.step, 2 * place.now.radius, power.step do
         local sides = math.ceil(along * half / power.step)
         for side = -sides, sides do
             local angle = aim + half * side / sides
@@ -408,7 +409,7 @@ function M.start(api, id)
     run = { id = id, wait = pause(), raging = 0, fury = 0, busy = 0, far = 0, held = 0 }
 end
 
--- `busy` while a howl or the stampede runs: no powers then.
+-- `busy` while a howl runs: no powers then.
 function M.tick(api, dt, busy)
     hits.tick(api, dt)
     fires.tick(api, dt)

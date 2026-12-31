@@ -23,6 +23,8 @@ local YAW = math.pi / 2
 local ROOM_TAG = "room_closet"  -- the chest is made once the room's cabinet is there
 local WINDOW = "dresser"
 local LABEL = "bossstrat_dresser"
+local TRIES = 5                 -- times it is asked for: after a trip the game may not make it
+local AGAIN_SECONDS = 5         -- between two of them
 local REACH = 4                 -- metres from the chest where any use counts as the chest's
 local TYPE = "app.InteractiveObject"
 local START = "startInteractForSystem"
@@ -117,7 +119,7 @@ end
 
 local function fail(reason)
     log.info("[bossstrat] dresser: no chest: " .. reason)
-    view.state = "failed"
+    view.state, view.failed_at = "failed", os.clock()
     release()
 end
 
@@ -152,7 +154,7 @@ local function pump()
             if gimmick then
                 gimmick:call("set_IsUnbreakable", true)
             end
-            view.go, view.state = made, "placed"
+            view.go, view.state, view.tries = made, "placed", 0
             log.info("[bossstrat] dresser: the chest is there")
             return
         end
@@ -293,8 +295,19 @@ function M.tick(api)
     if view.cancelled then
         return
     end
+    -- the game takes it away while the player is in a far arena
+    if view.state == "placed" and not (view.go and view.go:get_Valid()) then
+        api.log.info("dresser: the chest is gone, it is made again in the room")
+        release()
+        view.go, view.state = nil, nil
+        view.near, view.used = false, false
+    end
+    local tries = view.tries or 0
+    if view.state == "failed" and tries < TRIES and os.clock() - (view.failed_at or 0) >= AGAIN_SECONDS then
+        view.state = nil
+    end
     if not view.state and room_is_there(api) and player() then
-        view.state = "pending"
+        view.state, view.tries = "pending", tries + 1
         frame_queue.post_spawn_pre(LABEL, pump)
     end
     local me = api.players.me()
@@ -329,6 +342,7 @@ function M.stop(api)
 end
 
 -- A new version of this file takes away what the last one made.
+view.tries = 0
 if view.state then
     clear()
 end

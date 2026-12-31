@@ -7,8 +7,6 @@ local landing_jump = require("skill_landing_jump")
 
 local M = {}
 
-local MIDDLE = { x = 688.18, z = 1997.67 }  -- HOWL_SPOT in scripts/core_settings.lua
-local RADIUS = 40       -- ARENA_RADIUS in scripts/core_settings.lua
 local ARRIVED = 5       -- metres from the trip's end that count as being there
 -- app.CameraManager's ResetOption: ImmediateTerrainCorrection (2) and ForceApply (4)
 local CAMERA_RESET = 6
@@ -39,7 +37,7 @@ local function camera_behind(api)
 end
 
 -- Whether the player is there and was turned.
-local function turn(trip)
+local function turn(trip, ring)
     local characters = sdk.get_managed_singleton("app.CharacterManager")
     local player = characters and characters:call("get_ManualPlayer")
     if not (player and player:call("get_Valid")) then
@@ -49,7 +47,7 @@ local function turn(trip)
     if not is_near(at.x, at.z, trip.p[1], trip.p[3], ARRIVED) then
         return false
     end
-    landing_jump.face(player, math.deg(math.atan(MIDDLE.x - at.x, MIDDLE.z - at.z)))
+    landing_jump.face(player, math.deg(math.atan(ring.x - at.x, ring.z - at.z)))
     return true
 end
 
@@ -60,11 +58,12 @@ function M.tick(api)
     if not trip or trip.id <= handled then
         return
     end
-    if trip.owner ~= "mode" or not is_near(trip.p[1], trip.p[3], MIDDLE.x, MIDDLE.z, RADIUS) then
+    local ring = api.state.table("place"):get("now")    -- scripts/core_place.lua
+    if not ring or trip.owner ~= "mode" or not is_near(trip.p[1], trip.p[3], ring.x, ring.z, ring.radius) then
         handled = trip.id
         return
     end
-    local turned = trip.teleported and turn(trip)
+    local turned = trip.teleported and turn(trip, ring)
     local last = turned and trip.ended or is_over(trip)
     if turned and (last or turning ~= trip.id) then
         turning = trip.id

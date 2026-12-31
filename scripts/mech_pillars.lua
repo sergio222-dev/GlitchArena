@@ -2,7 +2,7 @@
 -- doesn't offer their object, so this only says where they stand and which are broken, and each
 -- game makes its own (client/scripts/mech_objects.lua). Runs on the host only.
 
-local settings = require("core_settings")
+local place = require("core_place")
 local common = require("core_common")
 
 local M = {}
@@ -20,7 +20,7 @@ function M.raise(api, chara, rules)
     for n, angle in ipairs(rules.ANGLES) do
         local spot = common.floor_spot(chara, angle, rules.distance)
         if spot then
-            local middle = settings.HOWL_SPOT
+            local middle = place.now.middle
             pillars[n] = {
                 object = rules.OBJECT, scale = rules.scale, x = spot.x, y = spot.y, z = spot.z,
                 yaw = math.atan(middle.x - spot.x, middle.z - spot.z), broken = false,

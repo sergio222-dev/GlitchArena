@@ -2,6 +2,7 @@
 -- Together they reach all of it, so the players have to kill some to make room; a
 -- green circle shows the room each dead one leaves. Runs on the host only.
 
+local place = require("core_place")
 local settings = require("core_settings")
 local golem = require("boss_golem_settings")
 local common = require("core_common")
@@ -46,9 +47,9 @@ end
 -- The least radius with which these spots reach every place one can stand on.
 local function radius_for(chara, spots)
     local radius = golem.BOMBS.radius
-    local middle = settings.HOWL_SPOT
+    local middle = place.now.middle
     for angle = 0, 345, 15 do
-        local open = common.open_distance(chara, angle, settings.ARENA_RADIUS)
+        local open = common.open_distance(chara, angle, place.now.radius)
         for along = 10, open, 10 do
             local at = math.rad(angle)
             local pos = { x = middle.x + math.cos(at) * along, z = middle.z + math.sin(at) * along }
